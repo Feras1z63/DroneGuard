@@ -1,0 +1,13 @@
+diff --git a/mavflightview.py b/mavflightview.py
+index 74cefd6..7cb314b 100644
+--- a/mavflightview.py
++++ b/mavflightview.py
+@@ -415,7 +415,7 @@ def mavflightview_show(path, wp, fen, used_flightmodes, mav_type, options, title
+         else:
+             map = mp_slipmap.MPSlipMap(title=title,
+                                        service=options.service,
+-                                       elevation=True,
++                                       elevation="SRTM3",
+                                        width=600,
+                                        height=600,
+                                        ground_width=ground_width,
