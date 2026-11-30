@@ -1,0 +1,4 @@
+pymavlink==2.4.50
+MAVProxy==1.8.75
+empy==3.3.4
+numpy==2.5.5
