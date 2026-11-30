@@ -1,0 +1,41 @@
+Test ID: A3-FZ-001
+Test type: Preliminary feasibility
+2026-11-30T20:23:25+03:00
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Python 3.12.3
+git version 2.43.0
+Copter-4.6.3
+92b0cd788ec29406f26c6f9c31d5ceedbd1cc538
+Name: pymavlink
+Version: 2.4.50
+Summary: Python MAVLink code
+Home-page: https://github.com/ArduPilot/pymavlink/
+Author: 
+Author-email: 
+License: LGPLv3
+Location: /home/feras/venv-ardupilot/lib/python3.12/site-packages
+Requires: fastcrc, lxml
+Required-by: MAVProxy
+---
+Name: MAVProxy
+Version: 1.8.75
+Summary: MAVProxy MAVLink ground station
+Home-page: https://github.com/ArduPilot/MAVProxy
+Author: Andrew Tridgell
+Author-email: andrew@tridgell.net
+License: GPLv3
+Location: /home/feras/venv-ardupilot/lib/python3.12/site-packages
+Requires: defusedxml, matplotlib, numpy, opencv-python, pymavlink, pynmeagps, pyserial, quantized-mesh-tile, vtk
+Required-by: 
