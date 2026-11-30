@@ -1,0 +1,8 @@
+Python: 3.12.3
+Ubuntu: 24.04.5 LTS (WSL2)
+ArduCopter: 4.6.3
+ArduPilot commit: 92b0cd788ec29406f26c6f9c31d5ceedbd1cc538
+Mission Planner: 1.3.83
+Mission Planner build: 1.3.9384.38258
+GRYPHON commit: d42bbfd7cf96ab4c079471851e563ec4ff963529
+GRYPHON wxPython: 4.2.1 (Ubuntu system package)
