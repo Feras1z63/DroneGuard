@@ -51,23 +51,80 @@ The purpose of A3 is to reproduce existing baselines and evaluate technical feas
 
 ## Benchmark Environment
 
+### Hardware
+
 - Machine type: Desktop PC
 - Motherboard: ASRock X570 Phantom Gaming 4
 - CPU: AMD Ryzen 5 5600X
 - CPU cores: 6 physical cores, 12 logical threads
 - RAM: 16 GB
-- Operating system: Windows 11 Home
-- OS build: 26300
 - Architecture: x64
 - Virtualization: Active
-- Time zone: Arabia Standard Time (UTC+3)
 - Machine owner: Feras Alzahrani
-- Evidence custodian: Saleh Alsulami (pending confirmation)
 
-The desktop PC is proposed as the centralized
-benchmark environment for reproducible testing.
-Team approval and tool validation are pending.
+### Operating Environment
 
+- Host OS: Windows 11 Home
+- OS build: 26300
+- Simulation OS: Ubuntu 24.04.5 LTS (WSL2)
+- Time zone: Arabia Standard Time (UTC+3)
+
+### Software Versions
+
+| Tool | Version |
+|---|---|
+| ArduPilot SITL | ArduCopter 4.6.3 |
+| ArduPilot commit | 92b0cd788ec29406f26c6f9c31d5ceedbd1cc538 |
+| Mission Planner | 1.3.83 |
+| Mission Planner build | 1.3.9384.38258 |
+| GRYPHON | d42bbfd7cf96ab4c079471851e563ec4ff963529 |
+| Python | 3.12.3 |
+| pymavlink | 2.4.50 |
+| MAVProxy | 1.8.75 |
+| NumPy (GRYPHON) | 1.26.4 |
+| OpenCV (GRYPHON) | 4.10.0.84 |
+| wxPython (GRYPHON) | 4.2.1 |
+
+### Environment Isolation
+
+- ArduPilot environment: ~/venv-ardupilot
+- GRYPHON environment: ~/venv-gryphon
+- Mission Planner: Native Windows installation
+- Mission Planner connection: UDP 14550
+
+### Preliminary Validation
+
+Completed on 30 November 2026:
+
+- ArduPilot SITL execution and simulated flight.
+- Mission Planner connection to SITL.
+- MAVLink telemetry recording.
+- Telemetry and DataFlash timestamp alignment.
+- GRYPHON log analysis and map display after
+  applying the documented A2 compatibility patch.
+- SHA256 comparison before and after GRYPHON analysis.
+
+### Evidence References
+
+- [Timestamp alignment](results/A3-FZ-001/)
+- [Mission Planner test](baselines/mission_planner/connection_test.md)
+- [GRYPHON test](baselines/gryphon/GRYPHON-001/)
+
+### Governance and Limitations
+
+- Proposed evidence custodian: Saleh Alsulami.
+- Signing key custodian: Pending confirmation.
+- Central benchmark machine: Pending team approval.
+- Unified ArduPilot version: Pending team agreement.
+- Desktop substitution for the planned laptop:
+  Pending approval.
+
+The three required tools have been tested on the
+same physical computer in preliminary experiments.
+
+Formal baseline comparisons remain pending.
+GRYPHON Python, wxPython and operating system
+versions differ from the A2 environment.
 
 ## Reproduction Steps
 

@@ -49,3 +49,7 @@ mission compliance or evidence authenticity.
 This is a preliminary execution test, not a formal
 comparative benchmark or independent validation
 of GRYPHON's detection accuracy.
+
+The patched session was manually interrupted
+with Ctrl+C after the map was displayed.
+Normal automatic process termination was not verified.
