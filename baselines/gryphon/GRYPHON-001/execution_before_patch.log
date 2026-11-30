@@ -1,0 +1,71 @@
+                               888                      
+                               888                      
+ .d88b. 888d888888  88888888b. 88888b.  .d88b. 88888b.  
+d88P"88b888P"  888  888888 "88b888 "88bd88""88b888 "88b 
+Y88b 888888    Y88b 888888 d88P888  888Y88..88P888  888 
+ "Y88888888     "Y8888888888P" 888  888 "Y88P" 888  888 
+     888            888888                              
+Y8b d88P       Y8b d88P888                              
+ "Y88P"         "Y88P" 888                              
+
+>PARM Extraction
+
+>MSG Extraction
+
+>EVENT Extraction
+
+>MODE Extraction
+
+>ERROR Extraction
+
+>CURRENT Extraction
+
+>CMD Extraction
+
+>GPS Status Extraction
+No GPS signal loss
+
+>CMD Execution
+
+>CRC Verification
+
+>GPS Alt Anomaly Detection
+No Alt Anomaly Detected
+
+>Timeline Analysis file Created
+
+>MAP View
+Process Process-1:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/home/feras/venv-gryphon/lib/python3.12/site-packages/MAVProxy/modules/mavproxy_map/mp_slipmap.py", line 94, in child_task
+    self.app.frame = MPSlipMapFrame(state=self)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/feras/venv-gryphon/lib/python3.12/site-packages/MAVProxy/modules/mavproxy_map/mp_slipmap_ui.py", line 69, in __init__
+    state.panel = MPSlipMapPanel(self, state)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/feras/venv-gryphon/lib/python3.12/site-packages/MAVProxy/modules/mavproxy_map/mp_slipmap_ui.py", line 369, in __init__
+    state.ElevationMap = mp_elevation.ElevationModel(database=state.elevation)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/feras/venv-gryphon/lib/python3.12/site-packages/MAVProxy/modules/lib/mp_elevation.py", line 29, in __init__
+    if database is not None and database.lower() == 'srtm':
+                                ^^^^^^^^^^^^^^
+AttributeError: 'bool' object has no attribute 'lower'
+Traceback (most recent call last):
+  File "/home/feras/DroneGuard-Lab/gryphon/gryphon.py", line 576, in <module>
+    __main__()
+  File "/home/feras/DroneGuard-Lab/gryphon/gryphon.py", line 570, in __main__
+    get_MAVmsgs(args.files)
+  File "/home/feras/DroneGuard-Lab/gryphon/gryphon.py", line 552, in get_MAVmsgs
+    mavflightview(args,map_options)
+  File "/home/feras/DroneGuard-Lab/gryphon/mavflightview.py", line 458, in mavflightview
+    mavflightview_show(path, wp, fen, used_flightmodes, mav_type, options, title=filename)
+  File "/home/feras/DroneGuard-Lab/gryphon/mavflightview.py", line 416, in mavflightview_show
+    map = mp_slipmap.MPSlipMap(title=title,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/feras/venv-gryphon/lib/python3.12/site-packages/MAVProxy/modules/mavproxy_map/mp_slipmap.py", line 71, in __init__
+    raise Exception("map not ready")
+Exception: map not ready
