@@ -51,11 +51,23 @@ The purpose of A3 is to reproduce existing baselines and evaluate technical feas
 
 ## Benchmark Environment
 
-- Laptop model: Pending confirmation
-- CPU: Pending confirmation
-- RAM: Pending confirmation
-- Operating system: Pending confirmation
-- Evidence custodian: Pending confirmation
+- Machine type: Desktop PC
+- Motherboard: ASRock X570 Phantom Gaming 4
+- CPU: AMD Ryzen 5 5600X
+- CPU cores: 6 physical cores, 12 logical threads
+- RAM: 16 GB
+- Operating system: Windows 11 Home
+- OS build: 26300
+- Architecture: x64
+- Virtualization: Active
+- Time zone: Arabia Standard Time (UTC+3)
+- Machine owner: Feras Alzahrani
+- Evidence custodian: Saleh Alsulami (pending confirmation)
+
+The desktop PC is proposed as the centralized
+benchmark environment for reproducible testing.
+Team approval and tool validation are pending.
+
 
 ## Reproduction Steps
 
