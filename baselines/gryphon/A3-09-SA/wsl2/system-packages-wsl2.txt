@@ -1,0 +1,6 @@
+# System packages installed by Feras
+python3-wxgtk4.0
+libgtk-3-dev
+
+# Observed wxGTK version:
+# 4.2.1+dfsg-3build2

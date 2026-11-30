@@ -1,0 +1,42 @@
+DroneGuard A3 | A3-09-SA | R06b
+Independent review of supplied GRYPHON timeline output
+Source: 00000001.BIN.analysis (Feras preliminary experiment, A3-FZ-001, per team README)
+Provenance: AI-assisted programmatic inspection of the uploaded output file; not an additional GRYPHON execution or a formal benchmark run.
+
+File size: 64152 bytes
+SHA-256 (uploaded analysis output, not original BIN):
+6e99e693000dbd478598dff2fb5ea39121dcb51885f8350569129966d8dafd16
+
+Method: UTF-8 decoding; split into lines and tab-separated fields; parse timestamps as displayed (timezone unspecified); compare adjacent timestamps; count exact duplicate rows; parse numeric fields and check coordinate bounds.
+
+Records: 1134
+Blank lines: 0
+Rows with six tab-separated fields: 1134 (last field empty in all rows)
+Unique full rows: 477
+Duplicate rows beyond first occurrences: 657 (all consecutive repetitions)
+Timestamp start: 2026-11-30 20:14:20
+Timestamp end: 2026-11-30 20:19:15
+Elapsed interval: 295 s
+Distinct timestamp seconds: 229
+Adjacent timestamp deltas: 0 s = 905; 1 s = 227; 68 s = 1
+Negative timestamp deltas: 0
+Gap: line 125 (20:14:45) to line 126 (20:15:53), 68 s; 67 intermediate seconds not represented.
+Rows per represented second: 5 rows = 225 seconds; 4 rows = 1 second; 3 rows = 1 second; 1 row = 2 seconds.
+
+Second field: literal None in all 1134 rows.
+Latitude range: -35.3632626 to -35.3632619
+Longitude range: 149.1652370 to 149.1652380
+Distinct coordinate pairs: 26
+All coordinate pairs within conventional numerical latitude/longitude bounds.
+Last nonempty numeric field (apparent altitude): min 584.09; max 614.10; range 30.01.
+Maximum appears from 20:16:26 through 20:16:29.
+
+Limitations:
+The output lacks field headers and timezone. The altitude unit/reference and meaning of None and the empty final field have not been verified against source code. Duplicate rows or timestamp gaps alone do not prove missing original telemetry, tampering, or noncompliance. Compare with the original BIN and independent ground truth. The supplied output cannot independently verify the original BIN hash before/after processing. This is a supplementary review of an existing preliminary experiment; do not count as a formal test case or claim it was executed by the student.
+
+Follow-up review (1 December 2026):
+The uploaded analysis file was re-read and its SHA-256, row counts, duplicate counts, adjacent timestamp distribution, gap endpoints and apparent altitude extrema were independently recomputed in the AI-assisted review environment; the values above were reproduced. This is an output-file inspection, not a rerun of GRYPHON or a hash of the input BIN.
+
+Team reference: setup/expected_outputs.md, section 4, reports an approximately 68.90-second gap in onboard position records for A3-FZ-001. The durations are similar, but the BIN and time alignment are needed to establish whether the gaps correspond. No intentional tampering is inferred.
+
+Recommended verification on the approved data: compare source BIN position timestamps and output endpoints, document timestamp reference/timezone and field definitions, and distinguish repeated sampled values from injected duplicates. No new formal metric or test case is proposed by this review.
