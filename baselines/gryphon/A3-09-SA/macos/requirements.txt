@@ -1,0 +1,5 @@
+pymavlink==2.4.50
+MAVProxy==1.8.75
+numpy==1.26.4
+matplotlib==3.10.9
+wxPython==4.2.3
