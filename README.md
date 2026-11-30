@@ -112,12 +112,21 @@ Completed on 30 November 2026:
 
 ### Governance and Limitations
 
-- Proposed evidence custodian: Saleh Alsulami.
-- Signing key custodian: Pending confirmation.
-- Central benchmark machine: Pending team approval.
-- Unified ArduPilot version: Pending team agreement.
-- Desktop substitution for the planned laptop:
-  Pending approval.
+- Repository manager: Feras Alzahrani.
+- Evidence custodian: Saleh Alsulami.
+- Signing key custodian: Saleh Alsulami.
+- Central benchmark machine: Feras Alzahrani's desktop PC.
+- Approved ArduCopter benchmark version: 4.6.3.
+- Mission Planner version: 1.3.83.
+- GRYPHON commit: d42bbfd7.
+- Desktop approved as the central benchmark computer.
+
+The private signing key must be stored securely
+by the signing key custodian and must not be shared.
+The public key can be shared for verification.
+
+Key generation and signing implementation
+have not yet been verified.
 
 The three required tools have been tested on the
 same physical computer in preliminary experiments.
