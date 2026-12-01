@@ -1,0 +1,6 @@
+﻿case_id,scenario,run_id,sim_ground_truth,mission_planner_observed,gryphon_observed,single_log_observed,observed_integrity,evidence_path,notes
+TC1,Normal flight (120 m max; 150 m radius; 18:00–21:00 Riyadh),,,,,,,,
+TC2,Altitude violation (target 150 m; limit 120 m),,,,,,,,
+TC3,Geofence violation (outside 150 m radius),,,,,,,,
+TC4,Operating-time violation (21:30 Riyadh; approved 18:00–21:00),,,,,,,,
+TC5,Pre-hash log modification (TC2 copy; 150 m to 110 m),,,,,,,,
