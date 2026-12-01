@@ -1,0 +1,6 @@
+﻿case_id,scenario,run_id,sim_ground_truth,mission_planner_observed,gryphon_observed,single_log_observed,observed_integrity,evidence_path,notes
+TC1,Normal flight,,,,,,,,
+TC2,Altitude violation,,,,,,,,
+TC3,Geofence violation,,,,,,,,
+TC4,Operating-time violation,,,,,,,,
+TC5,Pre-hash log modification,,,,,,,,
