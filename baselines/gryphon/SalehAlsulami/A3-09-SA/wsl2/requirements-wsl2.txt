@@ -1,0 +1,10 @@
+# Explicitly installed packages reported by Feras
+numpy==1.26.4
+opencv-python==4.10.0.84
+pymavlink==2.4.50
+MAVProxy==1.8.75
+GitPython==3.2.1
+termcolor==3.3.0
+
+# Additional observed dependency
+matplotlib==3.11.2
