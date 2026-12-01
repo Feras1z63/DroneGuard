@@ -22,5 +22,5 @@
     "first_breach_s_after_first_sim": 178.599365,
     "first_breach_time_us": 448254793
   },
-  "operating_time": "Requires independently recorded flight times and the approved window"
+  "operating_time": "No breach. Armed at 19:55:06 and disarmed at 19:59:52 on 2026-12-01 (Asia/Riyadh, UTC+3), within the approved 18:00–21:00 window. Verified against Mission Planner and mav.tlog STATUSTEXT. See results/TC3-004_Ground_Truth_Evidence.md."
 }
