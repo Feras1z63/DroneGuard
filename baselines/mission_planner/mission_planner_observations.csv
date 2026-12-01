@@ -1,6 +1,6 @@
 Test Case,Scenario,Alert Status,Message Text,Timestamp,Screenshot Link,Telemetry Log Link,Operator Observations,Limitations,Execution Status
-TC1,Normal Flight,No breach alert observed in replay,"PreArm: Fence enabled, need position estimate","Official: 18:06:36–18:08:27 UTC+3",TC1-MissionPlanner/TC1-MissionPlanner-Messages.png,../../flights/TC1-001/mav.tlog,"No altitude or geofence breach warning observed in replay","Official screenshot pending; replay performed on separate computer",Replay completed
+TC1,Normal Flight,No breach alert observed in replay,"Replay: PreArm: Fence enabled, need position estimate","Official flight: 18:06:36–18:08:27 UTC+3",TC1-MissionPlanner/TC1-MissionPlanner-Messages.png,../../flights/TC1-001/mav.tlog,"No altitude or geofence breach warning observed in replay","Official screenshot pending; replay performed on separate computer",Replay completed
 TC2,Altitude Breach,Alert observed,"Max Alt fence breached; Fence breach cleared","18:35:55; 18:36:03; 18:37:33 UTC+3",TC2-MissionPlanner/TC2-MissionPlanner.png,../../flights/TC2-001/mav.tlog,"Two warnings; clearance 98 seconds after first official warning","Official screenshot pending; available screenshot from replay",Official timing documented
-TC3,Geofence Breach,Pending,,,,../../flights/TC3-004/mav.tlog,"SIM ground truth: maximum distance 162.831 m","Mission Planner alert evidence pending",Pending
+TC3,Geofence Breach,Alert reported,Fence Breach BOUNDARY,Pending,,../../flights/TC3-004/mav.tlog,"Alert documented in ../../results/TC3-004_Ground_Truth_Evidence.md; SIM maximum distance 162.831 m","Official alert timestamp and screenshot pending; truncated final packet",Partially documented
 TC4,Operating Time Breach,,,,,,,,Pending
 TC5,Modified Flight Log,,,,,,,,Pending
