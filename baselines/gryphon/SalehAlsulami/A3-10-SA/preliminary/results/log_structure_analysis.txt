@@ -1,0 +1,106 @@
+===== READ FLIGHT LOG =====
+
+===== MESSAGE TYPES =====
+AHR2: 2265
+ANG: 2265
+ARM: 2
+ATT: 2265
+BARO: 4530
+BAT: 2265
+CTRL: 2265
+CTUN: 2265
+D32: 2
+DCM: 2265
+DSF: 227
+DU32: 227
+EAHR: 2265
+ESC: 90604
+ESCX: 90604
+EV: 8
+FILE: 536
+FMT: 191
+FMTU: 231
+GPA: 1134
+GPS: 1134
+IMU: 11324
+LDET: 17
+MAG: 6795
+MAV: 226
+MAVC: 5
+MODE: 6
+MOTB: 2265
+MSG: 14
+MULT: 15
+ORGN: 6
+PARM: 1414
+PIDA: 2265
+PIDE: 2265
+PIDN: 2265
+PIDP: 2265
+PIDR: 2265
+PIDY: 2265
+PM: 23
+POS: 2265
+PSCD: 2265
+PSCE: 2265
+PSCN: 2265
+RATE: 2265
+RCI2: 2265
+RCIN: 2265
+RCO2: 2265
+RCOU: 2265
+SIM: 2265
+SIM2: 90604
+SRTL: 23
+SURF: 9060
+TERR: 227
+UART: 454
+UNIT: 37
+VER: 1
+VIBE: 4530
+XKF1: 4530
+XKF2: 4530
+XKF3: 4530
+XKF4: 4530
+XKF5: 2265
+XKFS: 4530
+XKQ: 4530
+XKT: 90
+XKTV: 893
+XKV1: 454
+XKV2: 454
+XKY0: 4528
+XKY1: 4528
+
+Total decoded records: 411228
+
+===== RELEVANT MESSAGE STRUCTURES =====
+GPS: mavpackettype, TimeUS, I, Status, GMS, GWk, NSats, HDop, Lat, Lng, Alt, Spd, GCrs, VZ, Yaw, U
+POS: mavpackettype, TimeUS, Lat, Lng, Alt, RelHomeAlt, RelOriginAlt
+CTUN: mavpackettype, TimeUS, ThI, ABst, ThO, ThH, DAlt, Alt, BAlt, DSAlt, SAlt, TAlt, DCRt, CRt
+BARO: mavpackettype, TimeUS, I, Alt, AltAMSL, Press, Temp, CRt, SMS, Offset, GndTemp, Health
+ORGN: mavpackettype, TimeUS, Type, Lat, Lng, Alt
+HOME: NOT FOUND
+AHR2: mavpackettype, TimeUS, Roll, Pitch, Yaw, Alt, Lat, Lng, Q1, Q2, Q3, Q4
+
+===== ALTITUDE FIELD STATISTICS =====
+AHR2.Alt: count=2265, min=584.0800, max=614.0900
+BARO.Alt: count=4530, min=-0.2399, max=30.1627
+BARO.AltAMSL: count=4530, min=583.8500, max=614.2527
+BARO.Health: count=4530, min=1.0000, max=1.0000
+CTUN.Alt: count=2265, min=-0.0064, max=29.9954
+CTUN.BAlt: count=2265, min=0.0000, max=30.0100
+CTUN.DAlt: count=2265, min=-0.0064, max=30.0022
+CTUN.SAlt: count=2265, min=0.0000, max=0.0000
+CTUN.TAlt: count=2265, min=0.0000, max=30.0005
+EAHR.Alt: count=2265, min=0.0000, max=0.0000
+GPS.Alt: count=1134, min=584.0900, max=614.1000
+MAG.Health: count=6795, min=1.0000, max=1.0000
+ORGN.Alt: count=6, min=584.0800, max=584.0900
+POS.Alt: count=2265, min=584.0800, max=614.0800
+POS.RelHomeAlt: count=2265, min=0.0036, max=30.0054
+POS.RelOriginAlt: count=2265, min=-0.0064, max=29.9954
+SIM.Alt: count=2265, min=584.0900, max=614.1000
+TERR.CHeight: count=227, min=0.0000, max=30.0005
+
+===== LOG STRUCTURE ANALYSIS COMPLETED =====
