@@ -1,6 +1,5 @@
 Test Case,Scenario,Alert Status,Message Text,Timestamp UTC+3,Screenshot Link,Telemetry Log Link,Operator Observations,Limitations,Execution Status
-TC1,Normal Flight,,,,,,,,Pending
-TC2,Altitude Breach,,,,,,,,Pending
+TC1,Normal Flight,No mission breach alert observed,"PreArm: Fence enabled, need position estimate",19:45:52 (timezone unverified),TC1-MissionPlanner/TC1-MissionPlanner-Messages.png,../../flights/TC1-001/mav.tlog,"Armed at 19:47:27; disarmed at 19:47:54; no altitude or geofence breach alerts observed","Time zone unverified; replay on separate computer; automatic compliance decision N/A",Replay completed - benchmark confirmation pendingTC2,Altitude Breach,,,,,,,,Pending
 TC3,Geofence Breach,,,,,,,,Pending
 TC4,Operating Time Breach,,,,,,,,Pending
 TC5,Modified Flight Log,,,,,,,,Pending
