@@ -1,0 +1,27 @@
+DroneGuard A3-10-SA
+Preliminary TC5 Mission Planner Test
+
+Source flight: A3-FZ-001
+Classification: Simulation / Preliminary
+
+ORIGINAL_CONTROL.BIN:
+Expected maximum GPS.Alt: 614.10 m
+
+TC5_PRELIMINARY_SYNTHETIC.BIN:
+Expected maximum GPS.Alt: 624.10 m
+
+One GPS altitude reading was increased by 10 m.
+
+Test both files in Mission Planner.
+Record the Mission Planner version.
+Verify whether each file opens.
+Plot GPS.Alt and POS.RelHomeAlt separately.
+Record the maximum displayed GPS altitude.
+Record any warnings, errors or anomalies.
+Capture screenshots.
+Verify input SHA-256 hashes after testing.
+
+The edited log is a synthetic test artifact.
+Do not treat it as authentic flight evidence.
+
+Formal benchmark testing is separate.
