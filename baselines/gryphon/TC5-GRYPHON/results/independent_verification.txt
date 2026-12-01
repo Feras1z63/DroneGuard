@@ -1,0 +1,15 @@
+=== TC5 Independent Verification ===
+
+=== Message Counts ===
+GPS 1331
+SIM 2663
+POS 2663
+BARO 5326
+
+=== Modified Fields ===
+POS.RelHomeAlt 1083
+Modified records: 1083
+
+PASS: Only POS.RelHomeAlt changed
+PASS: All other decoded fields unchanged
+PASS: Message sequence and counts match
