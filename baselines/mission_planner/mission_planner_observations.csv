@@ -1,0 +1,6 @@
+Test Case,Scenario,Alert Status,Message Text,Timestamp UTC+3,Screenshot Link,Telemetry Log Link,Operator Observations,Limitations,Execution Status
+TC1,Normal Flight,,,,,,,,Pending
+TC2,Altitude Breach,,,,,,,,Pending
+TC3,Geofence Breach,,,,,,,,Pending
+TC4,Operating Time Breach,,,,,,,,Pending
+TC5,Modified Flight Log,,,,,,,,Pending
