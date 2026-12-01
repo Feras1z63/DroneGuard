@@ -1,0 +1,6 @@
+=== SF01-T03: Manifest Tampering ===
+Tue Dec  1 22:50:46 +03 2026
+Signature Verification Failure
+Signature exit code: 1
+evidence/TC2_original.BIN: OK
+Integrity exit code: 0

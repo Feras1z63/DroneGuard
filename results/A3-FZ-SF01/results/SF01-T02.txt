@@ -1,0 +1,7 @@
+=== SF01-T02: Evidence Tampering ===
+Tue Dec  1 22:48:24 +03 2026
+Signature Verified Successfully
+Signature exit code: 0
+evidence/TC2_original.BIN: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+Integrity exit code: 1

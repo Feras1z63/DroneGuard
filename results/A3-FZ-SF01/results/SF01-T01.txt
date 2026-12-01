@@ -1,0 +1,8 @@
+=== SF01-T01: Authentic Evidence ===
+Tue Dec  1 22:47:24 +03 2026
+=== Digital Signature Verification ===
+Signature Verified Successfully
+Signature exit code: 0
+=== File Integrity Verification ===
+evidence/TC2_original.BIN: OK
+Integrity exit code: 0
