@@ -1,0 +1,8 @@
+=== SF01-T04: Hash Replacement ===
+Tue Dec  1 22:51:45 +03 2026
+=== Hash-only verification ===
+evidence/TC2_original.BIN: OK
+Integrity exit code: 0
+=== Digital Signature Verification ===
+Signature Verification Failure
+Signature exit code: 1
