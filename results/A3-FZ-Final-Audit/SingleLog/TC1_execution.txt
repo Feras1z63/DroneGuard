@@ -1,0 +1,11 @@
+
+Single-Log Rule Check
+---------------------
+File: 00000002.BIN
+Home: -35.363262 149.1652374
+Maximum altitude: 30.00567626953125
+Altitude: Compliant
+Geofence: Compliant
+Result source: single_log_check.py (BIN)
+
+Results saved to: /home/feras/DroneGuard-Lab/A3-Final-Audit/SingleLog-o0uhNg/TC1_results.csv

@@ -1,0 +1,2 @@
+file,home_lat,home_lon,max_altitude_m,altitude_result,geofence_result,result_source
+00000001.BIN,-35.363262,149.1652374,30.012760162353516,Compliant,Compliant,single_log_check.py (BIN)

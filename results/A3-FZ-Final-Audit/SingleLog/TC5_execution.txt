@@ -1,0 +1,11 @@
+
+Single-Log Rule Check
+---------------------
+File: TC5_SYNTHETIC_POS_ONLY.BIN
+Home: -35.3632622 149.1652376
+Maximum altitude: 110.0
+Altitude: Compliant
+Geofence: Compliant
+Result source: single_log_check.py (BIN)
+
+Results saved to: /home/feras/DroneGuard-Lab/A3-Final-Audit/SingleLog-o0uhNg/TC5_results.csv
