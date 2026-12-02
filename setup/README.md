@@ -386,7 +386,9 @@ or complete temporal coverage.
 ## 14. Final Evidence References
 
 - [Official flight evidence](../flights/)
-- [Consolidated results Rev7](../results/A3-MQ/A3_TC1-TC5_Results_Rev7%20%281%29.csv)
+- [Consolidated results Rev7](../results/A3-MQ/A3_TC1-TC5_Results_Rev7.csv)
+- [Official timestamp alignment](../results/A3-FZ-ALIGN-Official/)
+- [Official flight and TC5 evidence guide](../flights/README.md)
 - [TC1 integrity reconciliation](../results/A3-FZ-Final-Audit/TC1-001_Evidence_Integrity_Reconciliation.md)
 - [Independent GRYPHON verification](../results/A3-FZ-Final-Audit/GRYPHON/)
 - [Independent Single-log verification](../results/A3-FZ-Final-Audit/SingleLog/)

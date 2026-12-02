@@ -205,7 +205,9 @@ Evidence:
 - [Independent GRYPHON verification](results/A3-FZ-Final-Audit/GRYPHON/)
 - [Independent Single-log verification](results/A3-FZ-Final-Audit/SingleLog/)
 - [Mission Planner log path verification](results/A3-FZ-Final-Audit/Mission_Planner_Log_Path_Verification.md)
-- [Consolidated results Rev7](results/A3-MQ/A3_TC1-TC5_Results_Rev7%20%281%29.csv)
+- [Consolidated results Rev7](results/A3-MQ/A3_TC1-TC5_Results_Rev7.csv)
+- [Official timestamp alignment](results/A3-FZ-ALIGN-Official/)
+- [Official flight and TC5 evidence guide](flights/README.md)
 
 ### Evidence Integrity Audit
 
