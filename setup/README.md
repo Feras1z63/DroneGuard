@@ -65,6 +65,16 @@ python3 ~/ardupilot/Tools/autotest/sim_vehicle.py \
 Use a new directory for each flight to avoid changing
 previous evidence.
 
+### Load the approved A3 parameters
+
+After SITL starts and MAVProxy connects, run the following at the MAVProxy prompt. Replace `/path/to/DroneGuard` with the absolute path to your repository checkout.
+
+```text
+param load /path/to/DroneGuard/DroneGuard_Baseline_4.6.3.param
+```
+
+Before recording a test run, verify the loaded fence settings with `param show FENCE*`. Check that `FENCE_ENABLE` is `1`, `FENCE_ACTION` is `0`, `FENCE_ALT_MAX` is `120`, `FENCE_RADIUS` is `150`, and `FENCE_TYPE` is `7`. Save a fresh parameter export from the running SITL session and compare it with the approved file. Record the `HOME_POSITION` reported by Mission Planner for the run.
+
 ## 5. Connect Mission Planner
 
 Install Mission Planner 1.3.83 on Windows.
