@@ -1,0 +1,47 @@
+=== DroneGuard A3 Evidence Integrity Audit ===
+Audit time: 2026-12-02T13:47:22.903458+03:00
+
+=== TC1-001 ===
+PASS: 00000001.BIN | 1904640 bytes
+PASS: 00000002.BIN | 9289728 bytes
+PASS: mav.tlog | 3311003 bytes
+MISMATCH: telemetry.jsonl
+  Expected size: 11954634
+  Actual size: 11963344
+  Difference: 8710
+  Expected SHA256: 96639c6a564a785545198d4d537ad73bed14a74ec5108fa58007190d75008c23
+  Actual SHA256: 8aadd25aa79b36ece2f703d0c6540e4e47e6ece6b38c7b4b817de095024efc02
+  Original prefix SHA256: 96639c6a564a785545198d4d537ad73bed14a74ec5108fa58007190d75008c23
+  Prefix match: True
+  Additional lines: 65
+  Valid JSON records: 65
+  Invalid JSON records: 0
+  receive_timeout records: 65
+  First extra record: {'received_utc': '2026-12-01T15:13:30.314505+00:00', 'rx_mono_ns': 79707611054361, 'mission_id': 'SIM-01', 'kind': 'receive_timeout'}
+  Last extra record: {'received_utc': '2026-12-01T15:15:38.458939+00:00', 'rx_mono_ns': 79835755486454, 'mission_id': 'SIM-01', 'kind': 'receive_timeout'}
+PASS: mav.parm | 37089 bytes
+
+=== TC2-001 ===
+PASS: 00000001.BIN | 1908736 bytes
+PASS: 00000002.BIN | 19415040 bytes
+PASS: mav.tlog | 5479095 bytes
+PASS: telemetry.jsonl | 18949817 bytes
+PASS: mav.parm | 37089 bytes
+
+=== TC3-004 ===
+PASS: 00000002.BIN | 21565440 bytes
+PASS: mav.tlog | 3120169 bytes
+PASS: telemetry.jsonl | 11644606 bytes
+PASS: mav.parm | 37089 bytes
+
+=== TC4-001 ===
+PASS: 00000001.BIN | 12079104 bytes
+PASS: mav.tlog | 4096470 bytes
+PASS: telemetry.jsonl | 11293497 bytes
+PASS: mav.parm | 37089 bytes
+
+=== AUDIT SUMMARY ===
+PASS: 17
+MISMATCH: 1
+MISSING: 0
+TOTAL: 18

@@ -1,0 +1,9 @@
+=== TC1 Detailed Integrity Verification ===
+Original prefix ends with newline: True
+Original prefix SHA256: 96639c6a564a785545198d4d537ad73bed14a74ec5108fa58007190d75008c23
+Published SHA256: 8aadd25aa79b36ece2f703d0c6540e4e47e6ece6b38c7b4b817de095024efc02
+Additional record types: {'receive_timeout': 65}
+Additional records: 65
+All records receive_timeout: True
+First record Riyadh: 2026-12-01T18:13:30.314505+03:00
+Last record Riyadh: 2026-12-01T18:15:38.458939+03:00
