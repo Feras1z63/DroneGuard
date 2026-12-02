@@ -1,6 +1,16 @@
-# A3-07-SM – Mission Planner Baseline Setup
+# A3-07-SM – Preliminary Mission Planner Setup
 
-## 1. Environment
+## Important Note
+
+This document describes the preliminary setup performed on Sultan's personal computer on 30 November 2026.
+
+It does not represent the approved benchmark environment used for the official A3 experiments.
+
+The approved environment uses ArduCopter SITL 4.6.3 on Feras's benchmark desktop, with Mission Planner connected through UDP port 14550.
+
+See the [Official Benchmark Setup](A3-07-SM_Benchmark_Setup.md) for the approved configuration.
+
+## 1. Preliminary Environment
 
 - Operating system: Windows
 - Mission Planner: 1.3.83
@@ -46,7 +56,7 @@ No fence parameters were changed during this preliminary test.
 - Telemetry recording: Successful.
 - Telemetry replay: Successful.
 
-Log directory:
+Preliminary local log directory:
 
 `C:\Users\engsu\Documents\Mission Planner\logs`
 
@@ -54,12 +64,41 @@ Recorded file: `2026-11-30 19-55-01.tlog`
 
 File size: 3,072,119 bytes.
 
-## 5. Limitations and Pending Work
+## 5. Differences from the Official Benchmark
 
-The current SITL firmware differs from the version specified in the A3 tracker (V4.7.3). The geofence is disabled, and the current altitude limit is 100 m rather than the planned 120 m.
+| Configuration | Preliminary | Official |
+|---|---|---|
+| SITL version | 4.8.0-dev | 4.6.3 |
+| Connection | TCP 5760 | UDP 14550 |
+| Geofence enabled | No | Yes |
+| Maximum altitude | 100 m | 120 m |
+| Fence radius | 150 m | 150 m |
+| FENCE_ACTION | 1 | 0 (Report Only) |
 
-The benchmark laptop and final configuration still need team approval. No official TC1–TC5 tests were performed during this setup session.
+No official TC1–TC5 tests were performed during this preliminary setup session.
 
-## 6. Status
+The preliminary results must not be combined with the formal benchmark results.
 
-Preliminary baseline setup completed. Final benchmark configuration and repository documentation are pending.
+## 6. Evidence
+
+- [SITL connection](A3-07-SM-SITL-Connection.png)
+- [Startup messages](A3-07-SM-Startup-Messages.txt)
+- [Initial parameters](A3-07-SM-Initial-Parameters.param)
+- [Geofence configuration](A3-07-SM-Geofence.png)
+- [Telemetry replay](A3-07-SM-Telemetry-Replay.png)
+- [Log verification](A3-07-SM-Log-Verification.txt)
+- [Official benchmark setup](A3-07-SM_Benchmark_Setup.md)
+
+## 7. Status
+
+Preliminary setup completed on 30 November 2026.
+
+The official benchmark environment was subsequently approved using SITL 4.6.3 on Feras's desktop.
+
+This document is retained as historical evidence of the preliminary setup.
+
+## Documentation Correction
+
+Updated on 2 December 2026 to clearly distinguish the preliminary environment from the approved benchmark configuration.
+
+Original evidence files and recorded hashes remain unchanged.
