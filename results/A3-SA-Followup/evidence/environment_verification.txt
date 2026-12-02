@@ -1,0 +1,29 @@
+=== Verification Date ===
+2026-12-02 11:53:12 +03 +0300
+=== Hardware ===
+MacBookPro14,2
+Intel(R) Core(TM) i7-7567U CPU @ 3.50GHz
+17179869184
+x86_64
+=== Operating System ===
+ProductName:		macOS
+ProductVersion:		13.7.8
+BuildVersion:		22H730
+=== System Timezone ===
+/var/db/timezone/zoneinfo/Asia/Riyadh
+=== Python Environment ===
+gryphon_env
+Python 3.10.18
+=== Package Versions ===
+Name: pymavlink
+Version: 2.4.50
+Name: MAVProxy
+Version: 1.8.75
+Name: numpy
+Version: 1.26.4
+Name: matplotlib
+Version: 3.10.9
+Name: wxPython
+Version: 4.2.3
+=== Dependency Check ===
+No broken requirements found.
