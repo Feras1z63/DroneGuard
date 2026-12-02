@@ -50,6 +50,21 @@ The results demonstrate a difference between
 forensic reconstruction, anomaly detection
 and mission compliance verification.
 
+Team Results Rev3 reports that Mission Planner
+identified altitude-field differences and retained
+breach messages in TC5. No automatic tampering
+alert was observed.
+
+The Single-log check reported 110.0 m and an
+altitude result of Compliant, a false negative
+relative to the original TC2 SIM ground truth.
+Confirmation of its input SHA-256 remains pending.
+
+Different altitude reference frames alone do not
+establish tampering.
+
+[Team Results Rev3](../../../../results/A3-MQ/A3_TC1-TC5_Results_Rev3.csv).
+
 ## Technical Limitations
 
 - TC1 terrain download failed.
@@ -61,8 +76,8 @@ and mission compliance verification.
 - A hash generated after modification cannot
   independently establish original authenticity.
 - Unified test PC validation remains pending.
-- TC5 Mission Planner and single-log validation
-  remain pending.
+- TC5 Single-log input SHA-256 confirmation
+  remains pending.
 
 ## Implications for DroneGuard
 
@@ -77,6 +92,38 @@ and motivation of combining:
 
 These are proposed DroneGuard capabilities,
 not completed system-level evaluation results.
+
+## Supplementary Verification
+
+TC2-TC5 were executed on a MacBook Pro
+(MacBookPro14,2), Intel Core i7-7567U,
+16 GB RAM, macOS 13.7.8 and Python 3.10.18.
+The environment was verified on 2 December 2026.
+
+GRYPHON uses time.localtime() for timestamp
+formatting. Recorded timeline boundaries are
+consistent with the team's Riyadh-time evidence
+(UTC+3). Timeline coverage is not airborne
+duration or replay-session duration.
+
+TC1 was reproduced by Sultan on WSL2.
+Exact hardware and historical timezone
+configuration require his confirmation.
+
+SIM data is reserved for ground truth
+evaluation, not baseline compliance decisions.
+
+TC1 telemetry verification confirmed that the
+original prefix matches the recorded SHA-256.
+The published file contains 65 additional
+receive_timeout records (8,710 bytes).
+
+The official TC1 evaluation BIN matches its
+manifest. Original evidence and the original
+manifest remain unchanged.
+
+See the supplementary evidence package:
+[Environment, timestamp and integrity verification](../../../../results/A3-SA-Followup/README.md).
 
 ## Evidence Locations
 
