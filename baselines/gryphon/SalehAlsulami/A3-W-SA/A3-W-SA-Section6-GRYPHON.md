@@ -7,6 +7,12 @@ for all five evaluated test cases. TC1 was
 reproduced on WSL2, while TC2-TC5 were
 executed on macOS.
 
+On 2 December 2026, Feras independently reproduced
+all five GRYPHON cases on the approved Ubuntu WSL2
+benchmark desktop. All executions returned exit
+code 0, with matching timeline line counts and
+unchanged input SHA-256 hashes (5/5 PASS).
+
 | Case | Ground Truth | Timeline Lines | Observed GRYPHON Result |
 |---|---|---:|---|
 | TC1 | Normal flight | 634 | Timeline and map generated; no GPS anomalies reported. |
@@ -50,7 +56,7 @@ The results demonstrate a difference between
 forensic reconstruction, anomaly detection
 and mission compliance verification.
 
-Team Results Rev3 reports that Mission Planner
+Team Results Rev7 reports that Mission Planner
 identified altitude-field differences and retained
 breach messages in TC5. No automatic tampering
 alert was observed.
@@ -58,12 +64,15 @@ alert was observed.
 The Single-log check reported 110.0 m and an
 altitude result of Compliant, a false negative
 relative to the original TC2 SIM ground truth.
-Confirmation of its input SHA-256 remains pending.
+The independent Single-log reproduction verified
+the official TC5 input SHA-256 and reproduced the
+same result. The earlier execution input hash
+remains unconfirmed.
 
 Different altitude reference frames alone do not
 establish tampering.
 
-[Team Results Rev3](../../../../results/A3-MQ/A3_TC1-TC5_Results_Rev3.csv).
+[Team Results Rev7](../../../../results/A3-MQ/A3_TC1-TC5_Results_Rev7.csv).
 
 ## Technical Limitations
 
@@ -75,9 +84,12 @@ establish tampering.
   airborne duration.
 - A hash generated after modification cannot
   independently establish original authenticity.
-- Unified test PC validation remains pending.
-- TC5 Single-log input SHA-256 confirmation
-  remains pending.
+- The original TC5 Single-log execution input
+  hash remains unconfirmed.
+- Independent approved-PC validation is complete
+  for GRYPHON and Single-log (5/5 cases each).
+- Successful execution does not establish
+  automatic mission compliance or authenticity.
 
 ## Implications for DroneGuard
 
@@ -122,8 +134,18 @@ The official TC1 evaluation BIN matches its
 manifest. Original evidence and the original
 manifest remain unchanged.
 
+Feras independently confirmed the TC1 findings
+in commit 6cf59a0. The historical full-file
+mismatch remains documented.
+
 See the supplementary evidence package:
 [Environment, timestamp and integrity verification](../../../../results/A3-SA-Followup/README.md).
+
+## Independent Verification
+
+- [GRYPHON independent reproduction](https://github.com/Feras1z63/DroneGuard/tree/13929ad/results/A3-FZ-Final-Audit/GRYPHON)
+- [Single-log independent reproduction](https://github.com/Feras1z63/DroneGuard/tree/13929ad/results/A3-FZ-Final-Audit/SingleLog)
+- [TC1 integrity reconciliation](https://github.com/Feras1z63/DroneGuard/tree/13929ad/results/A3-FZ-Final-Audit/TC1-001_Evidence_Integrity_Reconciliation.md)
 
 ## Evidence Locations
 
