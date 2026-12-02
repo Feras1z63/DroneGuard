@@ -95,11 +95,30 @@ The controlled modification was not reported.
 External comparison with the recorded original
 SHA-256 detected the modification.
 
+## TC5 Team Results Update
+
+Mission Planner observations and Single-log
+results are documented in Team Results Rev3.
+
+Mission Planner reported forensic observations
+but no automatic tampering alert.
+
+Single-log reported an altitude of 110.0 m
+and a Compliant result. Input SHA-256
+confirmation remains outstanding.
+
+Sources:
+- [Team Results Rev3](../A3-MQ/A3_TC1-TC5_Results_Rev3.csv)
+- [Mission Planner Evidence](../../baselines/mission_planner/TC5-MissionPlanner/)
+- [Single-log Result](../../flights/TC5_SYNTHETIC_POS_ONLY_results.csv)
+
 ## 5. Remaining Validation
 
 - Unified test PC validation.
 - TC1 hardware and timezone confirmation.
-- TC5 Mission Planner and single-log validation.
+- TC5 Mission Planner observations documented.
+- TC5 Single-log result documented; input SHA-256
+  confirmation remains pending.
 - Team agreement on the TC1 manifest annotation.
 - Final reviewer approval.
 
