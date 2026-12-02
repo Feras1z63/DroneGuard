@@ -2,7 +2,11 @@
 
 ## 1. Environment
 
-We use one computer for our baseline tests.
+The approved desktop was used for the four official SITL
+flights. Initial baseline analyses used different devices.
+Independent GRYPHON and Single-log executions for all five
+cases were subsequently completed on the approved desktop
+on 2 December 2026.
 
 - CPU: AMD Ryzen 5 5600X
 - RAM: 16 GB
@@ -19,8 +23,14 @@ Repository URL:
 
 https://github.com/Feras1z63/DroneGuard
 
-Team members must accept their GitHub invitations
-before cloning the private repository.
+The repository is publicly accessible.
+Write access is restricted to authorized contributors.
+
+Clone the repository using:
+
+```bash
+git clone https://github.com/Feras1z63/DroneGuard.git
+```
 
 ## 3. Installation
 
@@ -37,6 +47,26 @@ bash setup/install.sh gryphon
 The default installation directory is:
 
 ~/DroneGuard-Reproduction
+
+The installation script creates:
+
+- ~/DroneGuard-Reproduction/ardupilot
+- ~/DroneGuard-Reproduction/gryphon
+- ~/DroneGuard-Reproduction/venv-sitl
+- ~/DroneGuard-Reproduction/venv-gryphon
+
+The existing tested benchmark environment uses:
+
+- Repository: ~/DroneGuard-A3
+- ArduPilot: ~/ardupilot
+- SITL environment: ~/venv-ardupilot
+- GRYPHON: ~/DroneGuard-Lab/gryphon
+- GRYPHON environment: ~/venv-gryphon
+
+The commands below refer to the existing tested
+environment. Adjust paths if using the installation
+script. The two layouts are not interchangeable
+without updating the corresponding paths.
 
 The script passed a Bash syntax check.
 A complete installation on a clean system is pending.
@@ -90,7 +120,28 @@ connection fails.
 
 Preliminary test evidence:
 
-../baselines/mission_planner/connection_test.md
+[Mission Planner connection test](../baselines/mission_planner/connection_test.md)
+
+### Verified telemetry log directory
+
+The configured Mission Planner log directory was
+independently verified on 2 December 2026:
+
+```text
+%USERPROFILE%\OneDrive\Documents\Mission Planner\logs
+```
+
+Observed SITL subdirectory:
+
+```text
+SITL\QUADROTOR\1
+```
+
+The local directory and existing TLOG files were
+confirmed. One-to-one mapping between local sessions
+and official repository logs was not established.
+
+[Log path verification evidence](../results/A3-FZ-Final-Audit/Mission_Planner_Log_Path_Verification.md)
 
 ## 6. Record Telemetry
 
@@ -155,9 +206,16 @@ The patch and execution evidence are stored in:
 
 Always analyze a copy of the original BIN file.
 
-The patched map opened successfully, but complete
-terrain download and normal process termination
-were not verified.
+The patched map opened successfully during preliminary
+testing.
+
+On 2 December 2026, all five independent GRYPHON
+executions completed with exit code 0 on the approved
+desktop. Input SHA-256 hashes remained unchanged.
+
+Complete terrain download remains unverified.
+
+[Independent GRYPHON verification](../results/A3-FZ-Final-Audit/GRYPHON/)
 
 ## 9. Evidence Handling
 
@@ -178,8 +236,19 @@ SITL, Mission Planner, telemetry recording,
 timestamp alignment and patched GRYPHON were
 tested in the preliminary environment.
 
-Clean installation validation and formal baseline
-comparisons are still pending.
+Official TC1-TC4 flights and the separate synthetic TC5
+baseline evaluation have been completed.
+
+Independent approved-desktop verification:
+
+- GRYPHON: 5/5 executions, exit code 0.
+- Single-log: 5/5 results reproduced.
+- Input hashes unchanged in both execution sets.
+- TC2 and TC5 GRYPHON timelines are byte-identical.
+
+Clean-system installation remains unverified.
+Final report integration and reviewer approval remain
+in progress.
 
 
 ## 11. GRYPHON Reproduction Commands
@@ -220,6 +289,9 @@ sha256sum 00000001.BIN > sha256_before.txt
 
 python -u ~/DroneGuard-Lab/gryphon/gryphon.py \
     00000001.BIN 2>&1 | tee execution.log
+
+GRYPHON_EXIT=${PIPESTATUS[0]}
+printf '%s\n' "$GRYPHON_EXIT" > exit_status.txt
 ```
 
 After the map appears, close the session and run:
@@ -266,3 +338,58 @@ This test confirms repeatability of the saved-flight
 analysis in the existing environment. Clean installation
 validation is still pending.
 
+## 13. Independent Single-log Reproduction
+
+The existing Single-log script checks altitude and
+horizontal geofence compliance using onboard BIN data.
+
+Example using the official TC2 input:
+
+```bash
+cd ~/DroneGuard-A3
+source ~/venv-gryphon/bin/activate
+
+RUN_DIR=$(mktemp -d "$HOME/DroneGuard-Lab/SingleLog-Repro-XXXXXX")
+
+BIN="$HOME/DroneGuard-A3/flights/TC2-001/logs/00000002.BIN"
+
+sha256sum "$BIN" > "$RUN_DIR/before.sha256"
+
+python scripts/single_log_check.py "$BIN" \
+    --csv "$RUN_DIR/results.csv" \
+    2>&1 | tee "$RUN_DIR/execution.log"
+
+SCRIPT_EXIT=${PIPESTATUS[0]}
+printf '%s\n' "$SCRIPT_EXIT" > "$RUN_DIR/exit_status.txt"
+
+sha256sum "$BIN" > "$RUN_DIR/after.sha256"
+
+diff -u "$RUN_DIR/before.sha256" "$RUN_DIR/after.sha256"
+```
+
+Use a fresh output directory for each execution.
+
+Expected TC2 result:
+
+- Maximum recorded altitude: approximately 150.017 m.
+- Altitude: Violation.
+- Geofence: Compliant.
+- Exit code: 0.
+- Input SHA-256: unchanged.
+
+Operating-time verification is not implemented.
+The script does not establish input authenticity
+or complete temporal coverage.
+
+[Independent results for all five cases](../results/A3-FZ-Final-Audit/SingleLog/)
+
+## 14. Final Evidence References
+
+- [Official flight evidence](../flights/)
+- [Consolidated results Rev7](../results/A3-MQ/A3_TC1-TC5_Results_Rev7%20%281%29.csv)
+- [TC1 integrity reconciliation](../results/A3-FZ-Final-Audit/TC1-001_Evidence_Integrity_Reconciliation.md)
+- [Independent GRYPHON verification](../results/A3-FZ-Final-Audit/GRYPHON/)
+- [Independent Single-log verification](../results/A3-FZ-Final-Audit/SingleLog/)
+
+The documented TC1 full-file checksum mismatch remains
+preserved. Original evidence must not be overwritten.
