@@ -1,6 +1,0 @@
-case_id,scenario,run_id,sim_ground_truth,mission_planner_observed,gryphon_observed,single_log_observed,observed_integrity,evidence_path,notes
-TC1,Normal flight (120 m max; 150 m radius; 18:00–21:00 Riyadh),,,,,,,,
-TC2,Altitude violation (target 150 m; limit 120 m),,,,,,,,
-TC3,Geofence violation (outside 150 m radius),TC3-004,Geofence breach; no altitude or operating-time breach,,,,,../TC3-004_Ground_Truth_Evidence.md,Armed 19:55:06 and disarmed 19:59:52 (UTC+3); verified in Mission Planner and mav.tlog
-TC4,Operating-time violation (21:30 Riyadh; approved 18:00–21:00),,,,,,,,
-TC5,Pre-hash log modification (TC2 copy; 150 m to 110 m),,,,,,,,
