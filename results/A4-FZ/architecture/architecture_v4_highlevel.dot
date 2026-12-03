@@ -1,0 +1,160 @@
+digraph DroneGuard {
+    graph [
+        rankdir=TB,
+        bgcolor="white",
+        pad=0.3,
+        nodesep=0.45,
+        ranksep=0.65,
+        fontname="Liberation Sans",
+        fontsize=20,
+        labelloc=t,
+        label="DroneGuard - High-Level Architecture v4\nA4 Design | A5 Prototype and Semester 2 Extension"
+    ];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fontname="Liberation Sans",
+        fontsize=12,
+        color="#334155",
+        fillcolor="#F8FAFC",
+        margin="0.20,0.12"
+    ];
+
+    edge [
+        fontname="Liberation Sans",
+        fontsize=10,
+        color="#475569",
+        arrowsize=0.75
+    ];
+
+    subgraph cluster_sources {
+        label="Flight and Evidence Sources";
+        color="#CBD5E1";
+        style=rounded;
+
+        SITL [label="ArduPilot SITL"];
+        MP [label="Mission Planner"];
+        C1 [label="C1\nTelemetry Recorder", fillcolor="#DBEAFE"];
+        BIN [label="DataFlash BIN", shape=note];
+        TLOG [label="Telemetry TLOG", shape=note];
+        JSONL [label="Telemetry JSONL", shape=note];
+
+        SITL -> BIN;
+        SITL -> MP [label="MAVLink"];
+        SITL -> C1 [label="MAVLink"];
+        MP -> TLOG;
+        C1 -> JSONL;
+
+        {rank=same; BIN; TLOG; JSONL;}
+    }
+
+    RULES [
+        label="Approved Mission Rules\nPolicy and Threshold Profile",
+        shape=note,
+        fillcolor="#FEF3C7"
+    ];
+
+    C2 [
+        label="C2 - Evidence Preservation\nHashes and Signed Manifest",
+        fillcolor="#DBEAFE"
+    ];
+
+    C3 [
+        label="C3 - Evidence Management\nValidation and Context Binding",
+        fillcolor="#DBEAFE"
+    ];
+
+    BIN -> C2;
+    TLOG -> C2;
+    JSONL -> C2;
+    C2 -> C3 [label="Preserved evidence"];
+    RULES -> C2 [label="Policy identity"];
+    RULES -> C3 [label="Policy references"];
+
+    subgraph cluster_trust {
+        label="Evidence Trust Assessment";
+        color="#86BBA1";
+        style=rounded;
+
+        C4 [
+            label="C4\nIntegrity and Policy Verification",
+            fillcolor="#DCFCE7"
+        ];
+
+        C5 [
+            label="C5\nCollection Time\nTemporal Coverage\nMeasurement Quality",
+            fillcolor="#DCFCE7"
+        ];
+
+        C6 [
+            label="C6\nCross-Source Consistency",
+            fillcolor="#DCFCE7"
+        ];
+
+        {rank=same; C4; C5; C6;}
+        C4 -> C5 -> C6 [style=invis, weight=100];
+    }
+
+    C3 -> C4;
+    C3 -> C5;
+    C3 -> C6;
+
+    TRUST [
+        label="Scoped Trust Assessments\nSatisfied / Failed / Unknown",
+        shape=note,
+        fillcolor="#DCFCE7"
+    ];
+
+    C4 -> TRUST;
+    C5 -> TRUST;
+    C6 -> TRUST;
+
+    C7 [
+        label="C7 - Evidence Eligibility and Decisions\nCompliant / Violation / Inconclusive",
+        fillcolor="#FEF3C7"
+    ];
+
+    TRUST -> C7;
+    C3 -> C7 [label="Measurements and policy references"];
+
+    C8 [
+        label="C8 - Operator Reporting\nA5: Static Report\nS2: Live Dashboard",
+        fillcolor="#DBEAFE"
+    ];
+
+    C9 [
+        label="C9 - Baseline Adapters\nMission Planner / GRYPHON\nSingle-log Checker",
+        fillcolor="#EDE9FE"
+    ];
+
+    GT [
+        label="Evaluator-Only Reference\nSIM State and Test Clock",
+        shape=note,
+        fillcolor="#EDE9FE"
+    ];
+
+    C10 [
+        label="C10 - Experimental Evaluation\nMetrics / Ablation / Reproduction",
+        fillcolor="#EDE9FE"
+    ];
+
+    C3 -> C9 [label="Applicable frozen inputs"];
+    C7 -> C8 [label="Decision output"];
+    TRUST -> C8 [label="Trust findings"];
+    C9 -> C8 [label="Baseline observations"];
+    C9 -> C10 [label="Baseline results"];
+    C7 -> C10 [label="Variant results"];
+    GT -> C10 [label="Scoring only", style=dashed];
+
+    {rank=same; C8; C10;}
+
+    LIMIT [
+        label="Scope: Evidence-supported verification\nAgreement does not establish independent physical truth",
+        shape=plaintext,
+        fontsize=10
+    ];
+
+    C8 -> LIMIT [style=invis];
+    C10 -> LIMIT [style=invis];
+}

@@ -1,0 +1,13 @@
+DroneGuard Architecture v4 Validation
+2026-12-03T18:00:27+03:00
+dot - graphviz version 2.43.0 (0)
+===== SHA256 VERIFICATION =====
+architecture_v4_detailed.dot: OK
+architecture_v4_highlevel.dot: OK
+architecture_v4_detailed.pdf: OK
+architecture_v4_highlevel.pdf: OK
+architecture_v4_detailed.svg: OK
+architecture_v4_highlevel.svg: OK
+===== SVG REPRODUCTION =====
+PASS: architecture_v4_highlevel SVG reproduction
+PASS: architecture_v4_detailed SVG reproduction
