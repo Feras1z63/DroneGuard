@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Feras1z63/DroneGuard/interfaces/v0.2/schemas/mission_rules.schema.json",
+  "title": "DroneGuard mission rules",
+  "description": "Approved mission limits (trusted reference). Signed by the custodian with a detached Ed25519 signature (mission_rules.json.sig). policy_hash = SHA-256 of the canonical JSON of this document. Status: DRAFT v0.2, open for the 4 Dec review; not frozen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "data_provenance",
+    "mission_id",
+    "policy_version",
+    "approved_by",
+    "approved_at_utc",
+    "rules",
+    "planned_run_ids"
+  ],
+  "properties": {
+    "schema": {
+      "const": "droneguard.mission_rules"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "data_provenance": {
+      "$ref": "common.schema.json#/$defs/data_provenance"
+    },
+    "mission_id": {
+      "$ref": "common.schema.json#/$defs/mission_id"
+    },
+    "policy_version": {
+      "type": "string",
+      "description": "Version of these limits, e.g. 1.0."
+    },
+    "planned_run_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/run_id"
+      },
+      "uniqueItems": true,
+      "description": "Runs this policy applies to. Binding rules (mission_id, run_id, policy_hash) are fixed at the 4 Dec review.",
+      "minItems": 1
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "Role, not a personal identifier, e.g. evidence custodian."
+    },
+    "approved_at_utc": {
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "valid_from_utc": {
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "valid_until_utc": {
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "altitude",
+        "geofence",
+        "operating_time"
+      ],
+      "properties": {
+        "altitude": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_altitude_m",
+            "altitude_reference"
+          ],
+          "properties": {
+            "max_altitude_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "altitude_reference": {
+              "enum": [
+                "relative_home",
+                "amsl"
+              ]
+            }
+          }
+        },
+        "geofence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "shape",
+            "center",
+            "radius_m"
+          ],
+          "properties": {
+            "shape": {
+              "const": "circle",
+              "description": "Polygon fences are Semester 2."
+            },
+            "center": {
+              "oneOf": [
+                {
+                  "const": "home",
+                  "description": "Home position recorded at arming."
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lat_deg",
+                    "lon_deg"
+                  ],
+                  "properties": {
+                    "lat_deg": {
+                      "type": "number",
+                      "minimum": -90,
+                      "maximum": 90
+                    },
+                    "lon_deg": {
+                      "type": "number",
+                      "minimum": -180,
+                      "maximum": 180
+                    }
+                  }
+                }
+              ]
+            },
+            "radius_m": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "margin_m": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        },
+        "operating_time": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "window_start_local",
+            "window_end_local",
+            "timezone",
+            "applies_to"
+          ],
+          "properties": {
+            "window_start_local": {
+              "$ref": "common.schema.json#/$defs/local_time_hhmm"
+            },
+            "window_end_local": {
+              "$ref": "common.schema.json#/$defs/local_time_hhmm"
+            },
+            "timezone": {
+              "$ref": "common.schema.json#/$defs/iana_timezone"
+            },
+            "applies_to": {
+              "enum": [
+                "armed_period"
+              ],
+              "description": "The whole armed period must fall inside the window."
+            }
+          }
+        }
+      }
+    }
+  }
+}
