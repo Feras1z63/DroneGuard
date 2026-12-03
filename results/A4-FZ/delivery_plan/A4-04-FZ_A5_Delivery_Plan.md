@@ -227,3 +227,22 @@ pipeline and be able to explain their own code.
 
 No final assignments or thresholds are
 approved by this draft.
+
+## 11. Full Capstone Planning Update - 3 December
+
+Following the instructor discussion on 3 December,
+the delivery plan now extends across both semesters.
+
+Related documents:
+
+- [Full Capstone Roadmap](A4-04-FZ_Full_Capstone_Roadmap.md)
+- [Semester 2 Experimental Plan](A4-04-FZ_Semester_2_Experimental_Plan.md)
+- [Semester 2 Backlog](A4-04-FZ_Semester_2_Backlog.md)
+- [Instructor Feedback](../instructor_feedback/Instructor_Feedback_2026-12-03.md)
+
+The A5 pilot remains the Semester 1 priority.
+The full benchmark and extended security tests
+are planned for Semester 2.
+
+Detailed scenarios, repetitions and acceptance
+criteria remain subject to team approval.
