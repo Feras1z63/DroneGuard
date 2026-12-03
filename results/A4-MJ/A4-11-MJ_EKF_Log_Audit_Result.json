@@ -1,0 +1,31 @@
+{
+  "scope": "Preliminary A3-FZ-001 recorder export comparison",
+  "input_sha256": {
+    "tlog": "355bbff75eead875b456bca8eb47789a73486a26040b5fe56092fe60f698c8e0",
+    "jsonl": "64e21f8b515a6f74032c87c5c0b607298352711b8137208a59149f51d50e5998"
+  },
+  "tlog_frames_parsed": 49539,
+  "tlog_position_records": 1727,
+  "tlog_ekf_records": 1727,
+  "position_records_matching_ordered_source_sequence_and_boot_time": 1547,
+  "ekf_records_matching_ordered_source_and_sequence": 1547,
+  "tlog_position_records_before_overlap": 156,
+  "tlog_ekf_records_before_overlap": 156,
+  "tlog_ekf_records_after_overlap": 24,
+  "matched_tlog_frame_index_range_zero_based_inclusive": [
+    5893,
+    48875
+  ],
+  "matched_jsonl_line_index_range_zero_based_inclusive": [
+    22,
+    42265
+  ],
+  "ekf_clock_basis": "Absolute difference between recorder receive timestamps",
+  "ekf_max_absolute_timestamp_difference_ms": 10.922,
+  "matched_tlog_ekf_flags_histogram_hex": {
+    "0x033F": 1547
+  },
+  "matched_tlog_ekf_constant_position_count": 0,
+  "jsonl_ekf_rows_with_flags": 0,
+  "scope_note": "Selected MAVLink frames were CRC checked. Timestamp proximity and matching frame identities identify the same recorded stream, not independent measurements or verified collection time."
+}
