@@ -1,0 +1,2 @@
+d6dd8f6b1d85010c97be10b0c939f8796a176791297c014f35116936c40a210d  results/A4-FZ/architecture/architecture_v3_detailed_draft.pdf
+0ac7404d11020fa0c847152dfb85a15c0cc5461c028c3c7f48afaf9c2b94f56e  results/A4-FZ/architecture/architecture_v3_highlevel_draft.pdf
