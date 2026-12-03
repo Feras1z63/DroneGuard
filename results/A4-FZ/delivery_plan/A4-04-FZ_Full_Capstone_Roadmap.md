@@ -43,9 +43,9 @@ not integrated DroneGuard effectiveness.
 
 ### A4 - Current Design Progress
 
-- Architecture v3 draft prepared.
-- Interface v0.2 design validation: 53/53 tests.
-- Nine selected design comparison targets matched.
+- Architecture v4 prepared and reproduced.
+- Interface v0.3 design validation: 69/69 tests.
+- Nine v0.2 and seven v0.3 selected comparison targets matched.
 - Thirteen regenerated JSON hashes unchanged.
 - Component review covering C1-C10.
 - Forty proposed component acceptance checks.
