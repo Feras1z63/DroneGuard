@@ -384,3 +384,41 @@ conclusive decisions.
 
 The proposed workload and acceptance conditions
 remain pending team approval.
+
+## 13. Current A4 Design Snapshot
+
+Current target architecture: v4 (d320a1f).
+Current target interface contract: v0.3 (11a84a7).
+
+Architecture validation:
+- Six architecture file hashes verified.
+- Two SVG diagrams reproduced identically.
+- Both diagrams visually reviewed.
+
+Interface validation:
+- 69/69 structural and semantic tests passed.
+- 7/7 selected baseline comparison targets matched.
+- 13/13 regenerated JSON hashes unchanged.
+- 69/69 tests passed after regeneration.
+- Previous interface versions preserved.
+
+Trust-state specification:
+- Detailed C5 collection-time algorithm.
+- Conservative timestamp uncertainty model.
+- Detailed C6 consistency algorithm.
+- Directional matching coverage.
+- Threshold calibration procedure.
+- 22 proposed time and consistency test cases.
+
+Current references:
+
+- [Architecture v4](../architecture/README.md)
+- [Interfaces v0.3](../interfaces/v0.3/README.md)
+- [Trust-state specification](../trust_states/A4-03-FZ_Trust_State_Design.md)
+
+The v0.3 baseline contract addresses G17 and G18.
+Operational adapter compatibility remains to
+be verified during integration.
+
+These are A4 design deliverables.
+A5 implementation and calibration remain pending.
