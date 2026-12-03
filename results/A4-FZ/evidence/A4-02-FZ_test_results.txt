@@ -1,0 +1,25 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-8.3.4, pluggy-1.7.0 -- /home/feras/venv-droneguard-a4/bin/python
+cachedir: .pytest_cache
+rootdir: /home/feras/DroneGuard-A3/results/A4-FZ/interfaces/v0.1
+collecting ... collected 17 items
+
+tests/test_schema_rules.py::test_example_is_valid[mission_rules] PASSED  [  5%]
+tests/test_schema_rules.py::test_example_is_valid[evidence_manifest] PASSED [ 11%]
+tests/test_schema_rules.py::test_example_is_valid[evidence_bundle] PASSED [ 17%]
+tests/test_schema_rules.py::test_example_is_valid[trust_state] PASSED    [ 23%]
+tests/test_schema_rules.py::test_example_is_valid[decision] PASSED       [ 29%]
+tests/test_schema_rules.py::test_example_is_valid[baseline_result] PASSED [ 35%]
+tests/test_schema_rules.py::test_schema_rejects[baseline_result-<lambda>0] PASSED [ 41%]
+tests/test_schema_rules.py::test_schema_rejects[baseline_result-<lambda>1] PASSED [ 47%]
+tests/test_schema_rules.py::test_schema_rejects[decision-<lambda>0] PASSED [ 52%]
+tests/test_schema_rules.py::test_schema_rejects[decision-<lambda>1] PASSED [ 58%]
+tests/test_schema_rules.py::test_schema_rejects[trust_state-<lambda>0] PASSED [ 64%]
+tests/test_schema_rules.py::test_schema_rejects[trust_state-<lambda>1] PASSED [ 70%]
+tests/test_schema_rules.py::test_schema_rejects[trust_state-<lambda>2] PASSED [ 76%]
+tests/test_schema_rules.py::test_schema_rejects[evidence_manifest-<lambda>] PASSED [ 82%]
+tests/test_schema_rules.py::test_schema_rejects[evidence_bundle-<lambda>] PASSED [ 88%]
+tests/test_schema_rules.py::test_schema_rejects[mission_rules-<lambda>0] PASSED [ 94%]
+tests/test_schema_rules.py::test_schema_rejects[mission_rules-<lambda>1] PASSED [100%]
+
+============================== 17 passed in 0.07s ==============================

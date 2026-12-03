@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Feras1z63/DroneGuard/interfaces/v0.1/schemas/common.schema.json",
+  "title": "DroneGuard shared definitions",
+  "description": "Identifiers, time, hashes, provenance and evidence references shared by all DroneGuard documents. Status: DRAFT v0.1.",
+  "$defs": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?$",
+      "description": "Semantic version of the schema the document follows, e.g. 0.1.0-draft."
+    },
+    "mission_id": {
+      "type": "string",
+      "pattern": "^MSN-[A-Za-z0-9-]{3,40}$",
+      "description": "Approved mission, e.g. MSN-A5-ALT-01."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^RUN-[A-Za-z0-9-]{3,40}$",
+      "description": "One flight (one power cycle) of a mission, e.g. RUN-TC2-001."
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^RUN-[A-Za-z0-9-]{3,40}:(bin|tlog|jsonl)(-[0-9]{2})?$",
+      "description": "One evidence source of one run: <run_id>:<source_type>[-NN], e.g. RUN-TC2-001:bin."
+    },
+    "source_type": {
+      "enum": [
+        "bin",
+        "tlog",
+        "jsonl"
+      ]
+    },
+    "rule_id": {
+      "enum": [
+        "altitude",
+        "geofence",
+        "operating_time"
+      ],
+      "description": "Mission rule identifiers used across all documents."
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "utc_timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "RFC 3339 timestamp in UTC, always ending in Z, e.g. 2026-12-09T18:46:48.120Z."
+    },
+    "iana_timezone": {
+      "type": "string",
+      "pattern": "^[A-Za-z]+(/[A-Za-z_+-]+)+$",
+      "description": "IANA time zone name, e.g. Asia/Riyadh. Used only where local time matters."
+    },
+    "local_time_hhmm": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "data_provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "synthetic_example",
+            "experiment_result"
+          ],
+          "description": "synthetic_example: illustrative values only, never reported as results. experiment_result: produced by a recorded run."
+        },
+        "generated_by": {
+          "type": "string",
+          "description": "Tool and version that produced the document, e.g. dg-cli 0.1.0."
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "file_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "description": "Path relative to the run directory."
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "evidence_ref": {
+      "type": "object",
+      "description": "Points to the exact records that support a state or decision.",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "file_sha256"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/source_id"
+        },
+        "file_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "message_type": {
+          "type": "string",
+          "description": "e.g. POS, GPS, GLOBAL_POSITION_INT."
+        },
+        "field": {
+          "type": "string",
+          "description": "e.g. RelHomeAlt."
+        },
+        "record_index_range": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "description": "First and last record index, inclusive."
+        },
+        "time_range_utc": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/utc_timestamp"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    },
+    "reason": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "text"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{2,60}$",
+          "description": "Reason code. The code list is open until the 4 Dec review."
+        },
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "thresholds_profile": {
+      "type": "object",
+      "description": "Which threshold set was used. Values are not fixed in v0.1; they are frozen before held-out tests.",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "status"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "draft",
+            "frozen"
+          ]
+        },
+        "frozen_at": {
+          "$ref": "#/$defs/utc_timestamp"
+        },
+        "file": {
+          "$ref": "#/$defs/file_ref"
+        }
+      }
+    }
+  }
+}

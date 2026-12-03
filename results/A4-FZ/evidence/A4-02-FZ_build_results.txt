@@ -1,0 +1,6 @@
+mission_rules: OK
+evidence_manifest: OK
+evidence_bundle: OK
+trust_state: OK
+decision: OK
+baseline_result: OK
