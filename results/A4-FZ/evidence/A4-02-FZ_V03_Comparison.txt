@@ -1,0 +1,16 @@
+Baseline Interface Comparison
+Synthetic design probes, not operational experiments
+
+Test                                   v0.2       v0.3       Expected
+---------------------------------------------------------------------------
+Control                                Accepted   Accepted   Accepted
+G17-A General observation              Rejected   Accepted   Accepted
+G17-B Decision without rule            Rejected   Rejected   Rejected
+G17-C Observation with verdict         Rejected   Rejected   Rejected
+G18-A Failed execution                 Rejected   Accepted   Accepted
+G18-B Unavailable tool                 Rejected   Accepted   Accepted
+G18-C Failed with verdict              Rejected   Rejected   Rejected
+
+v0.2: 4/7 design targets matched
+v0.3: 7/7 design targets matched
+PASS: All v0.3 comparison targets matched

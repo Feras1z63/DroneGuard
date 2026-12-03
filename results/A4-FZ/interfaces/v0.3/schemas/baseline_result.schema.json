@@ -1,0 +1,223 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Feras1z63/DroneGuard/interfaces/v0.3/schemas/baseline_result.schema.json",
+  "title": "Baseline result after normalisation (C9)",
+  "description": "What a baseline produced for one run, keeping its original meaning. not_applicable means the baseline has no such capability; it is never mapped to inconclusive, which is a DroneGuard outcome only. Status: DRAFT v0.3, open for the 4 Dec review; not frozen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "schema_version",
+    "data_provenance",
+    "result_id",
+    "mission_id",
+    "run_id",
+    "baseline",
+    "inputs",
+    "produced_at_utc",
+    "execution_status",
+    "rule_outputs"
+  ],
+  "properties": {
+    "schema": {
+      "const": "droneguard.baseline_result"
+    },
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/schema_version"
+    },
+    "data_provenance": {
+      "$ref": "common.schema.json#/$defs/data_provenance"
+    },
+    "result_id": {
+      "type": "string",
+      "pattern": "^BSL-[A-Za-z0-9-]{3,40}$"
+    },
+    "mission_id": {
+      "$ref": "common.schema.json#/$defs/mission_id"
+    },
+    "run_id": {
+      "$ref": "common.schema.json#/$defs/run_id"
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "configuration"
+      ],
+      "properties": {
+        "name": {
+          "enum": [
+            "mission_planner",
+            "gryphon",
+            "single_log_check"
+          ]
+        },
+        "version": {
+          "type": "string"
+        },
+        "configuration": {
+          "type": "string",
+          "description": "Reference to the documented A3 configuration."
+        }
+      }
+    },
+    "inputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "sha256"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "common.schema.json#/$defs/source_id"
+          },
+          "sha256": {
+            "$ref": "common.schema.json#/$defs/sha256"
+          }
+        }
+      },
+      "description": "Same files, by hash, that DroneGuard used."
+    },
+    "produced_at_utc": {
+      "$ref": "common.schema.json#/$defs/utc_timestamp"
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "execution_status": {
+      "enum": [
+        "completed",
+        "failed",
+        "unavailable"
+      ],
+      "description": "Execution status, independent of native output categories."
+    },
+    "execution_reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution_artifact": {
+      "$ref": "common.schema.json#/$defs/file_ref"
+    },
+    "rule_outputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "output_kind",
+          "original_output"
+        ],
+        "properties": {
+          "rule_id": {
+            "$ref": "common.schema.json#/$defs/rule_id"
+          },
+          "output_kind": {
+            "enum": [
+              "warning",
+              "observation",
+              "decision",
+              "not_applicable"
+            ]
+          },
+          "original_output": {
+            "type": "string",
+            "description": "The baseline's own text or value, unchanged."
+          },
+          "baseline_decision": {
+            "enum": [
+              "compliant",
+              "violation",
+              "insufficient_data"
+            ],
+            "description": "Only when output_kind is decision (single-log check)."
+          },
+          "observed_at_utc": {
+            "$ref": "common.schema.json#/$defs/utc_timestamp"
+          },
+          "artifact": {
+            "$ref": "common.schema.json#/$defs/file_ref"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "output_kind": {
+                  "enum": [
+                    "warning",
+                    "decision",
+                    "not_applicable"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "rule_id"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "output_kind": {
+                  "const": "decision"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "baseline_decision"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "baseline_decision"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "execution_status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rule_outputs": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "execution_reason"
+        ],
+        "properties": {
+          "rule_outputs": {
+            "maxItems": 0
+          }
+        }
+      }
+    }
+  ]
+}

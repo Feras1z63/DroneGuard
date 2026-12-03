@@ -1,0 +1,46 @@
+{
+  "schema": "droneguard.baseline_result",
+  "schema_version": "0.3.0-draft",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "generated_by": "A4-02-FZ draft",
+    "note": "Synthetic values for illustration only. Not an experiment result."
+  },
+  "result_id": "BSL-EX-001",
+  "mission_id": "MSN-EX-ALT-01",
+  "run_id": "RUN-EX-001",
+  "baseline": {
+    "name": "single_log_check",
+    "version": "a3-submission",
+    "configuration": "A3 configuration, 120 m / 150 m"
+  },
+  "inputs": [
+    {
+      "source_id": "RUN-EX-001:bin",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ],
+  "produced_at_utc": "2026-12-09T16:02:00Z",
+  "adapter_version": "0.1.0",
+  "execution_status": "completed",
+  "rule_outputs": [
+    {
+      "rule_id": "altitude",
+      "output_kind": "decision",
+      "original_output": "Compliant",
+      "baseline_decision": "compliant"
+    },
+    {
+      "rule_id": "geofence",
+      "output_kind": "decision",
+      "original_output": "Compliant",
+      "baseline_decision": "compliant"
+    },
+    {
+      "rule_id": "operating_time",
+      "output_kind": "not_applicable",
+      "original_output": "Operating time is not checked by this tool.",
+      "note": "Capability absent; not an Inconclusive outcome."
+    }
+  ]
+}
