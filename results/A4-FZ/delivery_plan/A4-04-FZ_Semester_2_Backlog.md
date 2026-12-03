@@ -46,3 +46,17 @@ It is not deferred to Semester 2.
 
 The expanded benchmark scope will be confirmed
 using the A5 pilot results and available resources.
+
+## Experimental Validation
+
+Semester 2 development must be accompanied
+by experimental validation.
+
+See the following documents:
+
+- [Full Capstone Roadmap](A4-04-FZ_Full_Capstone_Roadmap.md)
+- [Semester 2 Experimental Plan](A4-04-FZ_Semester_2_Experimental_Plan.md)
+
+Feature completion alone is not sufficient.
+The final capstone must include measured results,
+baseline comparisons and reproducible evidence.
