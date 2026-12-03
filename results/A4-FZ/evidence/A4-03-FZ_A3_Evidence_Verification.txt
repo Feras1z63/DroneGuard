@@ -1,0 +1,12 @@
+./README.md: OK
+./TC1-001/alignment_summary.json: OK
+./TC1-001/matched_positions.csv: OK
+./TC2-001/alignment_summary.json: OK
+./TC2-001/matched_positions.csv: OK
+./TC3-004/alignment_summary.json: OK
+./TC3-004/matched_positions.csv: OK
+./TC4-001/alignment_summary.json: OK
+./TC4-001/matched_positions.csv: OK
+./after.sha256: OK
+./before.sha256: OK
+./environment.txt: OK
