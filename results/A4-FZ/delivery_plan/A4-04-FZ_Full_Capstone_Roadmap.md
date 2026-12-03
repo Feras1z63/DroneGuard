@@ -41,6 +41,19 @@ maintaining useful decision coverage.
 These results demonstrate component feasibility,
 not integrated DroneGuard effectiveness.
 
+### A4 - Current Design Progress
+
+- Architecture v3 draft prepared.
+- Interface v0.2 design validation: 53/53 tests.
+- Nine selected design comparison targets matched.
+- Thirteen regenerated JSON hashes unchanged.
+- Component review covering C1-C10.
+- Forty proposed component acceptance checks.
+- Reviewed MJ, SM and MQ design contributions.
+
+These are design and feasibility achievements,
+not integrated operational results.
+
 ## 3. Semester 1 - Remaining Work
 
 ### A4: Detailed Design
@@ -65,8 +78,18 @@ Implement a minimum working pipeline:
 7. Produce a static report.
 8. Compare results with applicable baselines.
 
-Conduct a controlled pilot evaluation using
-development data and separate held-out inputs.
+Use A3 evidence for development and calibration.
+
+The proposed A5 held-out pilot comprises:
+- Six new parent flights.
+- Four derived evidence bundles.
+- Ten evaluation cases.
+- Forty internal variant-case executions.
+
+Final counts require team approval.
+
+Basic mission/run/policy binding and required
+GPS/EKF field preservation belong to A5.
 
 Expected outputs:
 
@@ -93,7 +116,7 @@ Expected outputs:
 - Implement evidence access and audit logging.
 - Improve collection-time verification.
 - Develop secure key management.
-- Bind evidence to mission and run identities.
+- Strengthen existing mission/run/policy binding.
 - Improve missing-data and discrepancy handling.
 
 ### Phase 3: Experimental Preparation
@@ -106,6 +129,17 @@ Expected outputs:
 - Record the final experiment protocol.
 
 ### Phase 4: Full Experimental Evaluation
+
+Proposed core benchmark:
+- 18 fresh parent flights.
+- 15 derived evidence bundles.
+- 33 core cases across E01-E11.
+- 132 internal variant-case executions.
+
+Additional E12-E21 security and system tests
+are scheduled separately.
+
+Counts and acceptance limits remain proposed.
 
 - Evaluate normal and violating missions.
 - Evaluate incomplete and inconsistent evidence.

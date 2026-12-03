@@ -26,9 +26,18 @@ The repository already contains:
 These scripts provide a starting point.
 Their compatibility with A5 must be tested.
 
-The A4 interface draft passed 17/17 tests.
-All 13 generated JSON files were reproduced
-with unchanged SHA-256 hashes.
+The original v0.1 interface draft passed 17/17 tests.
+
+The v0.2 design-validation package (25f6f01)
+achieved:
+- 39/39 structural tests.
+- 14/14 semantic tests.
+- 53/53 combined tests.
+- 9/9 selected design comparison targets.
+- 13/13 unchanged regenerated JSON hashes.
+
+These results demonstrate design-validation
+improvements, not operational system effectiveness.
 
 ## 3. Team Working Model
 
@@ -104,12 +113,16 @@ Lead: MQ
 - SA: Integrity verification experiments.
 - MJ: Ground-truth extraction and flight data.
 - AH: Decision correctness tests.
-- SM: Mission Planner output extraction.
-- MQ: Baseline adapters, metrics and ablation.
+- SM: C9 baseline adapters and native output extraction.
+- MQ: C10 evaluation harness, metrics and ablation.
 
 ## 5. A5 Minimum Working Scope
 
 - Telemetry recording with receive timestamps.
+- Preserve required GPS and EKF fields.
+- Unique mission/run identity and recorder metadata.
+- Controlled log closure and restart handling.
+- Basic evidence-to-mission/run/policy binding.
 - Signed mission rules and evidence manifest.
 - File-based evidence storage.
 - Integrity and trust-state assessment.
@@ -173,11 +186,24 @@ during development, not on the last day.
 - Report actual results, including failures.
 - Never relax trust conditions to improve scores.
 
-MQ's Rev1 evaluation plan lists rule-only,
-integrity-only, cross-log-only and full variants.
+MQ's Rev3 evaluation plan defines four variants:
 
-The architecture currently lists three variants.
-The team must reconcile this before implementation.
+- B0: rule_only
+- B1: integrity_only
+- B2: cross_log_only
+- B3: full
+
+All four names are supported by the v0.2 schema.
+Operational switch behaviour remains unimplemented.
+
+All variants must use the same rule evaluator,
+limits and predeclared case bundles.
+
+Proposed common prerequisite:
+verified mission policy and policy identity.
+
+Exact variant requirements remain subject
+to AH, MQ and team approval.
 
 ## 8. Contribution Tracking
 
@@ -246,3 +272,115 @@ are planned for Semester 2.
 
 Detailed scenarios, repetitions and acceptance
 criteria remain subject to team approval.
+
+## 12. Team Integration Update - 3 December
+
+Status: Proposed for team review.
+
+### A5 pilot dataset
+
+Based on MJ's A4-12 and A4-20 drafts:
+
+| Scenario | New parent flights | Derived cases |
+|---|---:|---:|
+| Normal | 2 | 0 |
+| Altitude violation | 2 | 0 |
+| Geofence violation | 1 | 0 |
+| Operating-time violation | 1 | 0 |
+| Missing coverage | 0 | 1 |
+| Missing integrity reference | 0 | 1 |
+| Relevant source discrepancy | 0 | 1 |
+| Invalid signature | 0 | 1 |
+| Total | 6 | 4 |
+
+Proposed workload:
+- 6 fresh SITL parent flights.
+- 4 derived evidence bundles.
+- 10 total pilot cases.
+- 40 internal variant-case executions.
+- 120 scheduled rule instances across four variants.
+- Up to 400 timing attempts if all variant-case
+  pairs receive ten timing repetitions.
+
+Timing repetitions are not independent flights.
+
+Geofence and operating-time scenarios each
+have one proposed independent flight and
+therefore support limited feasibility conclusions.
+
+Keep A3 development evidence separate from
+fresh A5 held-out parent groups.
+
+### Recorder and trust integration
+
+MJ's development audit reported:
+
+- 1,547 matched EKF messages.
+- EKF flags present in all matched TLOG records.
+- EKF flags absent from corresponding JSONL records.
+
+FZ has reviewed the reported specification but
+has not independently rerun the raw TLOG audit.
+
+A5 shall address this field-preservation gap
+and test the recorder against same-run TLOG data.
+
+Draft C5 candidates:
+- Position gap: 750 ms.
+- GPS status age: 3 seconds.
+- EKF status age: 3 seconds.
+
+The separate C6 alignment candidate is 150 ms.
+
+Thresholds require calibration and approval
+before held-out evaluation.
+
+### Component acceptance
+
+Use the component review matrix:
+
+[Component Gap and Acceptance Matrix](../architecture/A4-01-FZ_Component_Gap_and_Acceptance_Matrix.md)
+
+It defines 40 proposed acceptance checks
+across components C1-C10.
+
+Additional detailed test plans include:
+- MJ: 19 proposed C5 test vectors.
+- SM: 8 proposed A5 UI acceptance checks.
+- SM: 6 baseline fixture checks and
+  5 rejection checks previously reported passed.
+- MQ: Rev3 metric and ablation protocol.
+
+The component-level checks and member test
+vectors may overlap and must not be counted
+as independent executed tests.
+
+### Evaluation and stopping
+
+- Freeze case schedules and eligible rules.
+- Freeze thresholds, policy and variant switches.
+- Maintain separate evaluator-only references.
+- Keep derived cases with their parent split.
+- Record raw outputs before joining scoring labels.
+- Preserve execution failures and exclusions.
+- Stop after the agreed schedule is attempted.
+- Do not tune using held-out results.
+- Report planned and achieved counts separately.
+
+Correct supported controls and useful coverage
+must accompany any reduction in unsupported
+conclusive decisions.
+
+### Team input references
+
+- [MJ C5 specification](https://drive.google.com/file/d/11FJhMKgwpXN51QExXBXnbeKS3-ulqchZ/view)
+- [MJ A5 run matrix](https://drive.google.com/file/d/13r3zsmVlLTCDxn8mTULARDKmTGGZlwtV/view)
+- [MJ S2 run matrix](https://drive.google.com/file/d/1PenO46-DyEuXVRJdaC2vYuVk2x_7K3FK/view)
+- [MJ A4-20 handoff](https://drive.google.com/file/d/1vAVuqJjaHeHoNv28pdMoX2ZTIuGZo-aG/view)
+- [MQ Rev3](https://github.com/Feras1z63/DroneGuard/tree/9f0212d/results/A4-MQ)
+- [SM C8 design](https://github.com/Feras1z63/DroneGuard/pull/13)
+- [SM C9 design](https://github.com/Feras1z63/DroneGuard/pull/12)
+- [Interface v0.2](https://github.com/Feras1z63/DroneGuard/tree/25f6f01/results/A4-FZ/interfaces/v0.2)
+
+The proposed workload and acceptance conditions
+remain pending team approval.
