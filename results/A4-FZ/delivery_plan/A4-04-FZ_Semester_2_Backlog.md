@@ -17,6 +17,10 @@ The listed lead coordinates the work.
 | S2-05 | Stronger collection-time verification | FZ |
 | S2-06 | Secure key management and rotation | SA |
 | S2-07 | Clean-install reproducibility | FZ |
+| S2-14 | Expanded dataset and parent-case ledger | MJ |
+| S2-15 | Recorder interruption and recovery validation | FZ / MJ |
+| S2-16 | E20 performance and evidence-size profiles | MQ / MJ |
+| S2-17 | E21 independent benchmark reproduction | MQ / FZ |
 
 ## Optional
 
@@ -60,3 +64,19 @@ See the following documents:
 Feature completion alone is not sufficient.
 The final capstone must include measured results,
 baseline comparisons and reproducible evidence.
+
+
+## Team Integration Notes - 3 December
+
+The expanded benchmark follows the proposed
+MJ dataset allocation and MQ Rev3 protocol.
+
+Basic recorder restart handling, evidence
+binding and reproducibility documentation
+remain A5 requirements.
+
+Semester 2 extends and validates these controls.
+
+New backlog items are proposed for team review.
+Overlapping tasks must be coordinated rather
+than implemented as duplicate work.

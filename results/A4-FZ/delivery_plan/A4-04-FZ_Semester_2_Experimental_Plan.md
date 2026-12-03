@@ -65,8 +65,42 @@ copies of independently collected flight records.
 Derived cases are not independent flights.
 Record parent flight IDs and actual counts.
 
-The final number of independent flights and
-repetitions requires team approval.
+Based on MJ's 3 December dataset proposal,
+the core benchmark comprises:
+
+| Scenario | New parent flights | Derived cases |
+|---|---:|---:|
+| E01 | 3 | 0 |
+| E02 | 3 | 0 |
+| E03 | 3 | 0 |
+| E04 | 3 | 0 |
+| E05 | 0 | 3 |
+| E06 | 0 | 3 |
+| E07 | 0 | 3 |
+| E08 | 0 | 3 |
+| E09 | 0 | 3 |
+| E10 | 3 | 0 |
+| E11 | 3 | 0 |
+| Total | 18 | 15 |
+
+Proposed evaluation workload:
+- 18 new SITL parent flights.
+- 15 derived evidence bundles.
+- 33 core evaluation cases.
+- 132 variant-case executions across B0-B3.
+- Up to 396 rule instances if all three rules
+  are scheduled for every variant-case pair.
+
+Derived cases retain their parent flight ID
+and remain within the same dataset split.
+
+A5 pilot data are separate from the final
+Semester 2 held-out benchmark.
+
+The feasibility of E10 and E11 independent
+captures requires confirmation.
+
+All counts remain subject to team approval.
 
 ## 5. Additional Security Tests
 
@@ -189,8 +223,21 @@ specified eligibility requirements.
 Record unsupported baseline capabilities
 separately from missing data.
 
-MQ will finalize metric formulas and
-denominator rules with the team.
+MQ's Rev3 protocol proposes the eight metrics
+and their denominators.
+
+Use U/N as the primary unsupported conclusive
+decision rate, with raw U and U/(C+V) reported
+alongside decision coverage.
+
+Keep insufficient data, unsupported capabilities
+and execution failures separate.
+
+Compare paired variants on identical scheduled
+rule instances. Report results by scenario and
+rule, accounting for related parent-flight cases.
+
+Final metric conventions require team approval.
 
 ## 9. Experimental Procedure
 
