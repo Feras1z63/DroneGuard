@@ -1,0 +1,20 @@
+DroneGuard Interface Design Comparison
+Synthetic examples only
+v0.1: Schema
+v0.2: Schema + draft semantic checks
+=====================================================================================
+G01 | Before: ACCEPTED | After: REJECTED | Layer: Semantic | PASS
+G02 | Before: ACCEPTED | After: REJECTED | Layer: Schema   | PASS
+G03 | Before: ACCEPTED | After: REJECTED | Layer: Semantic | PASS
+G04 | Before: ACCEPTED | After: REJECTED | Layer: Schema   | PASS
+G05 | Before: ACCEPTED | After: REJECTED | Layer: Semantic | PASS
+G06 | Before: ACCEPTED | After: REJECTED | Layer: Semantic | PASS
+G07 | Before: ACCEPTED | After: REJECTED | Layer: Semantic | PASS
+G08 | Before: ACCEPTED | After: REJECTED | Layer: Schema   | PASS
+G09 | Before: REJECTED | After: ACCEPTED | Layer: None     | PASS
+=====================================================================================
+Proposed targets: 9
+v0.1 matched: 0/9
+v0.2 matched: 9/9
+Scope: selected interface design constraints.
+No operational gap-closure claim.
