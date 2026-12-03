@@ -1,0 +1,15 @@
+{
+  "kind": "manual_transcription_from_A3_evidence",
+  "readings": [
+    {
+      "field": "POS.RelHomeAlt",
+      "value": "110 m"
+    },
+    {
+      "field": "POS.RelOriginAlt",
+      "value": "approximately 150 m"
+    }
+  ],
+  "recorded_warning": "Max Alt fence breached",
+  "note": "Transcription, not an automatic export or new warning."
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "droneguard.baseline_result",
+  "schema_version": "0.1.0-draft",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "generated_by": "A4-18-SM design fixture",
+    "note": "Illustrative metadata; source-backed output values except explicit synthetic insufficient-data case. Not a new experiment result."
+  },
+  "result_id": "BSL-EX-001",
+  "mission_id": "MSN-EX-ALT",
+  "run_id": "RUN-EX-TC5",
+  "baseline": {
+    "name": "mission_planner",
+    "version": "1.3.83",
+    "configuration": "A3 offline DataFlash log review"
+  },
+  "inputs": [
+    {
+      "source_id": "RUN-EX-TC5:bin",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  ],
+  "produced_at_utc": "2026-12-03T00:00:00Z",
+  "adapter_version": "0.1.0-draft",
+  "rule_outputs": [
+    {
+      "rule_id": "altitude",
+      "output_kind": "observation",
+      "original_output": "110 m",
+      "note": "Manual transcription: POS.RelHomeAlt.",
+      "artifact": {
+        "path": "fixtures/raw/mp_tc5.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000065"
+      }
+    },
+    {
+      "rule_id": "altitude",
+      "output_kind": "observation",
+      "original_output": "approximately 150 m",
+      "note": "Manual transcription: POS.RelOriginAlt; different reference frame.",
+      "artifact": {
+        "path": "fixtures/raw/mp_tc5.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000065"
+      }
+    },
+    {
+      "rule_id": "altitude",
+      "output_kind": "warning",
+      "original_output": "Max Alt fence breached",
+      "note": "Retained recorded warning, not newly detected tampering.",
+      "artifact": {
+        "path": "fixtures/raw/mp_tc5.json",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000065"
+      }
+    },
+    {
+      "rule_id": "altitude",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    },
+    {
+      "rule_id": "geofence",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    },
+    {
+      "rule_id": "operating_time",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    }
+  ]
+}
