@@ -1,0 +1,65 @@
+DroneGuard v0.1 Design Gap Assessment
+Synthetic examples only
+Targets are proposed design requirements.
+=================================================================
+
+G01: Conclusive with empty trust states
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G02: Conclusive with empty evidence references
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G03: Conclusive with failed required states
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G04: Satisfied without evidence references
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G05: Duplicate rule result
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G06: Source belonging to another run
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G07: Compliant mission with inconclusive rules
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G08: Missing controller identifier
+  Positive control: PASS
+  Actual schema result: ACCEPTED
+  Proposed system target: REJECTED
+  Design gap: YES
+
+G09: Rule-only ablation variant
+  Positive control: PASS
+  Actual schema result: REJECTED
+  Proposed system target: ACCEPTED
+  Design gap: YES
+  Reason: 'rule_only' is not one of ['full', 'integrity_only', 'cross_log_only']
+
+=================================================================
+Probes completed: 9
+Gaps against proposed targets: 9
+Scope: schema-level assessment only.
+No operational security or compliance claims.
