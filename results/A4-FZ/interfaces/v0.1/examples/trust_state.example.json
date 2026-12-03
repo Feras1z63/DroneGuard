@@ -1,0 +1,131 @@
+{
+  "schema": "droneguard.trust_state",
+  "schema_version": "0.1.0-draft",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "generated_by": "A4-02-FZ draft",
+    "note": "Synthetic values for illustration only. Not an experiment result."
+  },
+  "assessment_id": "TS-EX-001",
+  "mission_id": "MSN-EX-ALT-01",
+  "run_id": "RUN-EX-001",
+  "bundle": {
+    "path": "bundle.json",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000006"
+  },
+  "assessed_at_utc": "2026-12-09T16:01:00Z",
+  "engine_version": "0.1.0",
+  "thresholds_profile": {
+    "profile_id": "draft-2026-12-03",
+    "status": "draft"
+  },
+  "states": [
+    {
+      "state": "integrity",
+      "source_id": "RUN-EX-001:bin",
+      "status": "satisfied",
+      "assessed_by": "C4",
+      "reasons": [
+        {
+          "code": "HASH_MATCH_SIGNED",
+          "text": "SHA-256 matches the signed manifest; signature valid with the pinned key."
+        }
+      ]
+    },
+    {
+      "state": "collection_time",
+      "source_id": "RUN-EX-001:jsonl",
+      "status": "unknown",
+      "assessed_by": "C5",
+      "reasons": [
+        {
+          "code": "TIME_CONDITIONS_PENDING",
+          "text": "Collection-time verification conditions are set at the 4 Dec review."
+        }
+      ]
+    },
+    {
+      "state": "temporal_coverage",
+      "source_id": "RUN-EX-001:bin",
+      "status": "satisfied",
+      "assessed_by": "C5",
+      "reasons": [
+        {
+          "code": "ARMED_PERIOD_COVERED",
+          "text": "Records cover the armed period with no gap above the draft threshold."
+        }
+      ],
+      "measurements": [
+        {
+          "name": "max_gap",
+          "value": 0.4,
+          "unit": "s",
+          "threshold_name": "max_gap_s"
+        }
+      ]
+    },
+    {
+      "state": "measurement_quality",
+      "source_id": "RUN-EX-001:bin",
+      "status": "satisfied",
+      "assessed_by": "C5",
+      "reasons": [
+        {
+          "code": "GPS_EKF_OK",
+          "text": "GPS fix and EKF status within the draft limits."
+        }
+      ]
+    },
+    {
+      "state": "source_consistency",
+      "source_pair": [
+        "RUN-EX-001:bin",
+        "RUN-EX-001:jsonl"
+      ],
+      "status": "failed",
+      "assessed_by": "C6",
+      "reasons": [
+        {
+          "code": "ALTITUDE_CONFLICT",
+          "text": "Aligned records disagree on altitude beyond the draft tolerance."
+        }
+      ],
+      "measurements": [
+        {
+          "name": "max_altitude_difference",
+          "value": 40.0,
+          "unit": "m",
+          "threshold_name": "altitude_tolerance_m"
+        },
+        {
+          "name": "max_time_offset",
+          "value": 38,
+          "unit": "ms",
+          "threshold_name": "alignment_tolerance_ms"
+        }
+      ],
+      "evidence_refs": [
+        {
+          "source_id": "RUN-EX-001:bin",
+          "file_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+          "message_type": "POS",
+          "field": "RelHomeAlt",
+          "record_index_range": [
+            900,
+            1983
+          ]
+        },
+        {
+          "source_id": "RUN-EX-001:jsonl",
+          "file_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+          "message_type": "GLOBAL_POSITION_INT",
+          "field": "relative_alt",
+          "record_index_range": [
+            450,
+            1010
+          ]
+        }
+      ]
+    }
+  ]
+}
