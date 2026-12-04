@@ -1,35 +1,12 @@
 # A4 – Mohammed Alqahtani
 
-## Current Deliverables – Rev4
+## Current deliverables – Rev7 (4 December 2026)
 
-- [A3 Output Inventory](A4-13-MQ_A3_Output_Inventory_Rev4.docx)
-- [Evaluation Protocol and Metric Formulas](A4-13-MQ_Evaluation_Protocol_Rev4.docx)
-- [Ablation Matrix and Run Plan](A4-14-MQ_Ablation_Matrix_Rev4.docx)
-- [Sections 6 and 9](A4-W-MQ_Sections_6_9_Rev4.docx)
+- [A3 Output Inventory – Rev4](A4-13-MQ_A3_Output_Inventory_Rev4.docx) (unchanged, historical A3 evidence)
+- [Evaluation Protocol and Metric Formulas – Rev7](A4-13-MQ_A4-21-MQ_Evaluation_Protocol_Rev7.docx)
+- [Ablation Matrix and Run Plan – Rev7](A4-14-MQ_Ablation_Matrix_Rev7.docx)
+- [Sections 6 and 9 and A4-22 Review – Rev7](A4-W-MQ_Sections_6_9_Rev7.docx)
 
-## Scope
+Rev4 files remain available as historical versions. Rev7 incorporates the v5/v0.4 design, FZ/MJ alignment, SA security acceptance, AH scoped evidence eligibility and SM PH/SX design. B0–B3, M1–M8 and 10/33 core cases remain unchanged. E22–E31, MS/PH/SX and IM1–IM6 are evaluated separately; continuous anchoring is a separate paired comparison. The AH traceability draft requires correction against FZ Table F1 and SA identifiers. Exact checks, coverage, repetitions, numeric thresholds and reviewer approval remain pending before freeze. A4-22-MQ final report/deck/demo review remains open. No new integrated experiments were executed. A2/A3 and the original submission tag remain unchanged.
 
-- Official A3 evidence and instructor feedback F1–F3.
-- Architecture v4 and interface v0.3 alignment.
-- Unified A5 and Semester 2 evaluation protocol.
-- A5 pilot: 6 parent flights and 10 proposed cases.
-- Semester 2: 18 parent flights and 33 proposed core cases.
-- Experimental scenarios E01–E21.
-- Eight evaluation metrics and denominators.
-- Four ablation variants with proposed common mission-policy verification.
-- C9 baseline output normalization and execution status.
-- C10 evaluation acceptance checks.
-- Performance and independent reproduction.
-
-## Status
-
-In Progress – Rev4 prepared for team review.
-
-Final thresholds, evidence eligibility, experimental
-counts and acceptance criteria remain subject to
-team approval.
-
-No integrated A5 or Semester 2 results are claimed.
-The official A3 submission remains unchanged.
-
-Last updated: 3 December 2026.
+Status: design prepared for team review; not an operational validation or final approval.
