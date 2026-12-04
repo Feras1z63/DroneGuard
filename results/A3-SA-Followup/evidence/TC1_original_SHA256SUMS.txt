@@ -1,2 +1,0 @@
-aa7bb770b069e4f4d5573a9f8a70d9272fd94493046c34ab1d49a6efaf686744  verify_tc1_manifest.py
-32027566a124bb49322510f48243aa7ffbc9e0b0792cb8e91dd479ea68f59dab  TC1_manifest_verification.txt

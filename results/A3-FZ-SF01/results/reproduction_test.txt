@@ -1,6 +1,0 @@
-T01: Hash=0 Signature=0 PASS
-T02: Hash=1 Signature=0 PASS
-T03: Hash=0 Signature=1 PASS
-T04: Hash=0 Signature=1 PASS
-T05: Hash=0 Signature=1 PASS
-Total passed: 5/5

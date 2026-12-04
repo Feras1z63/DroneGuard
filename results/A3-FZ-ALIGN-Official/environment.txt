@@ -1,9 +1,0 @@
-Execution environment
-2026-12-02T18:46:49+03:00
-Source commit:
-ad9543ecac26688fbf6487e5a26c640d96818449
-Python 3.12.3
-Name: pymavlink
-Version: 2.4.50
-Alignment script SHA-256:
-5673f920ee80c47071b2fed30a5e38c089101bbb9d46802461b8c6079686d44b  scripts/align_timestamps.py

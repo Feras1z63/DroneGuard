@@ -1,6 +1,0 @@
-Test_ID,Scenario,Hash_Exit_Code,Signature_Exit_Code,Expected_Decision,Inferred_Decision,Test_Result
-SF01-T01,Authentic Evidence,0,0,Accept,Accept,PASS
-SF01-T02,Evidence Tampering,1,0,Reject,Reject,PASS
-SF01-T03,Manifest Tampering,0,1,Reject,Reject,PASS
-SF01-T04,Hash Replacement,0,1,Reject,Reject,PASS
-SF01-T05,Wrong Public Key,0,1,Reject,Reject,PASS
