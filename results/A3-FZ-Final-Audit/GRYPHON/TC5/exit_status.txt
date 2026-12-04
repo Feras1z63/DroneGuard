@@ -1,1 +1,0 @@
-GRYPHON exit status: 0

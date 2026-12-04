@@ -1,2 +1,0 @@
-libgtk-3-dev:amd64	3.24.41-4ubuntu1.3
-python3-wxgtk4.0	4.2.1+dfsg-3build2

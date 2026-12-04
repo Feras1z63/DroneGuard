@@ -1,8 +1,0 @@
-Experiment: A3-FZ-SF01
-Date: 2026-12-01
-Algorithm: Ed25519
-Hash: SHA-256
-Python 3.12.3
-OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
-Cryptography: 41.0.7
-Linux 6.18.58.1-microsoft-standard-WSL2

@@ -1,3 +1,0 @@
-case_id,artifact_role,file_name,bytes,sha256,source,classification
-TC2-001,Original source,00000002.BIN,19415040,30413d86f3076e8c82829d341749427a038d148e48238ab417120c66d5f80750,Official TC2-001,Preserved
-TC5-001,Synthetic derived artifact,TC5_SYNTHETIC_POS_ONLY.BIN,19415040,f5f51c1b90c1c106f28513ab05cd97613bac899dfd5c897d26086f8013112084,TC2-001,Controlled test data

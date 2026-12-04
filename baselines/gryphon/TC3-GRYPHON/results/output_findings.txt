@@ -1,3 +1,0 @@
-26:No GPS signal loss
-32:>GPS Alt Anomaly Detection
-33:No Alt Anomaly Detected
