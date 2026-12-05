@@ -1,0 +1,12 @@
+{
+ "old_checks": 1290875,
+ "old_false_truncations": 39,
+ "new_checks": 55731,
+ "new_findings": 0,
+ "records": 8895,
+ "seconds": 90.0,
+ "block_ms": 2000,
+ "committed_blocks": 45,
+ "final_size": 1334250,
+ "final_check": null
+}
