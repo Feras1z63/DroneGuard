@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DroneGuard V5</title>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header>
+  <div class="brand">DroneGuard <span>V5</span></div>
+  <div id="state" class="pill">IDLE</div>
+  <div class="hstat"><label>Flight</label><b id="h-flight">-</b></div>
+  <div class="hstat"><label id="h-clock-label">Vehicle clock</label><b id="h-clock">-</b></div>
+  <div class="hstat"><label>Real time (Riyadh)</label><b id="h-real">-</b></div>
+  <div class="hstat"><label>MAVLink link</label><b id="h-signing">-</b></div>
+  <div class="hstat"><label>Checkpoint server</label><b id="h-server">-</b></div>
+  <div class="hstat"><label>Next checkpoint</label><b id="h-countdown">-</b></div>
+  <label class="sound"><input type="checkbox" id="sound"> alarm sound</label>
+</header>
+<nav id="nav">
+  <button data-page="flight" class="on">Live Flight</button>
+  <button data-page="evidence">Evidence Security</button>
+  <button data-page="decisions">Verification &amp; Decisions</button>
+  <button data-page="lab">Security Lab</button>
+  <button data-page="evaluation">Evaluation</button>
+  <button data-page="history">Flight History</button>
+</nav>
+<div id="banner"></div>
+<main>
+<section id="page-flight" class="page on">
+  <div class="grid flight">
+    <div class="card"><h3>Position relative to Home <small>(150 m geofence; live MAVLink on the evidence link)</small></h3>
+      <canvas id="map" width="520" height="420"></canvas></div>
+    <div class="card"><h3>Relative altitude <small>(120 m limit)</small></h3>
+      <canvas id="altchart" width="520" height="200"></canvas>
+      <div class="tiles" id="tiles"></div>
+      <h3>Camera</h3><div class="novideo">Video source unavailable in SITL-only mode (no Gazebo camera). No footage is shown or simulated.</div></div>
+    <div class="card controls"><h3>Simulation</h3>
+      <div class="row"><select id="clock">
+          <option value="simulation|19:00">Simulation clock 19:00 (inside window)</option>
+          <option value="simulation|21:30">Simulation clock 21:30 (outside window)</option>
+          <option value="simulation|17:55">Simulation clock 17:55 (before window)</option>
+          <option value="real|">Real time</option></select>
+        <label class="chk"><input type="checkbox" id="labmode"> Security Lab session</label></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="crossing"> Allow manual guided flight to cross the fence (AVOID_ENABLE=2 overlay; deviation from the approved baseline, recorded with the flight)</label></div>
+      <div class="row"><button id="b-start" class="primary">Start simulation</button><button id="b-stop">Stop / reset</button></div>
+      <h3>Automated mission</h3>
+      <div class="row"><select id="scenario"></select><button id="b-mission" class="primary">Run mission</button></div>
+      <h3>Manual flight <small>(simulation only)</small></h3>
+      <div class="row"><button data-cmd="arm">Arm</button><input id="toalt" type="number" value="30" min="2" max="200"> m
+        <button data-cmd="takeoff">Take off</button><button data-cmd="hold">Hold</button></div>
+      <div class="row"><button data-cmd="land">Land</button><button data-cmd="rtl">Return to Home</button>
+        <button data-cmd="disarm">Disarm</button><button data-cmd="emergency_land" class="danger">Emergency land</button></div>
+      <div class="pad">
+        <button data-nudge="1,0,0">Forward</button><button data-nudge="0,0,-1">Ascend</button>
+        <button data-nudge="0,-1,0">Left</button><button data-nudge="0,1,0">Right</button>
+        <button data-nudge="-1,0,0">Backward</button><button data-nudge="0,0,1">Descend</button>
+      </div>
+      <div class="row">speed <input id="nspeed" type="number" value="6" min="1" max="12"> m/s for
+        <input id="ndur" type="number" value="5" min="1" max="30"> s</div>
+      <div class="row">Go to N <input id="gn" type="number" value="60"> E <input id="ge" type="number" value="0"> m, altitude
+        <input id="ga" type="number" value="30"> m <button id="b-goto">Go</button></div>
+      <div id="cmdresult" class="muted"></div>
+    </div>
+    <div class="card"><h3>Live alerts <small>(provisional observations, not final decisions)</small></h3><div id="alerts"></div></div>
+    <div class="card wide"><h3>Flight event timeline</h3><div id="log" class="log"></div></div>
+  </div>
+</section>
+<section id="page-evidence" class="page">
+  <div class="grid two">
+    <div class="card"><h3>Recording now</h3><div id="ev-open"></div></div>
+    <div class="card"><h3>Evidence link authentication</h3><div id="ev-counters"></div></div>
+    <div class="card wide"><h3>Signed checkpoints and server receipts</h3><div id="ev-table"></div></div>
+  </div>
+</section>
+<section id="page-decisions" class="page"><div id="report"><div class="card">No verified flight selected yet. Decisions appear here automatically after landing.</div></div></section>
+<section id="page-lab" class="page">
+  <div class="grid two">
+    <div class="card"><h3>Live injections <small>(only in a Security Lab session; each button changes bytes or transport, never sends an alert)</small></h3>
+      <div class="row wrap">
+        <button data-lab="modify_committed_bytes">Modify recorded evidence before checkpoint</button>
+        <button data-lab="delete_committed_segment">Delete an anchored telemetry segment</button>
+        <button data-lab="truncate_recording">Truncate the open recording</button>
+        <button data-lab="server_disconnect">Disconnect checkpoint server</button>
+        <button data-lab="server_reconnect">Reconnect checkpoint server</button>
+      </div><div id="lab-live"></div></div>
+    <div class="card"><h3>Offline controlled cases <small>(isolated copy of a finished flight)</small></h3>
+      <div class="row"><select id="lab-flight"></select><select id="lab-kind"></select><button id="b-derive" class="primary">Create case and verify</button></div>
+      <div id="lab-offline"></div></div>
+  </div>
+</section>
+<section id="page-evaluation" class="page"><div class="row"><button id="b-eval" class="primary">Recompute from stored results</button></div><div id="eval"></div></section>
+<section id="page-history" class="page"><div id="history"></div></section>
+</main>
+<script src="/ui/app.js"></script>
+</body>
+</html>
