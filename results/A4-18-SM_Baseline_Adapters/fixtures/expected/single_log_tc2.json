@@ -1,0 +1,63 @@
+{
+  "schema": "droneguard.baseline_result",
+  "schema_version": "0.1.0-draft",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "generated_by": "A4-18-SM design fixture",
+    "note": "Illustrative metadata; source-backed output values except explicit synthetic insufficient-data case. Not a new experiment result."
+  },
+  "result_id": "BSL-EX-004",
+  "mission_id": "MSN-EX-ALT",
+  "run_id": "RUN-EX-TC2",
+  "baseline": {
+    "name": "single_log_check",
+    "version": "a3-submission",
+    "configuration": "A3 unchanged: 120 m altitude / 150 m geofence"
+  },
+  "inputs": [
+    {
+      "source_id": "RUN-EX-TC2:bin",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000001"
+    }
+  ],
+  "produced_at_utc": "2026-12-03T00:00:00Z",
+  "adapter_version": "0.1.0-draft",
+  "rule_outputs": [
+    {
+      "rule_id": "altitude",
+      "output_kind": "observation",
+      "original_output": "150.01724243164062",
+      "note": "Native CSV max_altitude_m; meters.",
+      "artifact": {
+        "path": "fixtures/raw/single_log_tc2.csv",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000068"
+      }
+    },
+    {
+      "rule_id": "altitude",
+      "output_kind": "decision",
+      "original_output": "Violation",
+      "baseline_decision": "violation",
+      "artifact": {
+        "path": "fixtures/raw/single_log_tc2.csv",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000068"
+      }
+    },
+    {
+      "rule_id": "geofence",
+      "output_kind": "decision",
+      "original_output": "Compliant",
+      "baseline_decision": "compliant",
+      "artifact": {
+        "path": "fixtures/raw/single_log_tc2.csv",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000068"
+      }
+    },
+    {
+      "rule_id": "operating_time",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    }
+  ]
+}

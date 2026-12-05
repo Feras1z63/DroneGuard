@@ -1,0 +1,2 @@
+file,home_lat,home_lon,max_altitude_m,altitude_result,geofence_result,result_source
+ILLUSTRATIVE.BIN,,,,Insufficient data,Insufficient data,single_log_check.py (BIN)

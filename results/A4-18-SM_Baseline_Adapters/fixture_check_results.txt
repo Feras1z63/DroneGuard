@@ -1,0 +1,18 @@
+PASS: gryphon_tc2
+PASS: gryphon_tc5
+PASS: mission_planner_tc5
+PASS: single_log_insufficient
+PASS: single_log_tc2
+PASS: single_log_tc5
+PASS reject: verdict on N/A
+PASS reject: verdict on warning
+PASS reject: inconclusive conversion
+PASS reject: unknown native verdict
+PASS reject: missing input provenance
+SCHEMA PASS: gryphon_tc2
+SCHEMA PASS: gryphon_tc5
+SCHEMA PASS: mission_planner_tc5
+SCHEMA PASS: single_log_insufficient
+SCHEMA PASS: single_log_tc2
+SCHEMA PASS: single_log_tc5
+6 fixture checks and 5 rejection checks passed.

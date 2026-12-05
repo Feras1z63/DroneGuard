@@ -1,0 +1,15 @@
+{
+  "note": "Actual archived evidence references, separate from illustrative normalized fixture metadata. Timeline excerpt is one line from archived TC5 output; A3 audit confirms TC2/TC5 equality.",
+  "a3_tag": "a3-submission",
+  "tc2_input_sha256": "30413d86f3076e8c82829d341749427a038d148e48238ab417120c66d5f80750",
+  "tc5_input_sha256": "f5f51c1b90c1c106f28513ab05cd97613bac899dfd5c897d26086f8013112084",
+  "shared_gryphon_timeline_sha256": "9fbfb5963460f7210960646204945670de6bf462787859eca6254295c2029120",
+  "timeline_lines_each": 1331,
+  "sources": {
+    "mp_tc5.json": "https://github.com/Feras1z63/DroneGuard/blob/a3-submission/baselines/mission_planner/TC5-MissionPlanner/README.md",
+    "gryphon_timeline_excerpt.txt": "https://github.com/Feras1z63/DroneGuard/blob/a3-submission/results/A3-FZ-Final-Audit/GRYPHON/TC5/TC5_SYNTHETIC_POS_ONLY.BIN.analysis",
+    "gryphon_comparison": "https://github.com/Feras1z63/DroneGuard/blob/a4-15-sm-baseline-demo/results/A4-15-SM_Baseline_Demo/GRYPHON/timeline_comparison.txt",
+    "single_log_tc2.csv": "https://github.com/Feras1z63/DroneGuard/blob/a4-15-sm-baseline-demo/results/A4-15-SM_Baseline_Demo/Single_Log/TC2_results.csv",
+    "single_log_tc5.csv": "https://github.com/Feras1z63/DroneGuard/blob/a4-15-sm-baseline-demo/results/A4-15-SM_Baseline_Demo/Single_Log/TC5_results.csv"
+  }
+}

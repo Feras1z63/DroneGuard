@@ -1,0 +1,2 @@
+file,home_lat,home_lon,max_altitude_m,altitude_result,geofence_result,result_source
+TC2_ORIGINAL.BIN,-35.3632622,149.1652376,150.01724243164062,Violation,Compliant,single_log_check.py (BIN)
