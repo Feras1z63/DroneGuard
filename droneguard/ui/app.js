@@ -60,6 +60,9 @@ function live(v) {
     alts.push([v.now_utc_ms, L.rel_alt_mm / 1000]); if (alts.length > 3000) alts.shift();
     drawMap(n, e); drawAlt();
   }
+
+  try { updateSatellite(v); }
+  catch (err) { console.warn("Satellite map:", err); }
   renderCamera(v);
   const busy = !["IDLE", "COMPLETED", "FAILED"].includes(v.state);
   if (busy && f && f.backend) { $("#backend").value = f.backend; $("#labmode").checked = !!f.lab_mode; }

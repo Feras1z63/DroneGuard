@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DroneGuard V5</title>
+<link rel="stylesheet" href="/ui/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/ui/style.css">
 </head>
 <body>
@@ -32,7 +33,17 @@
 <section id="page-flight" class="page on">
   <div class="grid flight">
     <div class="card"><h3>Position relative to Home <small>(150 m geofence; live MAVLink on the evidence link)</small></h3>
-      <canvas id="map" width="520" height="420"></canvas></div>
+
+<div style="display:flex;gap:8px;margin:8px 0">
+<button id="sat-toggle">Satellite / Radar</button>
+<button id="sat-center">Center on Home</button>
+</div>
+<canvas id="map" width="520" height="420"></canvas>
+<div id="sat-map" style="height:420px;width:100%;display:none;border-radius:8px"></div>
+<div id="sat-note" style="font-size:11px;margin-top:6px">
+Simulation GPS - satellite imagery for visualization only
+</div>
+</div>
     <div class="card"><h3>Relative altitude <small>(120 m limit)</small></h3>
       <canvas id="altchart" width="520" height="200"></canvas>
       <div class="tiles" id="tiles"></div>
@@ -111,6 +122,8 @@
 <section id="page-evaluation" class="page"><div class="row"><button id="b-eval" class="primary">Recompute from stored results</button></div><div id="eval"></div></section>
 <section id="page-history" class="page"><div id="history"></div></section>
 </main>
+<script src="/ui/vendor/leaflet/leaflet.js"></script>
+<script src="/ui/satellite.js"></script>
 <script src="/ui/app.js"></script>
 </body>
 </html>
