@@ -11,6 +11,7 @@ from __future__ import annotations
 import itertools
 
 from ..core.policy import window_check
+from ..sim.clock_reference import expected_vehicle_time
 
 TRUST = {"valid": "authenticated MAVLink (signature valid)", "unsigned": "unauthenticated (unsigned MAVLink)",
          "bad_signature": "authentication failed", "stale_timestamp": "replayed / stale signature",
@@ -104,11 +105,17 @@ class ClockMonitor:
     It is a security alert, never a rule violation.
     """
 
-    def __init__(self, declared_offset_ms: int, tolerance_ms: int, emit, min_samples: int = 3):
+    def __init__(self, declared_offset_ms: int, tolerance_ms: int, emit,
+                 min_samples: int = 3, clock=None, reference_provider=None):
         self.declared, self.tol, self.emit, self.n = declared_offset_ms, tolerance_ms, emit, min_samples
         self.count = [0, 0]
         self.active: dict | None = None
         self.samples = 0
+        self.clock = clock or {}
+        self.reference_provider = reference_provider
+        self.reference_unknown = False
+        self.reference_status = "waiting"
+        self.simulation_lag_ms = None
 
     def update(self, live: dict, rec: dict):
         vehicle = live.get("vehicle_utc_ms")
@@ -116,15 +123,68 @@ class ClockMonitor:
             return
         self.samples += 1
         observed = vehicle - rec["rx_utc_ms"]
-        bad = abs(observed - self.declared) > self.tol
+        difference = observed - self.declared
+        mechanism = "live clock comparison (vehicle UTC vs collector UTC + declared offset)"
+
+        if self.clock.get("reference") == "gazebo":
+
+            reference = (
+                self.reference_provider()
+                if self.reference_provider is not None
+                else None
+            )
+
+            result = expected_vehicle_time(
+                reference,
+                self.clock.get("simulation_start_utc_ms"),
+                rec.get("rx_mono_ms", -1)
+            )
+
+            self.reference_status = result["status"]
+
+            if result["status"] != "available":
+                self.count = [0, 0]
+                self.simulation_lag_ms = None
+
+                if not self.reference_unknown:
+                    self.reference_unknown = True
+
+                    self.emit("security_alert", {
+                        "alert": "CLOCK_REFERENCE_UNAVAILABLE",
+                        "status": "active",
+                        "source": "clock",
+                        "detected_utc_ms": rec["rx_utc_ms"],
+                        "eligible": False,
+                        "detail": result["reason"],
+                        "record": rec["i"],
+                        "effect": "timing evidence cannot currently be assessed"
+                    })
+
+                return
+
+            if self.reference_unknown:
+                self.reference_unknown = False
+
+                self.emit("security_alert", {
+                    "alert": "CLOCK_REFERENCE_UNAVAILABLE",
+                    "status": "resolved",
+                    "source": "clock",
+                    "resolved_utc_ms": rec["rx_utc_ms"]
+                })
+
+            self.simulation_lag_ms = result["simulation_lag_ms"]
+            difference = vehicle - result["expected_utc_ms"]
+            mechanism = "live clock comparison (vehicle UTC vs authorised Gazebo clock)"
+
+        bad = abs(difference) > self.tol
         self.count = [self.count[0] + 1, 0] if bad else [0, self.count[1] + 1]
         if self.active is None and self.count[0] >= self.n:
             self.active = {"alert": "TIMESTAMP_INCONSISTENCY", "status": "active", "detected_utc_ms": rec["rx_utc_ms"],
                            "source": "telemetry", "observed_offset_ms": observed, "declared_offset_ms": self.declared,
-                           "difference_ms": observed - self.declared, "tolerance_ms": self.tol,
+                           "difference_ms": difference, "tolerance_ms": self.tol,
                            "phase": "before_checkpoint_submission", "record": rec["i"], "eligible": False,
-                           "mechanism": "live clock comparison (vehicle UTC vs collector UTC + declared offset)",
-                           "detail": f"vehicle clock is {abs(observed - self.declared) / 1000:.0f} s away from the "
+                           "mechanism": mechanism,
+                           "detail": f"vehicle clock is {abs(difference) / 1000:.0f} s away from the "
                                      "authorised clock",
                            "effect": "time evidence is not eligible for the operating-time rule; that rule may "
                                      "become Inconclusive"}

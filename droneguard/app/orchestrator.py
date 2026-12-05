@@ -36,6 +36,7 @@ from ..sim.gazebo import Gazebo
 from ..sim.sitl import Sitl, start_time_for
 from ..sim.vehicle import CommandError, Vehicle
 from ..video.recorder import VideoRecorder
+from ..sim.clock_recorder import ClockRecorder
 from . import pipeline
 
 
@@ -48,6 +49,7 @@ class Orchestrator:
         self.sitl = Sitl(cfg)
         self.gazebo = Gazebo(cfg)
         self.video = None
+        self.clock_recorder = None
         self.client = ServerClient(cfg.server_url)
         self.state, self.detail = "IDLE", ""
         self.flight: dict | None = None
@@ -139,16 +141,11 @@ class Orchestrator:
             self.set_state("INITIALIZING", "preparing evidence store and keys")
             for name in ("mission_rules.signed.json", "collector_enrolment.json"):
                 shutil.copy(self.cfg.home_path / "trust" / name, fdir / "metadata" / name)
-            start_unix, offset = start_time_for(sim_local_time) if clock_mode == "simulation" else (None, 0)
-            auth = P.run_authorisation(self.m.custodian, flight_id=fid, policy=self.m.policy,
-                                       collector_key_id=self.m.collector.key_id, clock_mode=clock_mode,
-                                       declared_offset_s=offset, now_ms=now_ms())
             try:
                 status, health = self.client.call("GET", "/health")
             except ConnectionError as error:
                 raise RuntimeError(f"checkpoint server is not reachable at {self.cfg.server_url}: {error}")
             crossing = Path(self.cfg.overlay_param_file).with_name("droneguard_v5_fence_crossing.parm")
-            vehicle_start = start_time_for(lab_vehicle_clock)[0] if lab_vehicle_clock else start_unix
             backend = backend or self.cfg.sim_backend
             extra, gz_cmd = ((crossing,) if fence_crossing else ()), None
             if backend == "gazebo":
@@ -158,6 +155,16 @@ class Orchestrator:
                 self.set_state("INITIALIZING", "starting Gazebo")
                 gz_cmd = self.gazebo.start(self.cfg.run_dir(fid))
                 extra = (Path(self.cfg.gazebo_param_file),) + extra
+            start_unix, offset = start_time_for(sim_local_time) if clock_mode == "simulation" else (None, 0)
+            auth = P.run_authorisation(self.m.custodian, flight_id=fid, policy=self.m.policy,
+                                       collector_key_id=self.m.collector.key_id, clock_mode=clock_mode,
+                                       declared_offset_s=offset, now_ms=now_ms(),
+                                       simulation_start_utc_ms=start_unix * 1000
+                                       if start_unix is not None else None,
+                                       clock_reference="gazebo"
+                                       if backend == "gazebo" and clock_mode == "simulation"
+                                       else None)
+            vehicle_start = start_time_for(lab_vehicle_clock)[0] if lab_vehicle_clock else start_unix
             cmd = self.sitl.start(self.cfg.run_dir(fid), vehicle_start, extra, model="JSON" if backend == "gazebo" else "+")
             sitl_started = now_ms()
             self.flight = {"flight_id": fid, "session_id": sid, "lab_mode": bool(lab_mode), "scenario": scenario,
@@ -191,8 +198,17 @@ class Orchestrator:
                                    bus=self.bus, interval_s=self.cfg.checkpoint_interval_s, run_auth=auth)
             self.cp.open_session()
             self.monitor = RuleMonitor(self.m.policy, fid, self.flight["clock"], self.bus.emit)
-            self.clock_monitor = ClockMonitor(offset * 1000, self.m.policy["thresholds"]["c5_clock_offset_tolerance_ms"],
-                                              self.bus.emit)
+            self.clock_monitor = ClockMonitor(
+                offset * 1000,
+                self.m.policy["thresholds"]["c5_clock_offset_tolerance_ms"],
+                self.bus.emit,
+                clock=auth["payload"]["clock"],
+                reference_provider=lambda: (
+                    self.clock_recorder.latest
+                    if self.clock_recorder is not None
+                    else None
+                )
+            )
             self.recorder = Recorder(cfg=self.cfg, flight_id=fid, session_id=sid, flight_dir=fdir, secret=secret,
                                      bus=self.bus, checkpointer=self.cp, on_sample=self._on_sample)
             if lab_mode:
@@ -202,6 +218,16 @@ class Orchestrator:
                                            monitor=self.recorder.monitor, bus=self.bus, env=self.gazebo.env())
                 self.recorder.companions.append(self.video)
                 self.video.start()
+                self.clock_recorder = ClockRecorder(
+                    cfg=self.cfg,
+                    flight_dir=fdir,
+                    journal=self.recorder.journal,
+                    monitor=self.recorder.monitor,
+                    bus=self.bus,
+                    env=self.gazebo.env()
+                )
+                self.recorder.companions.append(self.clock_recorder)
+                self.clock_recorder.start()
             if lab_vehicle_clock:
                 self._lab_record({"injection_id": f"INJ-{now_ms()}", "action": "vehicle_clock_tamper",
                                   "injected_utc_ms": now_ms(), "target": "simulated vehicle clock (--start-time)",
@@ -242,13 +268,14 @@ class Orchestrator:
                 "overlay_param_sha256": file_sha256(self.cfg.overlay_param_file)[0]}
 
     def _teardown(self):
-        for obj, method in ((self.vehicle, "close"), (self.video, "stop"), (self.sitl, "stop"), (self.gazebo, "stop")):
+        for obj, method in ((self.vehicle, "close"), (self.video, "stop"), (self.clock_recorder, "stop"), (self.sitl, "stop"), (self.gazebo, "stop")):
             try:
                 if obj:
                     getattr(obj, method)()
             except Exception:
                 pass
         self.vehicle = self.video = None
+        self.clock_recorder = None
 
     def stop_simulation(self):
         """Stop everything. If a recording is open it is finalized first so that no evidence is lost."""
@@ -378,6 +405,11 @@ class Orchestrator:
                 self.bus.emit("security_alert", {"alert": "EVIDENCE_SEGMENT_MISSING", "source": "onboard_bin",
                                                  "detected_utc_ms": now_ms(), "detail": "no onboard log was produced",
                                                  "mechanism": "evidence finalization"})
+            if self.clock_recorder is not None:
+                self.clock_recorder.stop()
+            if self.video is not None:
+                self.video.stop()
+
             self.monitor.close(now_ms())
             session_doc = self.recorder.stop_and_finalize(end_reason, extra_entries=entries)
             end = self.cp.close(end_reason)

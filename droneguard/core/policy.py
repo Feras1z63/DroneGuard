@@ -52,7 +52,9 @@ def policy_hash(policy: dict) -> str:
 
 
 def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_id: str,
-                      clock_mode: str, declared_offset_s: int, now_ms: int) -> dict:
+                      clock_mode: str, declared_offset_s: int, now_ms: int,
+                      simulation_start_utc_ms: int | None = None,
+                      clock_reference: str | None = None) -> dict:
     """Custodian-signed binding of a run to its policy, collector key and clock declaration.
 
     clock_mode "simulation" declares that the simulated vehicle clock is shifted by
@@ -63,10 +65,25 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
         raise ValueError("clock_mode must be 'real' or 'simulation'")
     if clock_mode == "real" and declared_offset_s != 0:
         raise ValueError("real clock runs must declare a zero offset")
+    clock = {
+        "mode": clock_mode,
+        "declared_offset_s": int(declared_offset_s)
+    }
+
+    if clock_reference is not None:
+        if clock_reference != "gazebo" or clock_mode != "simulation":
+            raise ValueError("invalid clock reference")
+
+        if type(simulation_start_utc_ms) is not int or simulation_start_utc_ms <= 0:
+            raise ValueError("simulation start time required")
+
+        clock["reference"] = clock_reference
+        clock["simulation_start_utc_ms"] = simulation_start_utc_ms
+
     return custodian.sign({"type": "run_authorisation", "flight_id": flight_id,
                            "mission_id": policy["mission_id"], "policy_hash": policy_hash(policy),
                            "collector_key_id": collector_key_id,
-                           "clock": {"mode": clock_mode, "declared_offset_s": int(declared_offset_s)},
+                           "clock": clock,
                            "issued_utc_ms": now_ms})
 
 

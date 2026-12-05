@@ -97,9 +97,15 @@ class Recorder(threading.Thread):
         others = [x for x in (companion.close() for companion in self.companions) if x is not None]
         video = "present" if any(x.source == "video" for x in others) else \
             ("no frames in this interval" if self.companions else "unavailable")
+        clock = "present" if any(x.source == "clock" for x in others) else (
+            "no samples in this interval" if any(
+                getattr(c, "source", None) == "clock"
+                for c in self.companions
+            ) else "unavailable")
         self.cp.checkpoint([seg] + others, start_utc_ms=seg.start_utc_ms, end_utc_ms=seg.end_utc_ms, final=final,
                            extra_entries=extra_entries,
-                           sources={"telemetry": "present", "video": video, "onboard_bin": "post_flight_only"})
+                           sources={"telemetry": "present", "video": video,
+                                    "clock": clock, "onboard_bin": "post_flight_only"})
 
     def seconds_to_checkpoint(self) -> float | None:
         return None if self.next_rotation is None else max(0.0, self.next_rotation - time.monotonic())
@@ -245,8 +251,16 @@ class Recorder(threading.Thread):
             live.update(lat=d["lat"], lon=d["lon"], rel_alt_mm=d["relative_alt"], alt_msl_mm=d["alt"],
                         ground_speed_cmps=int((d["vx"] ** 2 + d["vy"] ** 2) ** 0.5), vz_cmps=d["vz"],
                         hdg_cdeg=d["hdg"], boot_ms=d["time_boot_ms"], signature=status)
-            if live["vehicle_clock_offset_ms"] is not None:
+            clock_rx = live.get("vehicle_clock_rx_mono_ms")
+            age = rec["rx_mono_ms"] - clock_rx if clock_rx is not None else None
+
+            live["vehicle_clock_age_ms"] = age
+
+            if (live["vehicle_clock_offset_ms"] is not None
+                    and age is not None and 0 <= age <= 3000):
                 live["vehicle_utc_ms"] = d["time_boot_ms"] + live["vehicle_clock_offset_ms"]
+            else:
+                live["vehicle_utc_ms"] = None
             if live["home"]:
                 live["dist_home_mm"] = haversine_mm(live["home"][0], live["home"][1], d["lat"], d["lon"])
             if self.on_sample:
@@ -258,6 +272,11 @@ class Recorder(threading.Thread):
         elif name == "SYSTEM_TIME":
             if d["time_unix_usec"] > 0:
                 live["vehicle_clock_offset_ms"] = d["time_unix_usec"] // 1000 - d["time_boot_ms"]
+                live["vehicle_clock_rx_mono_ms"] = rec["rx_mono_ms"]
+            else:
+                live["vehicle_clock_offset_ms"] = None
+                live["vehicle_clock_rx_mono_ms"] = None
+                live["vehicle_utc_ms"] = None
         elif name == "HOME_POSITION":
             live["home"], live["home_source"] = [d["latitude"], d["longitude"]], "HOME_POSITION"
         elif name == "STATUSTEXT":
@@ -300,7 +319,21 @@ class Recorder(threading.Thread):
                                    "size": v.final["size"] if v.final else None,
                                    "sha256": v.final["sha256"] if v.final else None, "gaps": v.gaps,
                                    "status": v.status, "findings": list(v.findings)}
-                                  for c in self.companions for v in c.segments],
+                                  for c in self.companions for v in c.segments
+                                   if v.source == "video"],
+               "clock_segments": [
+                   {"seq": v.seq,
+                    "segment_id": v.segment_id,
+                    "samples": v.records,
+                    "start_utc_ms": v.start_utc_ms,
+                    "end_utc_ms": v.end_utc_ms,
+                    "size": v.final["size"] if v.final else None,
+                    "sha256": v.final["sha256"] if v.final else None,
+                    "gaps": v.gaps,
+                    "status": v.status,
+                    "findings": list(v.findings)}
+                   for c in self.companions for v in c.segments
+                   if v.source == "clock"],
                "home": self.live["home"], "home_source": self.live["home_source"],
                "monitor": {"cycles": self.monitor.cycles, "last_cycle_ms": round(self.monitor.last_cycle_ms, 3),
                            "max_cycle_ms": round(self.monitor.max_cycle_ms, 3),
