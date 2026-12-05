@@ -301,3 +301,148 @@ def test_postflight_late_clock(tmp_path):
     )
 
     assert result["state"] == "Unknown"
+
+
+from droneguard.trust.clock import assess_armed_coverage
+
+
+def test_armed_clock_full_coverage():
+    r = assess_armed_coverage(
+        [900, 1900, 2900, 3900, 4900, 5900],
+        1000, 5000
+    )
+    assert r["state"] == "Satisfied"
+
+
+def test_armed_clock_missing_start():
+    r = assess_armed_coverage(
+        [2000, 3000, 4000, 5000],
+        1000, 5000
+    )
+    assert r["state"] == "Unknown"
+
+
+def test_armed_clock_missing_end():
+    r = assess_armed_coverage(
+        [0, 1000, 2000, 3000],
+        1000, 5000
+    )
+    assert r["state"] == "Unknown"
+
+
+def test_armed_clock_gap():
+    r = assess_armed_coverage(
+        [0, 1000, 9000, 10000],
+        1000, 9000
+    )
+    assert r["state"] == "Unknown"
+
+
+def test_armed_clock_invalid_interval():
+    r = assess_armed_coverage(
+        [0, 1000, 2000],
+        2000, 1000
+    )
+    assert r["state"] == "Unknown"
+
+
+def test_armed_clock_no_samples():
+    r = assess_armed_coverage([], 1000, 5000)
+    assert r["state"] == "Unknown"
+
+
+def build_clock_evidence(tmp_path, offset_ms=0, wrong_session=False):
+    clock_dir = tmp_path / "raw" / "clock"
+    tel_dir = tmp_path / "raw" / "telemetry"
+
+    clock_dir.mkdir(parents=True)
+    tel_dir.mkdir(parents=True)
+
+    refs = []
+    telemetry = []
+
+    for i in range(10):
+        s = sample()
+
+        for field in (
+            "sim_ns", "real_ns", "rx_mono_ns",
+            "rx_utc_ns", "system_ns"
+        ):
+            s[field] += i * 1000000000
+
+        s["seq"] += i
+        s["flight_id"] = tmp_path.name
+        s["session_id"] = "old-session" if wrong_session else "session-1"
+
+        refs.append(s)
+
+        telemetry.append({
+            "msg": "SYSTEM_TIME",
+            "sig": "valid",
+            "rx_mono_ms": s["rx_mono_ns"] // 1000000 + 100,
+            "rx_utc_ms": s["rx_utc_ns"] // 1000000 + 100,
+            "d": {
+                "time_unix_usec": (
+                    START + s["sim_ns"] // 1000000 + offset_ms
+                ) * 1000
+            }
+        })
+
+    entries = []
+
+    for source, rows in (
+        ("clock", refs),
+        ("telemetry", telemetry)
+    ):
+        sid = f"{source}/seg_000001.jsonl"
+
+        (tmp_path / "raw" / sid).write_text(
+            "".join(json.dumps(r) + "\n" for r in rows)
+        )
+
+        entries.append({
+            "source": source,
+            "segment_id": sid,
+            "result": "VERIFIED",
+            "anchoring": "on_time"
+        })
+
+    return assess_clock(
+        tmp_path,
+        {
+            "reference": "gazebo",
+            "simulation_start_utc_ms": START
+        },
+        entries,
+        5000,
+        expected_session_id="session-1"
+    )
+
+
+def test_complete_clock_evidence(tmp_path):
+    r = build_clock_evidence(tmp_path)
+    assert r["state"] == "Satisfied"
+    assert r["matched_samples"] == 10
+
+
+def test_clock_evidence_time_tamper(tmp_path):
+    r = build_clock_evidence(tmp_path, offset_ms=20000)
+    assert r["state"] == "Failed"
+
+
+def test_clock_evidence_wrong_session(tmp_path):
+    r = build_clock_evidence(tmp_path, wrong_session=True)
+    assert r["state"] == "Failed"
+    assert "session mismatch" in r["reason"]
+
+
+def test_clock_evidence_coverage_integration(tmp_path):
+    r = build_clock_evidence(tmp_path)
+
+    coverage = assess_armed_coverage(
+        r["matched_times"],
+        101000,
+        108000
+    )
+
+    assert coverage["state"] == "Satisfied"

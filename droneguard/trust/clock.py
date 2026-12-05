@@ -11,7 +11,8 @@ from ..sim.clock_reference import (
 )
 
 
-def assess_clock(flight_dir, clock, segments, tolerance_ms):
+def assess_clock(flight_dir, clock, segments, tolerance_ms,
+                 expected_session_id=None):
 
     def result(state, reason, **extra):
         return dict(state=state, reason=reason, **extra)
@@ -59,6 +60,18 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms):
 
             for line in lines:
                 r = json.loads(line)
+
+                if expected_session_id is not None:
+                    if (
+                        r.get("flight_id") != Path(flight_dir).name
+                        or r.get("session_id") != expected_session_id
+                    ):
+                        return result(
+                            "Failed",
+                            "Clock evidence session mismatch",
+                            segment=sid
+                        )
+
                 valid, reason = continuity.update(r)
 
                 if not valid:
@@ -75,6 +88,7 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms):
     times = [r["rx_mono_ns"] // 1000000 for r in refs]
 
     errors = []
+    matched_times = []
     lags = []
     missing = 0
     total = 0
@@ -138,6 +152,7 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms):
                 )
 
                 lags.append(expected["simulation_lag_ms"])
+                matched_times.append(t)
 
         except (OSError, ValueError, TypeError, KeyError):
             return result(
@@ -151,6 +166,7 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms):
     stats = {
         "clock_samples": len(refs),
         "matched_samples": len(errors),
+        "matched_times": matched_times,
         "unmatched_samples": missing,
         "total_time_samples": total,
         "median_error_ms": int(statistics.median(errors)),
@@ -180,3 +196,67 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms):
         "Matched samples agree with authorised Gazebo clock",
         **stats
     )
+
+
+def assess_armed_coverage(
+    matched_times,
+    arm_rx_ms,
+    disarm_rx_ms,
+    max_gap_ms=3000
+):
+    """Require continuous matched timing evidence across arming."""
+
+    def unknown(reason):
+        return {
+            "state": "Unknown",
+            "reason": reason
+        }
+
+    if type(arm_rx_ms) is not int:
+        return unknown("Arm receive time missing")
+
+    if type(disarm_rx_ms) is not int:
+        return unknown("Disarm receive time missing")
+
+    if disarm_rx_ms <= arm_rx_ms:
+        return unknown("Invalid armed interval")
+
+    times = sorted(set(matched_times))
+
+    if not times:
+        return unknown("No matched clock evidence")
+
+    before = [t for t in times if t <= arm_rx_ms]
+    after = [t for t in times if t >= disarm_rx_ms]
+
+    if not before or not after:
+        return unknown("Clock evidence does not bound armed interval")
+
+    points = [before[-1]]
+    points.extend(
+        t for t in times
+        if arm_rx_ms < t < disarm_rx_ms
+    )
+    points.append(after[0])
+
+    gaps = [
+        b - a
+        for a, b in zip(points, points[1:])
+    ]
+
+    largest_gap = max(gaps, default=0)
+
+    if largest_gap > max_gap_ms:
+        return {
+            "state": "Unknown",
+            "reason": "Timing evidence coverage gap",
+            "max_gap_ms": largest_gap
+        }
+
+    return {
+        "state": "Satisfied",
+        "reason": "Matched timing evidence covers armed interval",
+        "max_gap_ms": largest_gap,
+        "matched_points": len(points),
+        "armed_duration_ms": disarm_rx_ms - arm_rx_ms
+    }

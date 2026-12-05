@@ -17,7 +17,7 @@ class ClockRecorder(threading.Thread):
     source = "clock"
 
     def __init__(
-        self, *, cfg, flight_dir, journal,
+        self, *, cfg, flight_dir, journal, flight_id, session_id,
         monitor, bus, env=None
     ):
         super().__init__(
@@ -26,6 +26,8 @@ class ClockRecorder(threading.Thread):
         )
 
         self.cfg = cfg
+        self.flight_id = flight_id
+        self.session_id = session_id
         self.dir = Path(flight_dir)
         self.journal = journal
         self.monitor = monitor
@@ -111,6 +113,8 @@ class ClockRecorder(threading.Thread):
                 self.monitor.watch(seg)
 
             record = dict(sample)
+            record["flight_id"] = self.flight_id
+            record["session_id"] = self.session_id
             record["i"] = self.samples
 
             valid, reason = self.continuity.update(sample)

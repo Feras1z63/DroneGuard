@@ -129,7 +129,8 @@ def load_telemetry(flight_dir, thresholds: dict, verified: set[str] | None = Non
                 if armed is not None and now_armed != armed and last_t is not None:
                     key = "arm" if now_armed else "disarm"
                     if key == "arm" and src["arm"] is None or key == "disarm":
-                        src[key] = {"t": last_t, "rx": rx, "seg": seg_id, "how": "HEARTBEAT armed flag"}
+                        src[key] = {"t": last_t, "rx": rx, "rx_mono_ms": r.get("rx_mono_ms"),
+                                "seg": seg_id, "how": "HEARTBEAT armed flag"}
                     if key == "arm" and src["home"] is None and src["samples"]:
                         src["home"] = (src["samples"][-1]["lat"], src["samples"][-1]["lon"])
                         src["notes"].append("Home taken from the position at arming (no HOME_POSITION message)")

@@ -220,6 +220,8 @@ class Orchestrator:
                 self.video.start()
                 self.clock_recorder = ClockRecorder(
                     cfg=self.cfg,
+                    flight_id=fid,
+                    session_id=sid,
                     flight_dir=fdir,
                     journal=self.recorder.journal,
                     monitor=self.recorder.monitor,
