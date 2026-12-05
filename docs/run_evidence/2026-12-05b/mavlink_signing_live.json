@@ -1,0 +1,402 @@
+{
+ "run_id": "MS-20261205-173538",
+ "sitl_command": [
+  "/home/claude/ardupilot/ardupilot/build/sitl/bin/arducopter",
+  "--model",
+  "+",
+  "--speedup",
+  "1",
+  "--slave",
+  "0",
+  "--defaults",
+  "/home/claude/ardupilot/ardupilot/Tools/autotest/default_params/copter.parm,/home/claude/feras1z63/droneguard/DroneGuard_Baseline_4.6.3.param,/home/claude/feras1z63/droneguard/configurations/droneguard_v5_overlay.parm",
+  "--sim-address=127.0.0.1",
+  "-I0",
+  "--home",
+  "-35.363261,149.165230,584,353"
+ ],
+ "signing_setup_confirmed_on_control_link": false,
+ "telemetry_frames_before_signing": {
+  "5762": {
+   "valid": 0,
+   "unsigned": 150,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  },
+  "5763": {
+   "valid": 0,
+   "unsigned": 6,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  }
+ },
+ "telemetry_frames_after_signing_first_4s": {
+  "5762": {
+   "valid": 234,
+   "unsigned": 1,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  },
+  "5763": {
+   "valid": 8,
+   "unsigned": 0,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  }
+ },
+ "telemetry_frames_at_end": {
+  "5762": {
+   "valid": 4127,
+   "unsigned": 2,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  },
+  "5763": {
+   "valid": 87,
+   "unsigned": 28,
+   "bad_signature": 0,
+   "stale_timestamp": 0,
+   "no_key": 0,
+   "crc_error": 0,
+   "sim_truth_filtered": 0
+  }
+ },
+ "frames_not_valid_by_origin": {
+  "5762": {
+   "unsigned sysid=1 compid=1 GLOBAL_POSITION_INT": 1,
+   "unsigned sysid=255 compid=0 HEARTBEAT": 1
+  },
+  "5763": {
+   "unsigned sysid=255 compid=0 HEARTBEAT": 28
+  }
+ },
+ "cases": [
+  {
+   "case": "MS1 unsigned command on SERIAL2 telemetry link",
+   "port": 5763,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    }
+   ]
+  },
+  {
+   "case": "MS2 command signed with a wrong key on SERIAL2 telemetry link",
+   "port": 5763,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS1 unsigned command on SERIAL1 evidence link",
+   "port": 5762,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    }
+   ]
+  },
+  {
+   "case": "MS2 command signed with a wrong key on SERIAL1 evidence link",
+   "port": 5762,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS3 command signed with the provisioned key, fresh timestamp (SERIAL2)",
+   "port": 5763,
+   "expected": "accepted",
+   "observed": "accepted",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "ALT_HOLD",
+     "mode_changed_after_ms": 50,
+     "command_ack_results": [
+      0
+     ],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS4 exact replay of the accepted signed frame (SERIAL2)",
+   "port": 5763,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS5 valid key, timestamp older than the stream's last one (SERIAL2, same link id)",
+   "port": 5763,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS6 valid key, new link id, timestamp five minutes in the past (SERIAL2)",
+   "port": 5763,
+   "expected": "rejected",
+   "observed": "rejected",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    },
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": null,
+     "command_ack_results": [],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS7 valid signed command again after the rejections (SERIAL2)",
+   "port": 5763,
+   "expected": "accepted",
+   "observed": "accepted",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "ALT_HOLD",
+     "mode_changed_after_ms": 50,
+     "command_ack_results": [
+      0
+     ],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS8 valid signed command on the SERIAL1 evidence link",
+   "port": 5762,
+   "expected": "accepted",
+   "observed": "accepted",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "STABILIZE",
+     "mode_before": "ALT_HOLD",
+     "mode_after": "STABILIZE",
+     "mode_changed_after_ms": 50,
+     "command_ack_results": [
+      0
+     ],
+     "frame_bytes": 57
+    }
+   ]
+  },
+  {
+   "case": "MS9 unsigned command on SERIAL0, the control link (MAVLink channel 0)",
+   "port": 5760,
+   "expected": "accepted",
+   "observed": "accepted",
+   "verdict": "PASS",
+   "attempts": [
+    {
+     "requested_mode": "ALT_HOLD",
+     "mode_before": "STABILIZE",
+     "mode_after": "ALT_HOLD",
+     "mode_changed_after_ms": 50,
+     "command_ack_results": [],
+     "frame_bytes": 44
+    }
+   ]
+  }
+ ],
+ "passed": 11,
+ "total": 11,
+ "notes": [
+  "Accepted = the heartbeat on the control link shows the requested mode within 3 s.",
+  "Rejected = no mode change and no COMMAND_ACK on the tested link for every attempt.",
+  "MAVLink 2 signing is a shared-secret message authentication (48-bit truncated SHA-256); it is not Ed25519 and does not encrypt telemetry."
+ ]
+}

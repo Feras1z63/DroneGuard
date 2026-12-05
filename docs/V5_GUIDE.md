@@ -81,16 +81,70 @@ Variants: B0 rule-only on the onboard log, B1 integrity-only, B2 cross-log-only,
 
 ## 7. Tests
 
-    .venv/bin/python -m pytest tests/unit -q
+    .venv/bin/python -m pytest tests/unit -q                       # 48 tests, no simulator needed
     .venv/bin/python tests/integration/run_scenarios.py normal altitude_violation --interval 60
-    .venv/bin/python tests/integration/run_scenarios.py geofence_violation --interval 20 \
-        --lab modify_committed_bytes@15 --lab delete_committed_segment@50
+    .venv/bin/python tests/integration/run_experiments.py E-DEL E-TIME E-COV E-QUAL E-CONS E-CONS-HIDE clean:normal
+    .venv/bin/python tests/integration/mavlink_signing_live.py --out signing.json
+    .venv/bin/python tests/integration/monitor_race.py --seconds 60
+    .venv/bin/python tests/integration/collect_results.py --out evaluation.json   # offline, nothing is flown
 
-The integration runner needs the SITL binary and flies in real time.
+The integration runners need the SITL binary and fly in real time (one flight is 2-7 minutes).
+Hands-on interface test: `docs/UI_TEST_CHECKLIST.md`. Gazebo: `docs/GAZEBO_INTEGRATION.md`.
 
-## 8. Known limits of this increment
+## 8. Increment 2 (5 December, evening)
 
-No Gazebo, camera or video segments; no Mission Planner or GRYPHON adapter (shown as N/A);
-no TLS (local simulated trust boundary); recorder does not reconnect after link loss; PDF
-export and presentation mode missing; documents are not yet validated against the
-Interfaces v0.4 schemas; evaluation data so far are development flights.
+**Security Laboratory.** Injection code (`droneguard/lab/`) only changes bytes, transport or the
+telemetry stream in front of the collector. It contains no call that emits an alert (enforced by
+`test_lab_code_contains_no_alert_emission`), and two guards refuse any target that is not inside a
+flight recorded in Security Lab mode or inside `<DG_HOME>/lab/cases`. Alerts come from the
+commitment monitor, the pre-submission re-hash, the link and clock monitors, and C4.
+
+| Lab action | What changes | Finding a working detector raises |
+|---|---|---|
+| modify_committed_bytes | one byte in a committed block of the open segment | EVIDENCE_MODIFICATION_DETECTED (bytes_modified), before checkpoint |
+| delete_committed_block | one committed block cut out of the open segment | EVIDENCE_MODIFICATION_DETECTED (block_removed), before checkpoint |
+| delete_open_segment | the segment being recorded | EVIDENCE_SEGMENT_MISSING, before checkpoint |
+| truncate_recording | tail of the open segment | RECORDING_TRUNCATED, before checkpoint |
+| delete_pending_segment | finalized segment whose signed checkpoint is still queued | EVIDENCE_SEGMENT_MISSING, checkpoint signed awaiting receipt |
+| delete_committed_segment | segment with a verified receipt | EVIDENCE_SEGMENT_MISSING, after checkpoint |
+| server_disconnect / reconnect | transport to the checkpoint server | CHECKPOINT_SERVER_DISCONNECTED |
+| telemetry_blackout_start / stop, evidence_link_drop | telemetry before the collector | RECORDING_INTERRUPTED (the recorder reconnects by itself) |
+| telemetry_forge_altitude | altitude in validly re-signed frames before the collector | no integrity alert (committed as received); judged by C5/C6 in the final decision |
+| vehicle clock option at start | simulated vehicle clock differs from the authorised clock | TIMESTAMP_INCONSISTENCY |
+
+File actions take `source` = telemetry or video.
+
+**Phases of a finding.** `before_checkpoint_submission` (recording or finalized),
+`checkpoint_signed_awaiting_receipt` (signed locally, the server has not acknowledged it),
+`after_checkpoint_submission` (receipt verified).
+
+**C5 changes (provisional, need team approval - CR6).** Plausibility is judged from the last
+plausible sample, so a step that lasts several samples is rejected as a whole; after
+`c5_reanchor_ms` (3 s) of a self-consistent new track the anchor moves. A live clock monitor
+compares the vehicle clock with collector time plus the declared offset.
+
+**Evaluation layer.** `evaluation/expected.py` holds each scenario's objective and compares it
+with the reference truth: a run whose intended breach did not happen is marked NOT_ACHIEVED and is
+scored by what actually happened. `metrics.alert_quality` counts false and missed live alerts with
+fixed denominators.
+
+**Baselines (C9).** `droneguard/baselines/adapters.py` follows the team's C9 specification
+(A4-18-SM): the A3 checker's verdicts become `decision` rows; a GRYPHON `.BIN.analysis` file placed
+in `<flight>/baselines/gryphon/` and a Mission Planner transcription in
+`<flight>/baselines/mission_planner/transcription.json` are ingested as observations / warnings
+with an explicit N/A per rule. Without those files the baseline is "not executed" - never N/A,
+never a decision. Running GRYPHON and Mission Planner themselves stays a manual step on the
+benchmark PC.
+
+**Gazebo backend and video evidence.** See `docs/GAZEBO_INTEGRATION.md`.
+
+**Zero-terminal start on Windows.** `scripts/windows/Create-DroneGuard-Shortcut.ps1` creates a desktop
+shortcut that starts `launch.sh` hidden; "Shut down" in the interface stops everything.
+
+## 9. Known limits
+
+No TLS (local simulated trust boundary); PDF export and presentation mode missing; documents are
+not yet validated against the Interfaces v0.4 schemas (file not received yet); GRYPHON and Mission
+Planner are not executed by the application; the Gazebo backend, the setup script and the Windows
+shortcut have not been run on the benchmark PC yet; all evaluation data are development flights,
+not the independent pilot of the approved protocol.

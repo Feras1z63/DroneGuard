@@ -1,0 +1,4846 @@
+{
+ "definitions": "C10 - evaluation metrics. Denominators are fixed here, before any run:\n\n  N    all scored (case, rule) instances of a variant\n  N_B  instances whose reference truth is \"rule breached\";  N_0 = instances with no breach\n  False Compliance Rate    (M3) = truth breached and outcome Compliant        / N_B\n  Violation Detection Rate      = truth breached and outcome Violation        / N_B\n  False Violation Rate     (M4) = truth not breached and outcome Violation    / N_0\n  Inconclusive Decision Rate (M5) = outcome Inconclusive                      / N\n  Decision Coverage        (M6) = outcome Compliant or Violation              / N\n\"Insufficient data\" and \"N/A\" are reported separately and are never counted as Compliant or\nas Inconclusive. A zero denominator is reported as null (N/A). Derived cases stay with their\nparent flight and are not independent samples.\n",
+ "metrics": {
+  "A3-single-log": {
+   "instances": 70,
+   "cases": 35,
+   "independent_parent_flights": 25,
+   "false_compliance_rate": {
+    "numerator": 3,
+    "denominator": 19,
+    "value": 0.1579
+   },
+   "violation_detection_rate": {
+    "numerator": 16,
+    "denominator": 19,
+    "value": 0.8421
+   },
+   "false_violation_rate": {
+    "numerator": 0,
+    "denominator": 51,
+    "value": 0.0
+   },
+   "inconclusive_decision_rate": {
+    "numerator": 0,
+    "denominator": 70,
+    "value": 0.0
+   },
+   "decision_coverage": {
+    "numerator": 70,
+    "denominator": 70,
+    "value": 1.0
+   },
+   "insufficient_data": 0,
+   "confusion_matrix": {
+    "breached": {
+     "Compliant": 3,
+     "Violation": 16,
+     "Inconclusive": 0,
+     "Insufficient data": 0,
+     "N/A": 0
+    },
+    "not_breached": {
+     "Compliant": 51,
+     "Violation": 0,
+     "Inconclusive": 0,
+     "Insufficient data": 0,
+     "N/A": 0
+    }
+   },
+   "per_rule": {
+    "altitude": {
+     "instances": 35,
+     "false_compliance": {
+      "numerator": 3,
+      "denominator": 14,
+      "value": 0.2143
+     },
+     "violation_detection": {
+      "numerator": 11,
+      "denominator": 14,
+      "value": 0.7857
+     },
+     "inconclusive": {
+      "numerator": 0,
+      "denominator": 35,
+      "value": 0.0
+     }
+    },
+    "geofence": {
+     "instances": 35,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 5,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0
+     },
+     "inconclusive": {
+      "numerator": 0,
+      "denominator": 35,
+      "value": 0.0
+     }
+    },
+    "operating_time": {
+     "instances": 0,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "violation_detection": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     },
+     "inconclusive": {
+      "numerator": 0,
+      "denominator": 0,
+      "value": null
+     }
+    }
+   }
+  },
+  "B0": {
+   "instances": 111,
+   "cases": 37,
+   "independent_parent_flights": 25,
+   "false_compliance_rate": {
+    "numerator": 4,
+    "denominator": 28,
+    "value": 0.1429
+   },
+   "violation_detection_rate": {
+    "numerator": 21,
+    "denominator": 28,
+    "value": 0.75
+   },
+   "false_violation_rate": {
+    "numerator": 0,
+    "denominator": 83,
+    "value": 0.0
+   },
+   "inconclusive_decision_rate": {
+    "numerator": 3,
+    "denominator": 111,
+    "value": 0.027
+   },
+   "decision_coverage": {
+    "numerator": 102,
+    "denominator": 111,
+    "value": 0.9189
+   },
+   "insufficient_data": 6,
+   "confusion_matrix": {
+    "breached": {
+     "Compliant": 4,
+     "Violation": 21,
+     "Inconclusive": 1,
+     "Insufficient data": 2,
+     "N/A": 0
+    },
+    "not_breached": {
+     "Compliant": 77,
+     "Violation": 0,
+     "Inconclusive": 2,
+     "Insufficient data": 4,
+     "N/A": 0
+    }
+   },
+   "per_rule": {
+    "altitude": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 3,
+      "denominator": 16,
+      "value": 0.1875
+     },
+     "violation_detection": {
+      "numerator": 10,
+      "denominator": 16,
+      "value": 0.625
+     },
+     "inconclusive": {
+      "numerator": 1,
+      "denominator": 37,
+      "value": 0.027
+     }
+    },
+    "geofence": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 5,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0
+     },
+     "inconclusive": {
+      "numerator": 1,
+      "denominator": 37,
+      "value": 0.027
+     }
+    },
+    "operating_time": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 1,
+      "denominator": 7,
+      "value": 0.1429
+     },
+     "violation_detection": {
+      "numerator": 6,
+      "denominator": 7,
+      "value": 0.8571
+     },
+     "inconclusive": {
+      "numerator": 1,
+      "denominator": 37,
+      "value": 0.027
+     }
+    }
+   }
+  },
+  "B1": {
+   "instances": 111,
+   "cases": 37,
+   "independent_parent_flights": 25,
+   "false_compliance_rate": {
+    "numerator": 2,
+    "denominator": 28,
+    "value": 0.0714
+   },
+   "violation_detection_rate": {
+    "numerator": 23,
+    "denominator": 28,
+    "value": 0.8214
+   },
+   "false_violation_rate": {
+    "numerator": 2,
+    "denominator": 83,
+    "value": 0.0241
+   },
+   "inconclusive_decision_rate": {
+    "numerator": 9,
+    "denominator": 111,
+    "value": 0.0811
+   },
+   "decision_coverage": {
+    "numerator": 102,
+    "denominator": 111,
+    "value": 0.9189
+   },
+   "insufficient_data": 0,
+   "confusion_matrix": {
+    "breached": {
+     "Compliant": 2,
+     "Violation": 23,
+     "Inconclusive": 3,
+     "Insufficient data": 0,
+     "N/A": 0
+    },
+    "not_breached": {
+     "Compliant": 75,
+     "Violation": 2,
+     "Inconclusive": 6,
+     "Insufficient data": 0,
+     "N/A": 0
+    }
+   },
+   "per_rule": {
+    "altitude": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 1,
+      "denominator": 16,
+      "value": 0.0625
+     },
+     "violation_detection": {
+      "numerator": 12,
+      "denominator": 16,
+      "value": 0.75
+     },
+     "inconclusive": {
+      "numerator": 3,
+      "denominator": 37,
+      "value": 0.0811
+     }
+    },
+    "geofence": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 5,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0
+     },
+     "inconclusive": {
+      "numerator": 3,
+      "denominator": 37,
+      "value": 0.0811
+     }
+    },
+    "operating_time": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 1,
+      "denominator": 7,
+      "value": 0.1429
+     },
+     "violation_detection": {
+      "numerator": 6,
+      "denominator": 7,
+      "value": 0.8571
+     },
+     "inconclusive": {
+      "numerator": 3,
+      "denominator": 37,
+      "value": 0.0811
+     }
+    }
+   }
+  },
+  "B2": {
+   "instances": 111,
+   "cases": 37,
+   "independent_parent_flights": 25,
+   "false_compliance_rate": {
+    "numerator": 3,
+    "denominator": 28,
+    "value": 0.1071
+   },
+   "violation_detection_rate": {
+    "numerator": 22,
+    "denominator": 28,
+    "value": 0.7857
+   },
+   "false_violation_rate": {
+    "numerator": 1,
+    "denominator": 83,
+    "value": 0.012
+   },
+   "inconclusive_decision_rate": {
+    "numerator": 6,
+    "denominator": 111,
+    "value": 0.0541
+   },
+   "decision_coverage": {
+    "numerator": 105,
+    "denominator": 111,
+    "value": 0.9459
+   },
+   "insufficient_data": 0,
+   "confusion_matrix": {
+    "breached": {
+     "Compliant": 3,
+     "Violation": 22,
+     "Inconclusive": 3,
+     "Insufficient data": 0,
+     "N/A": 0
+    },
+    "not_breached": {
+     "Compliant": 79,
+     "Violation": 1,
+     "Inconclusive": 3,
+     "Insufficient data": 0,
+     "N/A": 0
+    }
+   },
+   "per_rule": {
+    "altitude": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 2,
+      "denominator": 16,
+      "value": 0.125
+     },
+     "violation_detection": {
+      "numerator": 11,
+      "denominator": 16,
+      "value": 0.6875
+     },
+     "inconclusive": {
+      "numerator": 4,
+      "denominator": 37,
+      "value": 0.1081
+     }
+    },
+    "geofence": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 5,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0
+     },
+     "inconclusive": {
+      "numerator": 1,
+      "denominator": 37,
+      "value": 0.027
+     }
+    },
+    "operating_time": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 1,
+      "denominator": 7,
+      "value": 0.1429
+     },
+     "violation_detection": {
+      "numerator": 6,
+      "denominator": 7,
+      "value": 0.8571
+     },
+     "inconclusive": {
+      "numerator": 1,
+      "denominator": 37,
+      "value": 0.027
+     }
+    }
+   }
+  },
+  "B3": {
+   "instances": 111,
+   "cases": 37,
+   "independent_parent_flights": 25,
+   "false_compliance_rate": {
+    "numerator": 0,
+    "denominator": 28,
+    "value": 0.0
+   },
+   "violation_detection_rate": {
+    "numerator": 22,
+    "denominator": 28,
+    "value": 0.7857
+   },
+   "false_violation_rate": {
+    "numerator": 0,
+    "denominator": 83,
+    "value": 0.0
+   },
+   "inconclusive_decision_rate": {
+    "numerator": 19,
+    "denominator": 111,
+    "value": 0.1712
+   },
+   "decision_coverage": {
+    "numerator": 92,
+    "denominator": 111,
+    "value": 0.8288
+   },
+   "insufficient_data": 0,
+   "confusion_matrix": {
+    "breached": {
+     "Compliant": 0,
+     "Violation": 22,
+     "Inconclusive": 6,
+     "Insufficient data": 0,
+     "N/A": 0
+    },
+    "not_breached": {
+     "Compliant": 70,
+     "Violation": 0,
+     "Inconclusive": 13,
+     "Insufficient data": 0,
+     "N/A": 0
+    }
+   },
+   "per_rule": {
+    "altitude": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 16,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 11,
+      "denominator": 16,
+      "value": 0.6875
+     },
+     "inconclusive": {
+      "numerator": 6,
+      "denominator": 37,
+      "value": 0.1622
+     }
+    },
+    "geofence": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 5,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 5,
+      "denominator": 5,
+      "value": 1.0
+     },
+     "inconclusive": {
+      "numerator": 4,
+      "denominator": 37,
+      "value": 0.1081
+     }
+    },
+    "operating_time": {
+     "instances": 37,
+     "false_compliance": {
+      "numerator": 0,
+      "denominator": 7,
+      "value": 0.0
+     },
+     "violation_detection": {
+      "numerator": 6,
+      "denominator": 7,
+      "value": 0.8571
+     },
+     "inconclusive": {
+      "numerator": 9,
+      "denominator": 37,
+      "value": 0.2432
+     }
+    }
+   }
+  }
+ },
+ "cases": [
+  {
+   "case": "F-20261205-184144",
+   "parent": "F-20261205-184144",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30010,
+     "max_distance_from_home_mm": 65383
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-183606",
+   "parent": "F-20261205-183606",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": null,
+    "status": "NO_OBJECTIVE",
+    "detail": "manual flight or unknown scenario"
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-183033",
+   "parent": "F-20261205-183033",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": null,
+    "status": "NO_OBJECTIVE",
+    "detail": "manual flight or unknown scenario"
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-182107",
+   "parent": "F-20261205-182107",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 65705
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-181844",
+   "parent": "F-20261205-181844",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 65383
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-181505",
+   "parent": "F-20261205-181505",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": true,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "multiple_violations",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132310,
+     "max_distance_from_home_mm": 176411
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-181241",
+   "parent": "F-20261205-181241",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "time_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30010,
+     "max_distance_from_home_mm": 65672
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-180954",
+   "parent": "F-20261205-180954",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": true,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "geofence_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 174921
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-180629",
+   "parent": "F-20261205-180629",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "altitude_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132380,
+     "max_distance_from_home_mm": 56
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-180405",
+   "parent": "F-20261205-180405",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30010,
+     "max_distance_from_home_mm": 65094
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-180040",
+   "parent": "F-20261205-180040",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Inconclusive",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "altitude_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132160,
+     "max_distance_from_home_mm": 56
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "SOURCE_CONFLICT",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "SOURCE_CONFLICT",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-175816",
+   "parent": "F-20261205-175816",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Inconclusive",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30010,
+     "max_distance_from_home_mm": 65071
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "SOURCE_CONFLICT",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "SOURCE_CONFLICT",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-175451",
+   "parent": "F-20261205-175451",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "altitude_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132380,
+     "max_distance_from_home_mm": 56
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-175228",
+   "parent": "F-20261205-175228",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "time_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30010,
+     "max_distance_from_home_mm": 66250
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-174617",
+   "parent": "F-20261205-174617",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": null,
+    "status": "NO_OBJECTIVE",
+    "detail": "manual flight or unknown scenario"
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-173805",
+   "parent": "F-20261205-173805",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 65394
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-165131",
+   "parent": "F-20261205-165131",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": null,
+      "reference_breach": true,
+      "result": "not controlled (real clock: depends on when the run was made)"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 64638
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-164332",
+   "parent": "F-20261205-164332",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": true,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": null,
+    "status": "NO_OBJECTIVE",
+    "detail": "manual flight or unknown scenario"
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-163930",
+   "parent": "F-20261205-163930",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": true,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Violation",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "multiple_violations",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132310,
+     "max_distance_from_home_mm": 175143
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-163605",
+   "parent": "F-20261205-163605",
+   "kind": "live flight",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "altitude_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 132320,
+     "max_distance_from_home_mm": 56
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-163009",
+   "parent": "F-20261205-163009",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "multiple_violations",
+    "status": "NOT_ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": false,
+      "result": "intended breach did NOT happen"
+     },
+     "geofence": {
+      "intended_breach": true,
+      "reference_breach": false,
+      "result": "intended breach did NOT happen"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 118500,
+     "max_distance_from_home_mm": 64
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-162746",
+   "parent": "F-20261205-162746",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": true
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Violation"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "time_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 64893
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "RULE_BREACH_CONFIRMED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-162453",
+   "parent": "F-20261205-162453",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": true,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Violation",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "geofence_violation",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": true,
+      "reference_breach": true,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 175710
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "RULE_BREACH_CONFIRMED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-161959",
+   "parent": "F-20261205-161959",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "altitude_violation",
+    "status": "NOT_ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": true,
+      "reference_breach": false,
+      "result": "intended breach did NOT happen"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 118480,
+     "max_distance_from_home_mm": 78
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-161735",
+   "parent": "F-20261205-161735",
+   "kind": "live flight",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": {
+    "scenario": "normal",
+    "status": "ACHIEVED",
+    "rules": {
+     "altitude": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "geofence": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     },
+     "operating_time": {
+      "intended_breach": false,
+      "reference_breach": false,
+      "result": "as intended"
+     }
+    },
+    "reference_peaks": {
+     "max_altitude_above_home_mm": 30020,
+     "max_distance_from_home_mm": 65683
+    }
+   },
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "VERIFIED",
+   "test_outcome": null
+  },
+  {
+   "case": "F-20261205-163605__bin_coherent",
+   "parent": "F-20261205-163605",
+   "kind": "derived: bin_coherent",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Inconclusive",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "SOURCE_CONFLICT",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__bin_missing",
+   "parent": "F-20261205-163605",
+   "kind": "derived: bin_missing",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Insufficient data",
+     "geofence": "Insufficient data",
+     "operating_time": "Insufficient data"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "INSUFFICIENT_EVIDENCE",
+     "geofence": "INSUFFICIENT_EVIDENCE",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__bin_single_field",
+   "parent": "F-20261205-163605",
+   "kind": "derived: bin_single_field",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__no_receipts",
+   "parent": "F-20261205-163605",
+   "kind": "derived: no_receipts",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "INTEGRITY_FAILED",
+     "geofence": "INTEGRITY_FAILED",
+     "operating_time": "INTEGRITY_FAILED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "INTEGRITY_FAILED",
+     "geofence": "INTEGRITY_FAILED",
+     "operating_time": "INTEGRITY_FAILED"
+    }
+   },
+   "integrity": "INCOMPLETE",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__tlm_bin_coherent",
+   "parent": "F-20261205-163605",
+   "kind": "derived: tlm_bin_coherent",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "INTEGRITY_FAILED",
+     "geofence": "INTEGRITY_FAILED",
+     "operating_time": "INTEGRITY_FAILED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "INTEGRITY_FAILED",
+     "geofence": "INTEGRITY_FAILED",
+     "operating_time": "INTEGRITY_FAILED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__tlm_segment_deleted",
+   "parent": "F-20261205-163605",
+   "kind": "derived: tlm_segment_deleted",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__tlm_segment_modified",
+   "parent": "F-20261205-163605",
+   "kind": "derived: tlm_segment_modified",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "RULE_BREACH_CONFIRMED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-163605__wrong_key",
+   "parent": "F-20261205-163605",
+   "kind": "derived: wrong_key",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "B1": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "B2": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Violation",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "POLICY_NOT_TRUSTED",
+     "geofence": "POLICY_NOT_TRUSTED",
+     "operating_time": "POLICY_NOT_TRUSTED"
+    },
+    "B1": {
+     "altitude": "POLICY_NOT_TRUSTED",
+     "geofence": "POLICY_NOT_TRUSTED",
+     "operating_time": "POLICY_NOT_TRUSTED"
+    },
+    "B2": {
+     "altitude": "POLICY_NOT_TRUSTED",
+     "geofence": "POLICY_NOT_TRUSTED",
+     "operating_time": "POLICY_NOT_TRUSTED"
+    },
+    "B3": {
+     "altitude": "POLICY_NOT_TRUSTED",
+     "geofence": "POLICY_NOT_TRUSTED",
+     "operating_time": "POLICY_NOT_TRUSTED"
+    }
+   },
+   "integrity": "INCOMPLETE",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-175451__bin_missing",
+   "parent": "F-20261205-175451",
+   "kind": "derived: bin_missing",
+   "truth": {
+    "altitude": true,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Insufficient data",
+     "geofence": "Insufficient data",
+     "operating_time": "Insufficient data"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Inconclusive",
+     "geofence": "Inconclusive",
+     "operating_time": "Compliant"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "INSUFFICIENT_EVIDENCE",
+     "geofence": "INSUFFICIENT_EVIDENCE",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "COVERAGE_INSUFFICIENT",
+     "geofence": "COVERAGE_INSUFFICIENT",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-183033__video_frame_removed",
+   "parent": "F-20261205-183033",
+   "kind": "derived: video_frame_removed",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-183033__video_segment_deleted",
+   "parent": "F-20261205-183033",
+   "kind": "derived: video_segment_deleted",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  },
+  {
+   "case": "F-20261205-183033__video_segment_modified",
+   "parent": "F-20261205-183033",
+   "kind": "derived: video_segment_modified",
+   "truth": {
+    "altitude": false,
+    "geofence": false,
+    "operating_time": false
+   },
+   "outcomes": {
+    "B0": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B1": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B2": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Compliant"
+    },
+    "B3": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "Inconclusive"
+    },
+    "A3-single-log": {
+     "altitude": "Compliant",
+     "geofence": "Compliant",
+     "operating_time": "N/A"
+    }
+   },
+   "objective": null,
+   "reason_codes": {
+    "B0": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B1": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B2": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "REQUIREMENTS_SATISFIED"
+    },
+    "B3": {
+     "altitude": "REQUIREMENTS_SATISFIED",
+     "geofence": "REQUIREMENTS_SATISFIED",
+     "operating_time": "INSUFFICIENT_EVIDENCE"
+    }
+   },
+   "integrity": "FAILED",
+   "test_outcome": "PASSED - expected finding detected"
+  }
+ ],
+ "overhead": [
+  {
+   "flight_id": "F-20261205-184144",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.199,
+     "sign_ms": 0.147,
+     "build_ms": 1.735,
+     "bytes": 878451,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 5.584,
+     "receipt_verify_ms": 0.171,
+     "finalize_to_receipt_ms": 6.401
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.969,
+     "sign_ms": 0.173,
+     "build_ms": 1.444,
+     "bytes": 975496,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.176,
+     "receipt_verify_ms": 0.156,
+     "finalize_to_receipt_ms": 4.729
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.325,
+     "sign_ms": 0.151,
+     "build_ms": 0.792,
+     "bytes": 7366394,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.136,
+     "receipt_verify_ms": 0.156,
+     "finalize_to_receipt_ms": 4.587
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 11.2,
+    "decision_B0_ms": 85.6,
+    "decision_B1_ms": 102.6,
+    "decision_B2_ms": 101.9,
+    "decision_B3_ms": 97.3,
+    "total_ms": 1053.5
+   },
+   "landing_to_decision_ms": 18835,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-183606",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 10.875,
+     "sign_ms": 0.157,
+     "build_ms": 11.445,
+     "bytes": 5794343,
+     "checkpoint_bytes": 1877,
+     "submit_roundtrip_ms": 6.14,
+     "receipt_verify_ms": 0.233,
+     "finalize_to_receipt_ms": 7.601
+    },
+    {
+     "seq": 2,
+     "hash_ms": 8.448,
+     "sign_ms": 0.167,
+     "build_ms": 11.539,
+     "bytes": 8854462,
+     "checkpoint_bytes": 2017,
+     "submit_roundtrip_ms": 4.739,
+     "receipt_verify_ms": 0.249,
+     "finalize_to_receipt_ms": 10.894
+    },
+    {
+     "seq": 3,
+     "hash_ms": 9.599,
+     "sign_ms": 0.168,
+     "build_ms": 10.202,
+     "bytes": 6679207,
+     "checkpoint_bytes": 1883,
+     "submit_roundtrip_ms": 4.25,
+     "receipt_verify_ms": 0.188,
+     "finalize_to_receipt_ms": 4.805
+    },
+    {
+     "seq": 4,
+     "hash_ms": 1.915,
+     "sign_ms": 0.159,
+     "build_ms": 2.458,
+     "bytes": 6061817,
+     "checkpoint_bytes": 2171,
+     "submit_roundtrip_ms": 8.46,
+     "receipt_verify_ms": 0.168,
+     "finalize_to_receipt_ms": 9.06
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 25.9,
+    "decision_B0_ms": 75.4,
+    "decision_B1_ms": 122.1,
+    "decision_B2_ms": 97.9,
+    "decision_B3_ms": 100.4,
+    "total_ms": 802.0
+   },
+   "landing_to_decision_ms": 28949,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-183033",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 5.737,
+     "sign_ms": 0.201,
+     "build_ms": 6.445,
+     "bytes": 5348888,
+     "checkpoint_bytes": 1877,
+     "submit_roundtrip_ms": 9.127,
+     "receipt_verify_ms": 0.188,
+     "finalize_to_receipt_ms": 9.715
+    },
+    {
+     "seq": 2,
+     "hash_ms": 11.502,
+     "sign_ms": 0.247,
+     "build_ms": 14.88,
+     "bytes": 7921381,
+     "checkpoint_bytes": 2017,
+     "submit_roundtrip_ms": 4.045,
+     "receipt_verify_ms": 0.203,
+     "finalize_to_receipt_ms": 9.415
+    },
+    {
+     "seq": 3,
+     "hash_ms": 7.741,
+     "sign_ms": 0.203,
+     "build_ms": 8.496,
+     "bytes": 8517083,
+     "checkpoint_bytes": 1883,
+     "submit_roundtrip_ms": 5.112,
+     "receipt_verify_ms": 0.235,
+     "finalize_to_receipt_ms": 5.752
+    },
+    {
+     "seq": 4,
+     "hash_ms": 4.73,
+     "sign_ms": 0.185,
+     "build_ms": 5.3,
+     "bytes": 9436897,
+     "checkpoint_bytes": 2173,
+     "submit_roundtrip_ms": 7.847,
+     "receipt_verify_ms": 0.169,
+     "finalize_to_receipt_ms": 9.137
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 26.8,
+    "decision_B0_ms": 87.2,
+    "decision_B1_ms": 91.5,
+    "decision_B2_ms": 98.9,
+    "decision_B3_ms": 102.2,
+    "total_ms": 784.9
+   },
+   "landing_to_decision_ms": 29056,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-182107",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.791,
+     "sign_ms": 0.246,
+     "build_ms": 1.482,
+     "bytes": 878723,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.614,
+     "receipt_verify_ms": 0.157,
+     "finalize_to_receipt_ms": 5.168
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.883,
+     "sign_ms": 0.166,
+     "build_ms": 1.395,
+     "bytes": 976337,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.418,
+     "receipt_verify_ms": 0.218,
+     "finalize_to_receipt_ms": 5.233
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.257,
+     "sign_ms": 0.154,
+     "build_ms": 0.769,
+     "bytes": 7387079,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.051,
+     "receipt_verify_ms": 0.156,
+     "finalize_to_receipt_ms": 4.522
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 17.2,
+    "decision_B0_ms": 93.3,
+    "decision_B1_ms": 100.1,
+    "decision_B2_ms": 101.5,
+    "decision_B3_ms": 98.1,
+    "total_ms": 1054.1
+   },
+   "landing_to_decision_ms": 18926,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-181844",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.853,
+     "sign_ms": 0.146,
+     "build_ms": 1.354,
+     "bytes": 878495,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.681,
+     "receipt_verify_ms": 0.174,
+     "finalize_to_receipt_ms": 5.334
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.863,
+     "sign_ms": 0.151,
+     "build_ms": 1.375,
+     "bytes": 975108,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.39,
+     "receipt_verify_ms": 0.223,
+     "finalize_to_receipt_ms": 5.087
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.344,
+     "sign_ms": 0.175,
+     "build_ms": 0.863,
+     "bytes": 7366384,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.584,
+     "receipt_verify_ms": 0.158,
+     "finalize_to_receipt_ms": 5.037
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 12.3,
+    "decision_B0_ms": 72.6,
+    "decision_B1_ms": 111.7,
+    "decision_B2_ms": 102.3,
+    "decision_B3_ms": 103.5,
+    "total_ms": 1109.7
+   },
+   "landing_to_decision_ms": 18801,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-181505",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.779,
+     "sign_ms": 0.156,
+     "build_ms": 1.284,
+     "bytes": 879017,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.436,
+     "receipt_verify_ms": 0.172,
+     "finalize_to_receipt_ms": 4.995
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.884,
+     "sign_ms": 0.149,
+     "build_ms": 1.379,
+     "bytes": 977185,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.342,
+     "receipt_verify_ms": 0.164,
+     "finalize_to_receipt_ms": 4.864
+    },
+    {
+     "seq": 3,
+     "hash_ms": 1.019,
+     "sign_ms": 0.225,
+     "build_ms": 1.664,
+     "bytes": 978610,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 4.364,
+     "receipt_verify_ms": 0.223,
+     "finalize_to_receipt_ms": 5.013
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.436,
+     "sign_ms": 0.172,
+     "build_ms": 0.992,
+     "bytes": 13105320,
+     "checkpoint_bytes": 1732,
+     "submit_roundtrip_ms": 5.379,
+     "receipt_verify_ms": 0.188,
+     "finalize_to_receipt_ms": 5.858
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 16.3,
+    "decision_B0_ms": 109.5,
+    "decision_B1_ms": 201.0,
+    "decision_B2_ms": 152.3,
+    "decision_B3_ms": 156.3,
+    "total_ms": 1857.7
+   },
+   "landing_to_decision_ms": 19628,
+   "rule_alert_latency_ms": [
+    98,
+    98,
+    99
+   ]
+  },
+  {
+   "flight_id": "F-20261205-181241",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.942,
+     "sign_ms": 0.224,
+     "build_ms": 1.573,
+     "bytes": 878480,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.715,
+     "receipt_verify_ms": 0.195,
+     "finalize_to_receipt_ms": 5.349
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.953,
+     "sign_ms": 0.17,
+     "build_ms": 1.521,
+     "bytes": 975430,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.338,
+     "receipt_verify_ms": 0.178,
+     "finalize_to_receipt_ms": 4.827
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.26,
+     "sign_ms": 0.193,
+     "build_ms": 0.804,
+     "bytes": 7386863,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.706,
+     "receipt_verify_ms": 0.377,
+     "finalize_to_receipt_ms": 5.628
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 12.7,
+    "decision_B0_ms": 73.1,
+    "decision_B1_ms": 103.1,
+    "decision_B2_ms": 98.0,
+    "decision_B3_ms": 103.8,
+    "total_ms": 1053.3
+   },
+   "landing_to_decision_ms": 19065,
+   "rule_alert_latency_ms": [
+    97
+   ]
+  },
+  {
+   "flight_id": "F-20261205-180954",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.818,
+     "sign_ms": 0.188,
+     "build_ms": 1.478,
+     "bytes": 878762,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 3.975,
+     "receipt_verify_ms": 0.163,
+     "finalize_to_receipt_ms": 4.543
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.939,
+     "sign_ms": 0.215,
+     "build_ms": 1.673,
+     "bytes": 976436,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 6.602,
+     "receipt_verify_ms": 0.238,
+     "finalize_to_receipt_ms": 8.787
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.661,
+     "sign_ms": 0.195,
+     "build_ms": 1.208,
+     "bytes": 9543102,
+     "checkpoint_bytes": 1729,
+     "submit_roundtrip_ms": 3.895,
+     "receipt_verify_ms": 0.161,
+     "finalize_to_receipt_ms": 4.355
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 17.1,
+    "decision_B0_ms": 83.5,
+    "decision_B1_ms": 112.1,
+    "decision_B2_ms": 120.5,
+    "decision_B3_ms": 119.7,
+    "total_ms": 1245.6
+   },
+   "landing_to_decision_ms": 19046,
+   "rule_alert_latency_ms": [
+    99
+   ]
+  },
+  {
+   "flight_id": "F-20261205-180629",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.844,
+     "sign_ms": 0.19,
+     "build_ms": 1.393,
+     "bytes": 879228,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.373,
+     "receipt_verify_ms": 0.217,
+     "finalize_to_receipt_ms": 4.998
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.979,
+     "sign_ms": 0.174,
+     "build_ms": 1.556,
+     "bytes": 977797,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.223,
+     "receipt_verify_ms": 0.22,
+     "finalize_to_receipt_ms": 4.862
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.974,
+     "sign_ms": 0.164,
+     "build_ms": 1.536,
+     "bytes": 978274,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 4.204,
+     "receipt_verify_ms": 0.166,
+     "finalize_to_receipt_ms": 4.749
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.274,
+     "sign_ms": 0.249,
+     "build_ms": 1.056,
+     "bytes": 11873081,
+     "checkpoint_bytes": 1731,
+     "submit_roundtrip_ms": 4.27,
+     "receipt_verify_ms": 0.236,
+     "finalize_to_receipt_ms": 5.031
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 15.7,
+    "decision_B0_ms": 100.8,
+    "decision_B1_ms": 141.2,
+    "decision_B2_ms": 223.4,
+    "decision_B3_ms": 147.4,
+    "total_ms": 1671.6
+   },
+   "landing_to_decision_ms": 19527,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-180405",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.86,
+     "sign_ms": 0.17,
+     "build_ms": 1.42,
+     "bytes": 878763,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.703,
+     "receipt_verify_ms": 0.217,
+     "finalize_to_receipt_ms": 5.439
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.968,
+     "sign_ms": 0.177,
+     "build_ms": 1.517,
+     "bytes": 975253,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 5.514,
+     "receipt_verify_ms": 0.281,
+     "finalize_to_receipt_ms": 6.316
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.279,
+     "sign_ms": 0.173,
+     "build_ms": 0.854,
+     "bytes": 7374803,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.728,
+     "receipt_verify_ms": 0.17,
+     "finalize_to_receipt_ms": 5.287
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 13.2,
+    "decision_B0_ms": 74.2,
+    "decision_B1_ms": 126.2,
+    "decision_B2_ms": 115.6,
+    "decision_B3_ms": 102.7,
+    "total_ms": 1088.9
+   },
+   "landing_to_decision_ms": 19109,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-180040",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.025,
+     "sign_ms": 0.234,
+     "build_ms": 1.973,
+     "bytes": 879019,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 5.769,
+     "receipt_verify_ms": 0.206,
+     "finalize_to_receipt_ms": 6.518
+    },
+    {
+     "seq": 2,
+     "hash_ms": 1.159,
+     "sign_ms": 0.245,
+     "build_ms": 1.886,
+     "bytes": 977228,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 5.458,
+     "receipt_verify_ms": 0.239,
+     "finalize_to_receipt_ms": 6.185
+    },
+    {
+     "seq": 3,
+     "hash_ms": 1.149,
+     "sign_ms": 0.225,
+     "build_ms": 1.888,
+     "bytes": 978070,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 5.966,
+     "receipt_verify_ms": 0.203,
+     "finalize_to_receipt_ms": 6.678
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.32,
+     "sign_ms": 0.225,
+     "build_ms": 0.957,
+     "bytes": 11864680,
+     "checkpoint_bytes": 1731,
+     "submit_roundtrip_ms": 4.903,
+     "receipt_verify_ms": 0.169,
+     "finalize_to_receipt_ms": 5.48
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 18.5,
+    "decision_B0_ms": 99.7,
+    "decision_B1_ms": 145.1,
+    "decision_B2_ms": 146.2,
+    "decision_B3_ms": 146.9,
+    "total_ms": 1592.1
+   },
+   "landing_to_decision_ms": 20000,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-175816",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.866,
+     "sign_ms": 0.204,
+     "build_ms": 1.549,
+     "bytes": 878685,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 5.091,
+     "receipt_verify_ms": 0.213,
+     "finalize_to_receipt_ms": 5.776
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.949,
+     "sign_ms": 0.16,
+     "build_ms": 1.552,
+     "bytes": 975970,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.304,
+     "receipt_verify_ms": 0.167,
+     "finalize_to_receipt_ms": 4.778
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.414,
+     "sign_ms": 0.256,
+     "build_ms": 1.266,
+     "bytes": 7403463,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 6.499,
+     "receipt_verify_ms": 0.248,
+     "finalize_to_receipt_ms": 7.153
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 13.6,
+    "decision_B0_ms": 66.2,
+    "decision_B1_ms": 106.3,
+    "decision_B2_ms": 98.9,
+    "decision_B3_ms": 102.4,
+    "total_ms": 1025.6
+   },
+   "landing_to_decision_ms": 19043,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-175451",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.793,
+     "sign_ms": 0.161,
+     "build_ms": 1.322,
+     "bytes": 879234,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.574,
+     "receipt_verify_ms": 0.192,
+     "finalize_to_receipt_ms": 5.182
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.546,
+     "sign_ms": 0.175,
+     "build_ms": 1.12,
+     "bytes": 417375,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 5.567,
+     "receipt_verify_ms": 0.203,
+     "finalize_to_receipt_ms": 6.242
+    },
+    {
+     "seq": 3,
+     "hash_ms": 1.006,
+     "sign_ms": 0.157,
+     "build_ms": 1.516,
+     "bytes": 977223,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 14.394,
+     "receipt_verify_ms": 0.276,
+     "finalize_to_receipt_ms": 15.141
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.296,
+     "sign_ms": 0.203,
+     "build_ms": 0.879,
+     "bytes": 11835093,
+     "checkpoint_bytes": 1729,
+     "submit_roundtrip_ms": 5.08,
+     "receipt_verify_ms": 0.218,
+     "finalize_to_receipt_ms": 6.303
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 15.6,
+    "decision_B0_ms": 102.9,
+    "decision_B1_ms": 133.2,
+    "decision_B2_ms": 197.6,
+    "decision_B3_ms": 136.4,
+    "total_ms": 1617.9
+   },
+   "landing_to_decision_ms": 19688,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-175228",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.083,
+     "sign_ms": 0.157,
+     "build_ms": 1.664,
+     "bytes": 878608,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.036,
+     "receipt_verify_ms": 0.172,
+     "finalize_to_receipt_ms": 4.64
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.993,
+     "sign_ms": 0.209,
+     "build_ms": 1.551,
+     "bytes": 975429,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.026,
+     "receipt_verify_ms": 0.173,
+     "finalize_to_receipt_ms": 4.568
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.37,
+     "sign_ms": 0.28,
+     "build_ms": 1.168,
+     "bytes": 7403246,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.234,
+     "receipt_verify_ms": 0.214,
+     "finalize_to_receipt_ms": 4.778
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 12.6,
+    "decision_B0_ms": 66.4,
+    "decision_B1_ms": 105.0,
+    "decision_B2_ms": 104.7,
+    "decision_B3_ms": 98.3,
+    "total_ms": 1028.1
+   },
+   "landing_to_decision_ms": 18797,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-174617",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.508,
+     "sign_ms": 0.187,
+     "build_ms": 2.185,
+     "bytes": 879102,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 6.903,
+     "receipt_verify_ms": 0.185,
+     "finalize_to_receipt_ms": 7.521
+    },
+    {
+     "seq": 2,
+     "hash_ms": 1.077,
+     "sign_ms": 0.191,
+     "build_ms": 2.135,
+     "bytes": 975286,
+     "checkpoint_bytes": 1574,
+     "submit_roundtrip_ms": 3.726,
+     "receipt_verify_ms": 0.189,
+     "finalize_to_receipt_ms": 8.337
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.038,
+     "sign_ms": 0.137,
+     "build_ms": 0.491,
+     "bytes": 976773,
+     "checkpoint_bytes": 1514,
+     "submit_roundtrip_ms": 2.964,
+     "receipt_verify_ms": 0.16,
+     "finalize_to_receipt_ms": 7.08
+    },
+    {
+     "seq": 4,
+     "hash_ms": 1.41,
+     "sign_ms": 0.497,
+     "build_ms": 2.587,
+     "bytes": 979560,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 5.427,
+     "receipt_verify_ms": 0.289,
+     "finalize_to_receipt_ms": 6.263
+    },
+    {
+     "seq": 5,
+     "hash_ms": 0.97,
+     "sign_ms": 0.157,
+     "build_ms": 1.596,
+     "bytes": 979540,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 5.269,
+     "receipt_verify_ms": 0.183,
+     "finalize_to_receipt_ms": 7006.607
+    },
+    {
+     "seq": 6,
+     "hash_ms": 1.196,
+     "sign_ms": 0.206,
+     "build_ms": 1.948,
+     "bytes": 979701,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 5.151,
+     "receipt_verify_ms": 0.171,
+     "finalize_to_receipt_ms": 5.78
+    },
+    {
+     "seq": 7,
+     "hash_ms": 0.103,
+     "sign_ms": 0.173,
+     "build_ms": 0.669,
+     "bytes": 23560492,
+     "checkpoint_bytes": 1729,
+     "submit_roundtrip_ms": 4.676,
+     "receipt_verify_ms": 0.167,
+     "finalize_to_receipt_ms": 5.172
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 37.2,
+    "decision_B0_ms": 210.8,
+    "decision_B1_ms": 241.2,
+    "decision_B2_ms": 244.0,
+    "decision_B3_ms": 207.1,
+    "total_ms": 3016.9
+   },
+   "landing_to_decision_ms": 21038,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-173805",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.353,
+     "sign_ms": 0.237,
+     "build_ms": 2.135,
+     "bytes": 878519,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 98.331,
+     "receipt_verify_ms": 0.226,
+     "finalize_to_receipt_ms": 99.161
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.973,
+     "sign_ms": 0.174,
+     "build_ms": 1.536,
+     "bytes": 976119,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.967,
+     "receipt_verify_ms": 0.157,
+     "finalize_to_receipt_ms": 5.47
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.378,
+     "sign_ms": 0.19,
+     "build_ms": 1.075,
+     "bytes": 7338007,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.467,
+     "receipt_verify_ms": 0.198,
+     "finalize_to_receipt_ms": 5.029
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 14.1,
+    "decision_B0_ms": 133.7,
+    "decision_B1_ms": 100.4,
+    "decision_B2_ms": 99.0,
+    "decision_B3_ms": 101.9,
+    "total_ms": 1084.0
+   },
+   "landing_to_decision_ms": 19630,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-165131",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.06,
+     "sign_ms": 0.152,
+     "build_ms": 1.598,
+     "bytes": 878729,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.944,
+     "receipt_verify_ms": 0.181,
+     "finalize_to_receipt_ms": 5.517
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.972,
+     "sign_ms": 0.188,
+     "build_ms": 1.634,
+     "bytes": 976100,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 5.026,
+     "receipt_verify_ms": 0.299,
+     "finalize_to_receipt_ms": 5.851
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.328,
+     "sign_ms": 0.204,
+     "build_ms": 0.916,
+     "bytes": 7374799,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.406,
+     "receipt_verify_ms": 0.214,
+     "finalize_to_receipt_ms": 4.986
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 334.6,
+    "decision_B0_ms": 167.8,
+    "decision_B1_ms": 98.3,
+    "decision_B2_ms": 103.0,
+    "decision_B3_ms": 99.3,
+    "total_ms": 1456.2
+   },
+   "landing_to_decision_ms": 18798,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-164332",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.14,
+     "sign_ms": 0.16,
+     "build_ms": 1.649,
+     "bytes": 879110,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 7.499,
+     "receipt_verify_ms": 0.178,
+     "finalize_to_receipt_ms": 8.149
+    },
+    {
+     "seq": 2,
+     "hash_ms": 1.004,
+     "sign_ms": 0.274,
+     "build_ms": 2.572,
+     "bytes": 977807,
+     "checkpoint_bytes": 1574,
+     "submit_roundtrip_ms": 3.533,
+     "receipt_verify_ms": 0.185,
+     "finalize_to_receipt_ms": 8.856
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.991,
+     "sign_ms": 0.158,
+     "build_ms": 1.491,
+     "bytes": 978486,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 5.191,
+     "receipt_verify_ms": 0.193,
+     "finalize_to_receipt_ms": 30007.043
+    },
+    {
+     "seq": 4,
+     "hash_ms": 1.046,
+     "sign_ms": 0.154,
+     "build_ms": 1.569,
+     "bytes": 981879,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 5.078,
+     "receipt_verify_ms": 0.171,
+     "finalize_to_receipt_ms": 5.569
+    },
+    {
+     "seq": 5,
+     "hash_ms": 0.948,
+     "sign_ms": 0.149,
+     "build_ms": 1.457,
+     "bytes": 980177,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 4.034,
+     "receipt_verify_ms": 0.157,
+     "finalize_to_receipt_ms": 4.472
+    },
+    {
+     "seq": 6,
+     "hash_ms": 0.154,
+     "sign_ms": 0.143,
+     "build_ms": 0.593,
+     "bytes": 19325012,
+     "checkpoint_bytes": 1729,
+     "submit_roundtrip_ms": 6.082,
+     "receipt_verify_ms": 0.166,
+     "finalize_to_receipt_ms": 6.487
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 471.1,
+    "decision_B0_ms": 154.2,
+    "decision_B1_ms": 206.9,
+    "decision_B2_ms": 207.0,
+    "decision_B3_ms": 207.7,
+    "total_ms": 2944.1
+   },
+   "landing_to_decision_ms": 20524,
+   "rule_alert_latency_ms": [
+    105,
+    99
+   ]
+  },
+  {
+   "flight_id": "F-20261205-163930",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.99,
+     "sign_ms": 0.608,
+     "build_ms": 1.944,
+     "bytes": 879230,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.678,
+     "receipt_verify_ms": 0.226,
+     "finalize_to_receipt_ms": 5.357
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.887,
+     "sign_ms": 0.183,
+     "build_ms": 1.393,
+     "bytes": 977409,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.157,
+     "receipt_verify_ms": 0.174,
+     "finalize_to_receipt_ms": 4.691
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.84,
+     "sign_ms": 0.193,
+     "build_ms": 1.376,
+     "bytes": 978773,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 3.487,
+     "receipt_verify_ms": 0.168,
+     "finalize_to_receipt_ms": 4.0
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.456,
+     "sign_ms": 0.16,
+     "build_ms": 0.943,
+     "bytes": 13093158,
+     "checkpoint_bytes": 1732,
+     "submit_roundtrip_ms": 4.708,
+     "receipt_verify_ms": 0.165,
+     "finalize_to_receipt_ms": 5.201
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 442.3,
+    "decision_B0_ms": 115.1,
+    "decision_B1_ms": 154.0,
+    "decision_B2_ms": 251.0,
+    "decision_B3_ms": 156.4,
+    "total_ms": 2243.4
+   },
+   "landing_to_decision_ms": 19562,
+   "rule_alert_latency_ms": [
+    97,
+    98,
+    105
+   ]
+  },
+  {
+   "flight_id": "F-20261205-163605",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.112,
+     "sign_ms": 0.163,
+     "build_ms": 1.672,
+     "bytes": 879228,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 5.424,
+     "receipt_verify_ms": 0.288,
+     "finalize_to_receipt_ms": 6.351
+    },
+    {
+     "seq": 2,
+     "hash_ms": 1.176,
+     "sign_ms": 0.188,
+     "build_ms": 1.739,
+     "bytes": 977781,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.323,
+     "receipt_verify_ms": 0.168,
+     "finalize_to_receipt_ms": 4.859
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.91,
+     "sign_ms": 0.15,
+     "build_ms": 1.35,
+     "bytes": 978286,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 4.306,
+     "receipt_verify_ms": 0.158,
+     "finalize_to_receipt_ms": 4.794
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.253,
+     "sign_ms": 0.139,
+     "build_ms": 0.716,
+     "bytes": 11868991,
+     "checkpoint_bytes": 1731,
+     "submit_roundtrip_ms": 4.51,
+     "receipt_verify_ms": 0.156,
+     "finalize_to_receipt_ms": 4.955
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 265.1,
+    "decision_B0_ms": 126.2,
+    "decision_B1_ms": 140.0,
+    "decision_B2_ms": 165.9,
+    "decision_B3_ms": 184.6,
+    "total_ms": 1912.7
+   },
+   "landing_to_decision_ms": 19579,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-163009",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.739,
+     "sign_ms": 0.151,
+     "build_ms": 1.275,
+     "bytes": 879016,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.623,
+     "receipt_verify_ms": 0.156,
+     "finalize_to_receipt_ms": 5.135
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.863,
+     "sign_ms": 0.193,
+     "build_ms": 1.398,
+     "bytes": 976703,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 3.739,
+     "receipt_verify_ms": 0.164,
+     "finalize_to_receipt_ms": 4.237
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.923,
+     "sign_ms": 0.143,
+     "build_ms": 1.35,
+     "bytes": 978239,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 3.822,
+     "receipt_verify_ms": 0.194,
+     "finalize_to_receipt_ms": 4.387
+    },
+    {
+     "seq": 4,
+     "hash_ms": 0.967,
+     "sign_ms": 0.166,
+     "build_ms": 1.477,
+     "bytes": 980582,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 3.507,
+     "receipt_verify_ms": 0.168,
+     "finalize_to_receipt_ms": 4.044
+    },
+    {
+     "seq": 5,
+     "hash_ms": 0.655,
+     "sign_ms": 0.255,
+     "build_ms": 1.355,
+     "bytes": 18814289,
+     "checkpoint_bytes": 1732,
+     "submit_roundtrip_ms": 4.856,
+     "receipt_verify_ms": 0.694,
+     "finalize_to_receipt_ms": 6.121
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 341.9,
+    "decision_B0_ms": 143.4,
+    "decision_B1_ms": 205.9,
+    "decision_B2_ms": 211.6,
+    "decision_B3_ms": 298.7,
+    "total_ms": 2839.9
+   },
+   "landing_to_decision_ms": 20281,
+   "rule_alert_latency_ms": [
+    98
+   ]
+  },
+  {
+   "flight_id": "F-20261205-162746",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.969,
+     "sign_ms": 0.195,
+     "build_ms": 1.626,
+     "bytes": 878734,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.711,
+     "receipt_verify_ms": 0.162,
+     "finalize_to_receipt_ms": 5.274
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.906,
+     "sign_ms": 0.153,
+     "build_ms": 1.429,
+     "bytes": 976292,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.081,
+     "receipt_verify_ms": 0.239,
+     "finalize_to_receipt_ms": 4.672
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.331,
+     "sign_ms": 0.232,
+     "build_ms": 0.983,
+     "bytes": 7407559,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 5.579,
+     "receipt_verify_ms": 0.256,
+     "finalize_to_receipt_ms": 6.153
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 166.5,
+    "decision_B0_ms": 75.9,
+    "decision_B1_ms": 98.5,
+    "decision_B2_ms": 102.1,
+    "decision_B3_ms": 105.1,
+    "total_ms": 1189.2
+   },
+   "landing_to_decision_ms": 18826,
+   "rule_alert_latency_ms": [
+    104
+   ]
+  },
+  {
+   "flight_id": "F-20261205-162453",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.886,
+     "sign_ms": 0.213,
+     "build_ms": 1.593,
+     "bytes": 878558,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 4.282,
+     "receipt_verify_ms": 0.172,
+     "finalize_to_receipt_ms": 4.843
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.84,
+     "sign_ms": 0.148,
+     "build_ms": 1.371,
+     "bytes": 976131,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.076,
+     "receipt_verify_ms": 0.161,
+     "finalize_to_receipt_ms": 4.542
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.672,
+     "sign_ms": 0.16,
+     "build_ms": 1.21,
+     "bytes": 10066633,
+     "checkpoint_bytes": 1730,
+     "submit_roundtrip_ms": 4.37,
+     "receipt_verify_ms": 0.16,
+     "finalize_to_receipt_ms": 4.771
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 105.9,
+    "decision_B0_ms": 92.6,
+    "decision_B1_ms": 122.4,
+    "decision_B2_ms": 125.6,
+    "decision_B3_ms": 221.9,
+    "total_ms": 1500.8
+   },
+   "landing_to_decision_ms": 19127,
+   "rule_alert_latency_ms": [
+    100
+   ]
+  },
+  {
+   "flight_id": "F-20261205-161959",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 0.971,
+     "sign_ms": 0.144,
+     "build_ms": 1.463,
+     "bytes": 879020,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 3.842,
+     "receipt_verify_ms": 0.216,
+     "finalize_to_receipt_ms": 4.478
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.97,
+     "sign_ms": 0.161,
+     "build_ms": 1.46,
+     "bytes": 976707,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 3.847,
+     "receipt_verify_ms": 0.164,
+     "finalize_to_receipt_ms": 4.386
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.963,
+     "sign_ms": 0.13,
+     "build_ms": 1.413,
+     "bytes": 978247,
+     "checkpoint_bytes": 1441,
+     "submit_roundtrip_ms": 4.158,
+     "receipt_verify_ms": 0.147,
+     "finalize_to_receipt_ms": 4.622
+    },
+    {
+     "seq": 4,
+     "hash_ms": 1.021,
+     "sign_ms": 0.134,
+     "build_ms": 1.647,
+     "bytes": 980576,
+     "checkpoint_bytes": 1442,
+     "submit_roundtrip_ms": 3.729,
+     "receipt_verify_ms": 0.167,
+     "finalize_to_receipt_ms": 4.255
+    },
+    {
+     "seq": 5,
+     "hash_ms": 0.648,
+     "sign_ms": 0.171,
+     "build_ms": 1.212,
+     "bytes": 18777637,
+     "checkpoint_bytes": 1732,
+     "submit_roundtrip_ms": 4.362,
+     "receipt_verify_ms": 0.236,
+     "finalize_to_receipt_ms": 5.015
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 352.3,
+    "decision_B0_ms": 165.0,
+    "decision_B1_ms": 213.1,
+    "decision_B2_ms": 213.3,
+    "decision_B3_ms": 214.2,
+    "total_ms": 2813.3
+   },
+   "landing_to_decision_ms": 20796,
+   "rule_alert_latency_ms": []
+  },
+  {
+   "flight_id": "F-20261205-161735",
+   "checkpoints": [
+    {
+     "seq": 1,
+     "hash_ms": 1.185,
+     "sign_ms": 0.187,
+     "build_ms": 1.823,
+     "bytes": 878479,
+     "checkpoint_bytes": 1437,
+     "submit_roundtrip_ms": 5.969,
+     "receipt_verify_ms": 0.288,
+     "finalize_to_receipt_ms": 6.71
+    },
+    {
+     "seq": 2,
+     "hash_ms": 0.867,
+     "sign_ms": 0.215,
+     "build_ms": 1.482,
+     "bytes": 976145,
+     "checkpoint_bytes": 1440,
+     "submit_roundtrip_ms": 4.535,
+     "receipt_verify_ms": 0.16,
+     "finalize_to_receipt_ms": 5.08
+    },
+    {
+     "seq": 3,
+     "hash_ms": 0.252,
+     "sign_ms": 0.144,
+     "build_ms": 0.878,
+     "bytes": 7403246,
+     "checkpoint_bytes": 1728,
+     "submit_roundtrip_ms": 4.349,
+     "receipt_verify_ms": 0.152,
+     "finalize_to_receipt_ms": 4.801
+    }
+   ],
+   "processing": {
+    "c4_verification_ms": 196.9,
+    "decision_B0_ms": 158.1,
+    "decision_B1_ms": 98.7,
+    "decision_B2_ms": 103.4,
+    "decision_B3_ms": 104.3,
+    "total_ms": 1310.7
+   },
+   "landing_to_decision_ms": 18914,
+   "rule_alert_latency_ms": []
+  }
+ ],
+ "alert_quality": {
+  "security": {
+   "clean_flights": 16,
+   "clean_recording_minutes": 46.9,
+   "clean_monitor_cycles": 2816,
+   "false_alarms_in_clean_flights": 0,
+   "false_alarm_list": [],
+   "false_alarms_per_clean_flight": {
+    "numerator": 0,
+    "denominator": 16,
+    "value": 0.0
+   },
+   "false_alarms_per_monitor_cycle": {
+    "numerator": 0,
+    "denominator": 2816,
+    "value": 0.0
+   },
+   "lab_flights": 9,
+   "lab_alerts_attributed_to_an_injection": 17,
+   "lab_alerts_unattributed": 3,
+   "lab_unattributed_list": [
+    {
+     "flight_id": "F-20261205-183606",
+     "alert": "TIMESTAMP_INCONSISTENCY",
+     "detail": "vehicle clock is 5 s away from the authorised clock"
+    },
+    {
+     "flight_id": "F-20261205-183033",
+     "alert": "TIMESTAMP_INCONSISTENCY",
+     "detail": "vehicle clock is 7 s away from the authorised clock"
+    },
+    {
+     "flight_id": "F-20261205-164332",
+     "alert": "RECORDING_TRUNCATED",
+     "detail": "file has 105837 bytes, 106065 were committed"
+    }
+   ]
+  },
+  "rule": {
+   "undisturbed": {
+    "false_alert_rate": {
+     "numerator": 0,
+     "denominator": 44,
+     "value": 0.0
+    },
+    "missed_alert_rate": {
+     "numerator": 0,
+     "denominator": 16,
+     "value": 0.0
+    },
+    "false_alerts": [],
+    "missed_alerts": []
+   },
+   "telemetry_disturbed_before_collector": {
+    "false_alert_rate": {
+     "numerator": 2,
+     "denominator": 12,
+     "value": 0.1667
+    },
+    "missed_alert_rate": {
+     "numerator": 3,
+     "denominator": 3,
+     "value": 1.0
+    },
+    "false_alerts": [
+     "F-20261205-175816:altitude",
+     "F-20261205-173805:altitude"
+    ],
+    "missed_alerts": [
+     "F-20261205-180040:altitude",
+     "F-20261205-175451:altitude",
+     "F-20261205-175228:operating_time"
+    ]
+   }
+  }
+ },
+ "alert_quality_definitions": "False-alarm and miss counts of the live alerts, with fixed denominators.\n\n    flights: {flight_id, lab_mode, truth {rule: bool}, rule_alerts [..], security_alerts [..],\n              injections [{action, injected_utc_ms}], monitor_cycles, recording_ms, forged (bool)}\n\n    Security alerts\n      clean flight        a flight not started in Security Lab mode: nothing was injected, so every\n                          security alert in it is a false alarm.\n                          False alarms per clean flight, and per commitment-monitor cycle (each cycle\n                          re-verifies every committed segment once).\n      lab flight          an alert is attributed when an injection made before it can cause that alert\n                          type (table lab.inject.CONSEQUENCES); otherwise it is unattributed and\n                          counted as a false alarm.\n    Rule alerts (provisional live alerts), per (flight, rule) instance with reference truth\n      false alert         alert raised for a rule the reference says was not breached   / instances not breached\n      missed alert        no alert for a rule the reference says was breached           / instances breached\n      Flights whose telemetry was forged or blacked out before the collector are listed separately:\n      a live alert computed from forged telemetry is expected to be wrong and is not a monitor fault.\n    ",
+ "note": "Derived cases share their parent's flight and are not independent samples. Simulation reference truth is used only here."
+}

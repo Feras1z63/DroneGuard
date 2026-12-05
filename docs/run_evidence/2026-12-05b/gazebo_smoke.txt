@@ -1,0 +1,275 @@
+preflight: ready
+state READY after 71 s: simulator connected, evidence recording active
+F-20261205-183033 signing: ENABLED - incoming frames verified | video: {'status': 'recording', 'topic': '/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image', 'frames': 354, 'not_recorded': 0, 'fps': 5.6, 'latest': {'w': 640, 'h': 480, 'sim_ns': 42300000000, 'rx_utc_ms': 1796484704214, 'bytes': 14251}, 'open_segment': {'segment_id': 'video/seg_000002.mjpeg', 'frames': 11, 'committed_blocks': 0, 'committed_bytes': 0, 'last_block_sha256': None}, 'segments': 2, 'max_fps': 15, 'jpeg_quality': 80}
+arm: True takeoff: {'command': 'takeoff', 'ok': True, 'confirmed': {'armed': True, 'mode': 'GUIDED', 'rel_alt': 9.547}, 'args': {'alt': 10.0}}
+lab: video/seg_000002.mjpeg
+  t+  5s alt 10.0 m | video recording, 456 frames, 5.5 fps | checkpoints 1
+  t+ 10s alt 10.0 m | video recording, 484 frames, 5.5 fps | checkpoints 1
+  t+ 15s alt 10.0 m | video recording, 511 frames, 5.4 fps | checkpoints 1
+  t+ 20s alt 10.0 m | video recording, 538 frames, 5.5 fps | checkpoints 1
+  t+ 25s alt 10.0 m | video recording, 566 frames, 5.5 fps | checkpoints 1
+  t+ 30s alt 10.0 m | video recording, 592 frames, 5.4 fps | checkpoints 1
+  t+ 35s alt 10.0 m | video recording, 620 frames, 5.5 fps | checkpoints 1
+  t+ 40s alt 10.0 m | video recording, 648 frames, 5.6 fps | checkpoints 1
+  t+ 45s alt 10.0 m | video recording, 677 frames, 5.8 fps | checkpoints 2
+  t+ 50s alt 10.0 m | video recording, 706 frames, 5.8 fps | checkpoints 2
+  t+ 55s alt 10.0 m | video recording, 734 frames, 5.7 fps | checkpoints 2
+  t+ 60s alt 10.0 m | video recording, 763 frames, 5.7 fps | checkpoints 2
+  t+ 65s alt 10.0 m | video recording, 791 frames, 5.7 fps | checkpoints 2
+  t+ 70s alt 10.0 m | video recording, 820 frames, 5.6 fps | checkpoints 2
+  t+ 75s alt 10.0 m | video recording, 847 frames, 5.5 fps | checkpoints 2
+  t+ 80s alt 10.0 m | video recording, 874 frames, 5.5 fps | checkpoints 2
+land: True
+{
+ "preflight_problems": [],
+ "state_after_start": "READY",
+ "detail": "simulator connected, evidence recording active",
+ "seconds_to_ready": 71,
+ "video_before_landing": {
+  "status": "recording",
+  "topic": "/world/iris_runway/model/iris_with_gimbal/model/gimbal/link/pitch_link/sensor/camera/image",
+  "frames": 902,
+  "not_recorded": 0,
+  "fps": 5.6,
+  "latest": {
+   "w": 640,
+   "h": 480,
+   "sim_ns": 97100000000,
+   "rx_utc_ms": 1796484801942,
+   "bytes": 23660
+  },
+  "open_segment": {
+   "segment_id": "video/seg_000003.mjpeg",
+   "frames": 224,
+   "committed_blocks": 18,
+   "committed_bytes": 5143091,
+   "last_block_sha256": "83500b98fb0a4c103e16b6ff164ecdc21e32091b7efd4f9fd39121536401bed4"
+  },
+  "segments": 3,
+  "max_fps": 15,
+  "jpeg_quality": 80
+ },
+ "flight_id": "F-20261205-183033",
+ "final_state": "COMPLETED",
+ "final_detail": "final decisions available",
+ "c4": {
+  "segments": 9,
+  "verified": 8,
+  "not_verified": 1,
+  "evidence_integrity": "FAILED"
+ },
+ "video": {
+  "segments": 4,
+  "verified": 3,
+  "not_verified": {
+   "video/seg_000002.mjpeg": "FAILED_BEFORE_SUBMISSION"
+  },
+  "status": "video evidence integrity FAILED for the listed segments",
+  "role": "visual record only: video is integrity-protected but is not an input to the three rule decisions"
+ },
+ "segments": [
+  [
+   "telemetry/seg_000001.jsonl",
+   "telemetry",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "video/seg_000001.mjpeg",
+   "video",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "telemetry/seg_000002.jsonl",
+   "telemetry",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "video/seg_000002.mjpeg",
+   "video",
+   "FAILED_BEFORE_SUBMISSION",
+   "on_time"
+  ],
+  [
+   "telemetry/seg_000003.jsonl",
+   "telemetry",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "video/seg_000003.mjpeg",
+   "video",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "telemetry/seg_000004.jsonl",
+   "telemetry",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "video/seg_000004.mjpeg",
+   "video",
+   "VERIFIED",
+   "on_time"
+  ],
+  [
+   "onboard/00000001.BIN",
+   "onboard_bin",
+   "VERIFIED",
+   "on_time"
+  ]
+ ],
+ "checkpoints": [
+  {
+   "seq": 1,
+   "sources": [
+    [
+     "telemetry",
+     "telemetry/seg_000001.jsonl",
+     466995,
+     "ok"
+    ],
+    [
+     "video",
+     "video/seg_000001.mjpeg",
+     4881893,
+     "ok"
+    ]
+   ],
+   "receipt": "on_time"
+  },
+  {
+   "seq": 2,
+   "sources": [
+    [
+     "telemetry",
+     "telemetry/seg_000002.jsonl",
+     526535,
+     "ok"
+    ],
+    [
+     "video",
+     "video/seg_000002.mjpeg",
+     7394846,
+     "failed_before_submission"
+    ]
+   ],
+   "receipt": "on_time"
+  },
+  {
+   "seq": 3,
+   "sources": [
+    [
+     "telemetry",
+     "telemetry/seg_000003.jsonl",
+     532214,
+     "ok"
+    ],
+    [
+     "video",
+     "video/seg_000003.mjpeg",
+     7984869,
+     "ok"
+    ]
+   ],
+   "receipt": "on_time"
+  },
+  {
+   "seq": 4,
+   "sources": [
+    [
+     "telemetry",
+     "telemetry/seg_000004.jsonl",
+     433993,
+     "ok"
+    ],
+    [
+     "video",
+     "video/seg_000004.mjpeg",
+     4399000,
+     "ok"
+    ],
+    [
+     "onboard_bin",
+     "onboard/00000001.BIN",
+     4603904,
+     "ok"
+    ]
+   ],
+   "receipt": "on_time"
+  }
+ ],
+ "decisions": {
+  "B0": {
+   "altitude": "Compliant",
+   "geofence": "Compliant",
+   "operating_time": "Compliant"
+  },
+  "B1": {
+   "altitude": "Compliant",
+   "geofence": "Compliant",
+   "operating_time": "Compliant"
+  },
+  "B2": {
+   "altitude": "Compliant",
+   "geofence": "Compliant",
+   "operating_time": "Compliant"
+  },
+  "B3": {
+   "altitude": "Compliant",
+   "geofence": "Compliant",
+   "operating_time": "Inconclusive"
+  }
+ },
+ "b3_reasons": {
+  "altitude": "REQUIREMENTS_SATISFIED",
+  "geofence": "REQUIREMENTS_SATISFIED",
+  "operating_time": "INSUFFICIENT_EVIDENCE"
+ },
+ "security_alerts": [
+  [
+   "TIMESTAMP_INCONSISTENCY",
+   "telemetry",
+   null,
+   "before_checkpoint_submission",
+   "active"
+  ],
+  [
+   "EVIDENCE_MODIFICATION_DETECTED",
+   "video",
+   "bytes_modified",
+   "before_checkpoint_submission",
+   "active"
+  ],
+  [
+   "HASH_MISMATCH",
+   null,
+   null,
+   "before_checkpoint_submission",
+   "active"
+  ]
+ ],
+ "lab": [
+  [
+   "modify_committed_bytes",
+   "video",
+   "PASSED - expected finding detected",
+   428
+  ]
+ ],
+ "clock": {
+  "observed_offset_ms": 1713782,
+  "declared_offset_ms": 1766000
+ },
+ "monitor": {
+  "cycles": 225,
+  "last_cycle_ms": 7.173,
+  "max_cycle_ms": 20.936,
+  "interval_ms": 1000,
+  "block_interval_ms": 2000
+ }
+}
