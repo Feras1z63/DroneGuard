@@ -1,0 +1,206 @@
+"""C4 - post-flight integrity verification.
+
+Re-hashes the preserved original bytes and checks them against what the checkpoint server
+anchored. Three results are kept apart everywhere:
+  * cryptographic verification status (this module),
+  * automated test outcome (tests / Security Lab),
+  * flight compliance decision (C7).
+Trusted inputs: the pinned trust store (custodian + server public keys) and the server's own
+export. Public keys found inside the evidence folder are never used. A verification error is
+reported as ERROR, never as success.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from ..core import keys as K
+from ..core.canonical import digest, file_sha256
+
+RESULTS = ("VERIFIED", "HASH_MISMATCH", "INVALID_SIGNATURE", "UNKNOWN_SIGNER", "MISSING_EVIDENCE",
+           "MISSING_RECEIPT", "INVALID_RECEIPT", "BROKEN_CHAIN", "REPLAY_DETECTED", "PENDING", "UNKNOWN", "ERROR",
+           "FAILED_BEFORE_SUBMISSION")
+
+
+def _load(path: Path):
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, now_ms: int,
+                  flight_id: str | None = None) -> dict:
+    """Return the anchoring_verification document for one flight."""
+    d = Path(flight_dir)
+    fid = flight_id or d.name     # the flight this evidence claims to belong to
+    findings: list[dict] = []
+    out = {"schema": "droneguard.anchoring_verification/0.4.0-a5", "flight_id": fid, "verified_utc_ms": now_ms,
+           "policy": {}, "session": {}, "chain": {}, "segments": [], "findings": findings}
+
+    def finding(code, **kw):
+        findings.append(dict(code=code, **kw))
+
+    # ---- policy and run binding (C4/C7: unverified binding => Inconclusive) ----
+    policy = _load(d / "metadata" / "mission_rules.signed.json")
+    auth = _load(d / "metadata" / "run_authorisation.json")
+    p_status = trust.check(policy, "custodian") if policy else "MISSING"
+    a_status = trust.check(auth, "custodian") if auth else "MISSING"
+    bound = (p_status == "VALID" and a_status == "VALID"
+             and auth["payload"]["policy_hash"] == digest(policy["payload"])
+             and auth["payload"]["flight_id"] == fid)
+    out["policy"] = {"signature": p_status, "run_authorisation": a_status, "bound_to_run": bool(bound),
+                     "policy_hash": digest(policy["payload"]) if policy else None,
+                     "clock": auth["payload"]["clock"] if auth and a_status == "VALID" else None}
+    if not bound:
+        finding("POLICY_NOT_TRUSTED", detail=f"policy {p_status}, authorisation {a_status}")
+
+    # ---- collector key: trusted only through the custodian-signed enrolment ----
+    enrol = _load(d / "metadata" / "collector_enrolment.json")
+    e_status, collector_pub = K.check_enrolment(enrol, trust, now_ms) if enrol else ("MISSING", None)
+    out["session"]["collector_enrolment"] = e_status
+
+    local = {int(p.stem.split("_")[1]): _load(p) for p in sorted((d / "checkpoints").glob("cp_*.json"))}
+    grant = (server_export or {}).get("grant")
+    anchored = {c["seq"]: c for c in (server_export or {}).get("checkpoints", [])}
+    g_ok = bool(grant) and trust.check(grant, "server") == "VALID" and grant["payload"].get("flight_id") == fid
+    out["session"].update(server_export="available" if server_export else "unavailable",
+                          grant="VERIFIED" if g_ok else ("MISSING" if not grant else "INVALID_RECEIPT"),
+                          session_id=grant["payload"]["session_id"] if grant else None,
+                          end="VERIFIED" if (server_export or {}).get("end") and
+                          trust.check(server_export["end"], "server") == "VALID" else "MISSING",
+                          server_rejections=(server_export or {}).get("rejections", []),
+                          incidents=len((server_export or {}).get("incidents", [])))
+    if not server_export:
+        finding("MISSING_RECEIPT", detail="server export unavailable; nothing can be treated as anchored")
+    for rej in out["session"]["server_rejections"]:
+        if rej["code"] in ("REPLAY_DETECTED", "CONFLICTING_CHECKPOINT", "BROKEN_CHAIN", "SEQUENCE_GAP"):
+            finding(rej["code"], detail=rej["detail"], where="server log", received_ms=rej["received_ms"])
+
+    prev_cp = digest(grant["payload"]) if g_ok else None
+    prev_rc = prev_cp
+    chain_ok, seqs = True, sorted(set(local) | set(anchored))
+    seen_segments: set[str] = set()
+    last_final = False
+    for seq in seqs:
+        env_local, a = local.get(seq), anchored.get(seq)
+        env = a["checkpoint"] if a else env_local
+        cp = {"seq": seq, "signature": "UNKNOWN", "chain": "UNKNOWN", "receipt": "MISSING_RECEIPT",
+              "anchoring": "unanchored", "server_received_utc_ms": None}
+        if env is None:
+            continue
+        payload = env["payload"]
+        cp_digest = digest(payload)
+        cp["checkpoint_digest"] = cp_digest
+        cp["signature"] = ("UNKNOWN_SIGNER" if not collector_pub or
+                           env["signature"].get("key_id") != K.key_id_of(K.unb64(collector_pub))
+                           else ("VALID" if K.verify_envelope(env, collector_pub) else "INVALID_SIGNATURE"))
+        if a and env_local and digest(env_local["payload"]) != cp_digest:
+            cp["chain"] = "BROKEN_CHAIN"
+            finding("BROKEN_CHAIN", seq=seq, detail="local checkpoint differs from the anchored checkpoint")
+        if a:
+            r = a["receipt"]
+            rp = r.get("payload", {})
+            r_ok = (trust.check(r, "server") == "VALID" and rp.get("checkpoint_digest") == cp_digest
+                    and rp.get("seq") == seq and rp.get("session_id") == payload.get("session_id")
+                    and rp.get("flight_id") == fid)
+            cp["receipt"] = "VERIFIED" if r_ok else "INVALID_RECEIPT"
+            if r_ok:
+                cp["anchoring"] = rp["anchoring_status"]
+                cp["server_received_utc_ms"] = rp["server_received_utc_ms"]
+                cp["gap_ms"] = rp["gap_ms"]
+                link_ok = payload.get("prev_checkpoint_digest") == prev_cp and rp.get("prev_receipt_digest") == prev_rc
+                if cp["chain"] == "UNKNOWN":
+                    cp["chain"] = "VERIFIED" if link_ok and chain_ok else "BROKEN_CHAIN"
+                if not link_ok:
+                    finding("BROKEN_CHAIN", seq=seq, detail="previous checkpoint or receipt digest does not match")
+                prev_cp, prev_rc = cp_digest, digest(rp)
+            else:
+                finding("INVALID_RECEIPT", seq=seq)
+                chain_ok = False
+        else:
+            finding("MISSING_RECEIPT", seq=seq, detail="checkpoint exists locally but was never anchored")
+            chain_ok = False
+        if cp["signature"] != "VALID":
+            finding(cp["signature"], seq=seq)
+        if payload.get("flight_id") != fid or (grant and payload.get("session_id") != grant["payload"]["session_id"]):
+            cp["chain"] = "REPLAY_DETECTED"
+            finding("REPLAY_DETECTED", seq=seq, detail="checkpoint carries another flight or session identifier")
+        last_final = bool(payload.get("final"))
+        out["chain"][str(seq)] = cp
+
+        for entry in payload.get("segments", []):
+            seen_segments.add(entry["segment_id"])
+            path = d / "raw" / entry["segment_id"]
+            seg = {"segment_id": entry["segment_id"], "source": entry["source_id"], "checkpoint_seq": seq,
+                   "segment_seq": entry.get("seq"), "expected_sha256": entry["sha256"], "expected_size": entry["size"],
+                   "start_utc_ms": entry.get("start_utc_ms"), "end_utc_ms": entry.get("end_utc_ms"),
+                   "first_committed": entry.get("first_committed"), "signature": cp["signature"],
+                   "receipt": cp["receipt"], "anchoring": cp["anchoring"], "chain": cp["chain"],
+                   "server_received_utc_ms": cp["server_received_utc_ms"]}
+            try:
+                if path.is_file():
+                    seg["recomputed_sha256"], seg["actual_size"] = file_sha256(path)
+                    seg["hash_comparison"] = "MATCH" if seg["recomputed_sha256"] == entry["sha256"] else "MISMATCH"
+                else:
+                    seg["recomputed_sha256"], seg["hash_comparison"] = None, "MISSING"
+            except OSError as error:
+                seg["recomputed_sha256"], seg["hash_comparison"], seg["error"] = None, "ERROR", str(error)
+            if seg["hash_comparison"] == "ERROR":
+                result = "ERROR"
+            elif cp["signature"] != "VALID":
+                result = cp["signature"]
+            elif cp["chain"] in ("BROKEN_CHAIN", "REPLAY_DETECTED"):
+                result = cp["chain"]
+            elif cp["receipt"] != "VERIFIED":
+                result = cp["receipt"]
+            elif entry.get("status") == "failed_before_submission":
+                result = "FAILED_BEFORE_SUBMISSION"
+            elif seg["hash_comparison"] == "MISSING":
+                result = "MISSING_EVIDENCE"
+            elif seg["hash_comparison"] == "MISMATCH":
+                result = "HASH_MISMATCH"
+            else:
+                result = "VERIFIED"
+            seg["result"] = result
+            seg["explanation"] = EXPLAIN[result]
+            if result != "VERIFIED":
+                finding(result, segment_id=entry["segment_id"], seq=seq)
+            out["segments"].append(seg)
+
+    # ---- completeness -----------------------------------------------------
+    expected = list(range(1, (max(seqs) if seqs else 0) + 1))
+    missing = [s for s in expected if s not in anchored]
+    out["session"]["checkpoints_anchored"] = len(anchored)
+    out["session"]["missing_checkpoints"] = missing
+    out["session"]["complete"] = bool(seqs) and not missing and last_final and out["session"]["end"] == "VERIFIED"
+    if seqs and not out["session"]["complete"]:
+        finding("CHAIN_INCOMPLETE", detail="no final checkpoint / session end receipt: tail coverage is Unknown")
+    for path in sorted((d / "raw").rglob("*")):
+        rel = str(path.relative_to(d / "raw"))
+        if path.is_file() and rel not in seen_segments:
+            finding("UNEXPECTED_EVIDENCE", segment_id=rel, detail="file is not listed in any checkpoint")
+    results = [s["result"] for s in out["segments"]]
+    out["summary"] = {"segments": len(results), "verified": results.count("VERIFIED"),
+                      "not_verified": len(results) - results.count("VERIFIED"),
+                      "evidence_integrity": "VERIFIED" if results and all(r == "VERIFIED" for r in results)
+                      and bound and out["session"]["complete"] else "FAILED" if any(
+                          r in ("HASH_MISMATCH", "MISSING_EVIDENCE", "INVALID_SIGNATURE", "BROKEN_CHAIN",
+                                "REPLAY_DETECTED", "FAILED_BEFORE_SUBMISSION", "INVALID_RECEIPT") for r in results)
+                      else "INCOMPLETE"}
+    return out
+
+
+EXPLAIN = {
+    "VERIFIED": "Recomputed SHA-256 equals the anchored digest; collector signature, chain and server receipt verify.",
+    "HASH_MISMATCH": "The stored bytes no longer produce the anchored digest: the segment changed after it was committed.",
+    "MISSING_EVIDENCE": "An anchored segment is no longer in the evidence store.",
+    "FAILED_BEFORE_SUBMISSION": "The collector found this segment altered before submission and reported it as failed.",
+    "INVALID_SIGNATURE": "The checkpoint signature does not verify with the enrolled collector key.",
+    "UNKNOWN_SIGNER": "The checkpoint was signed by a key that is not enrolled by the custodian.",
+    "MISSING_RECEIPT": "No server receipt exists for this checkpoint: the segment is unanchored.",
+    "INVALID_RECEIPT": "The server receipt does not verify or is bound to another checkpoint.",
+    "BROKEN_CHAIN": "The checkpoint does not link to the previous anchored checkpoint and receipt.",
+    "REPLAY_DETECTED": "The checkpoint belongs to another flight or session.",
+    "ERROR": "Verification could not be completed; this is not a successful verification.",
+}
