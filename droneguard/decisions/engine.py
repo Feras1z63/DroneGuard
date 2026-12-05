@@ -20,7 +20,7 @@ from pathlib import Path
 
 from ..core.policy import policy_hash, window_check
 from ..trust import sources as S
-from ..trust.clock import assess_clock
+from ..trust.clock import assess_clock, assess_armed_coverage
 
 VARIANTS = {
     "B0": {"integrity": False, "crosslog": False, "other": False, "sources": ("onboard_bin",),
@@ -188,10 +188,14 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
             d,
             clock,
             ver["segments"],
-            th["c5_clock_offset_tolerance_ms"]
+            th["c5_clock_offset_tolerance_ms"],
+            expected_session_id=ver.get("session", {}).get("session_id")
         )
 
-        if not ver.get("session", {}).get("complete"):
+        if (
+            not ver.get("session", {}).get("complete")
+            or not ver.get("session", {}).get("session_id")
+        ):
             trust["clock"] = _state(
                 UNK,
                 "Session chain is incomplete"
@@ -232,9 +236,22 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                     )
 
                 else:
+                    arm = src.get("arm") or {}
+                    disarm = src.get("disarm") or {}
+
+                    clock_coverage = assess_armed_coverage(
+                        assessment.get("matched_times", []),
+                        arm.get("rx_mono_ms"),
+                        disarm.get("rx_mono_ms"),
+                        max_gap_ms=3000
+                    )
+
+                    t["clock_coverage"] = clock_coverage
+
                     t["collection_time"] = _state(
                         UNK,
-                        "Clock agreement established; armed-period coverage validation pending"
+                        "Session binding and monotonic coverage verification pending",
+                        coverage=clock_coverage
                     )
 
             elif off is None or not rxv:
