@@ -42,6 +42,23 @@ class Config:
     home_location: str = "-35.363261,149.165230,584,353"
     mavlink_signing: bool = True
     sim_speedup: int = 1
+    ready_timeout_s: int = 150
+    # ---- simulation backend ("sitl" = ArduCopter SITL only, the fallback; "gazebo" = Gazebo Harmonic + SITL)
+    sim_backend: str = "sitl"
+    gazebo_plugin_dir: str = "~/DroneGuard-V5-Gazebo/ardupilot_gazebo"   # checkout with build/ (plugin), models/, worlds/
+    gazebo_world: str = "iris_runway.sdf"
+    gazebo_gui: bool = True                 # open the Gazebo 3D window next to the DroneGuard interface
+    gazebo_headless_rendering: bool = False  # EGL rendering without a display (no 3D window)
+    gz_command: str = "gz"
+    gz_python: str = "/usr/bin/python3"     # interpreter with the Gazebo bindings (python3-gz-transport13)
+    gazebo_env: dict = field(default_factory=lambda: {"GALLIUM_DRIVER": "d3d12",
+                                                      "MESA_D3D12_DEFAULT_ADAPTER_NAME": "NVIDIA"})
+    gazebo_param_file: str = str(REPO / "configurations" / "droneguard_v5_gazebo.parm")
+    gazebo_ready_timeout_s: int = 300
+    camera_topic: str = ""                  # empty = the first Gazebo topic ending in /image
+    video_bridge_port: int = 5611
+    video_max_fps: int = 15
+    video_jpeg_quality: int = 80
     extra: dict = field(default_factory=dict)
 
     # ---- derived paths -------------------------------------------------
@@ -93,6 +110,15 @@ def load_config(home: str | None = None) -> Config:
             setattr(cfg, attr, int(os.environ[env]))
     if os.environ.get("DG_SERVER_PORT"):
         cfg.server_url = f"http://127.0.0.1:{cfg.server_port}"
+    for env, attr in (("DG_BACKEND", "sim_backend"), ("DG_GAZEBO_DIR", "gazebo_plugin_dir"), ("DG_GZ_CMD", "gz_command"),
+                      ("DG_GZ_PYTHON", "gz_python"), ("DG_GZ_WORLD", "gazebo_world"), ("DG_CAMERA_TOPIC", "camera_topic")):
+        if os.environ.get(env):
+            setattr(cfg, attr, os.environ[env])
+    for env, attr in (("DG_GZ_GUI", "gazebo_gui"), ("DG_GZ_HEADLESS", "gazebo_headless_rendering")):
+        if os.environ.get(env) is not None:
+            setattr(cfg, attr, os.environ[env] not in ("0", "", "false", "no"))
+    if os.environ.get("DG_GZ_ENV") is not None:          # JSON object; "{}" removes the WSL2 GPU variables
+        cfg.gazebo_env = json.loads(os.environ["DG_GZ_ENV"] or "{}")
     return cfg
 
 

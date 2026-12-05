@@ -1,0 +1,55 @@
+{
+  "schema": "droneguard.baseline_result",
+  "schema_version": "0.1.0-draft",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "generated_by": "A4-18-SM design fixture",
+    "note": "Illustrative metadata; source-backed output values except explicit synthetic insufficient-data case. Not a new experiment result."
+  },
+  "result_id": "BSL-EX-003",
+  "mission_id": "MSN-EX-ALT",
+  "run_id": "RUN-EX-TC5",
+  "baseline": {
+    "name": "gryphon",
+    "version": "d42bbfd7cf96ab4c079471851e563ec4ff963529",
+    "configuration": "A3 compatibility-patched configuration"
+  },
+  "inputs": [
+    {
+      "source_id": "RUN-EX-TC5:bin",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000002"
+    }
+  ],
+  "produced_at_utc": "2026-12-03T00:00:00Z",
+  "adapter_version": "0.1.0-draft",
+  "rule_outputs": [
+    {
+      "rule_id": "altitude",
+      "output_kind": "observation",
+      "original_output": "2026-12-01 18:34:56\tNone\t-35.3632621\t149.1652375\t584.17\t",
+      "note": "Raw forensic timeline record associated with the altitude test context only; no column/UTC interpretation or rule verdict. General observation scope is a draft review item.",
+      "artifact": {
+        "path": "fixtures/raw/gryphon_timeline_excerpt.txt",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000066"
+      }
+    },
+    {
+      "rule_id": "altitude",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    },
+    {
+      "rule_id": "geofence",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    },
+    {
+      "rule_id": "operating_time",
+      "output_kind": "not_applicable",
+      "original_output": "Adapter capability note: formal rule decision not provided.",
+      "note": "Adapter-generated, not a native tool message; capability absent in tested configuration, not Inconclusive."
+    }
+  ]
+}

@@ -6,3 +6,5 @@ pymavlink==2.4.50
 # development and tests
 pytest==9.2.0
 httpx==0.29.0
+# video evidence (JPEG encoding of Gazebo camera frames)
+pillow==13.0.0

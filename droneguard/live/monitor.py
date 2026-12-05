@@ -92,3 +92,43 @@ class RuleMonitor:
             alert.update(status="ended with flight", resolved_utc_ms=now_ms, duration_ms=now_ms - alert["detected_utc_ms"])
             self.emit("rule_alert", dict(alert))
         self.active.clear()
+
+
+class ClockMonitor:
+    """Live C5 timing observation: vehicle clock against the collector clock and the declared offset.
+
+    The custodian-signed run authorisation declares the clock mode and offset. If the vehicle's own
+    UTC (GPS-derived; the simulation clock in SITL) differs from collector time + declared offset by
+    more than the tolerance, time evidence of this source cannot place the armed period, and a
+    TIMESTAMP_INCONSISTENCY security alert is raised once (and resolved if the clocks agree again).
+    It is a security alert, never a rule violation.
+    """
+
+    def __init__(self, declared_offset_ms: int, tolerance_ms: int, emit, min_samples: int = 3):
+        self.declared, self.tol, self.emit, self.n = declared_offset_ms, tolerance_ms, emit, min_samples
+        self.count = [0, 0]
+        self.active: dict | None = None
+        self.samples = 0
+
+    def update(self, live: dict, rec: dict):
+        vehicle = live.get("vehicle_utc_ms")
+        if vehicle is None:
+            return
+        self.samples += 1
+        observed = vehicle - rec["rx_utc_ms"]
+        bad = abs(observed - self.declared) > self.tol
+        self.count = [self.count[0] + 1, 0] if bad else [0, self.count[1] + 1]
+        if self.active is None and self.count[0] >= self.n:
+            self.active = {"alert": "TIMESTAMP_INCONSISTENCY", "status": "active", "detected_utc_ms": rec["rx_utc_ms"],
+                           "source": "telemetry", "observed_offset_ms": observed, "declared_offset_ms": self.declared,
+                           "difference_ms": observed - self.declared, "tolerance_ms": self.tol,
+                           "phase": "before_checkpoint_submission", "record": rec["i"], "eligible": False,
+                           "mechanism": "live clock comparison (vehicle UTC vs collector UTC + declared offset)",
+                           "detail": f"vehicle clock is {abs(observed - self.declared) / 1000:.0f} s away from the "
+                                     "authorised clock",
+                           "effect": "time evidence is not eligible for the operating-time rule; that rule may "
+                                     "become Inconclusive"}
+            self.emit("security_alert", dict(self.active))
+        elif self.active is not None and self.count[1] >= self.n:
+            self.emit("security_alert", dict(self.active, status="resolved", resolved_utc_ms=rec["rx_utc_ms"]))
+            self.active = None

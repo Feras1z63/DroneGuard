@@ -38,19 +38,35 @@ def _finish(src: dict, thresholds: dict) -> dict:
     if src["clock_offsets"]:
         src["clock_offset_ms"] = int(statistics.median(src["clock_offsets"]))
         src["clock_offset_spread_ms"] = max(src["clock_offsets"]) - min(src["clock_offsets"])
-    off, home, prev, implausible = src["clock_offset_ms"], src["home"], None, 0
+    off, home, anchor, implausible = src["clock_offset_ms"], src["home"], None, 0
     max_h, max_v = thresholds["c5_max_horizontal_speed_mmps"], thresholds["c5_max_vertical_speed_mmps"]
+    reanchor_ms = thresholds.get("c5_reanchor_ms", 3000)
+
+    def reachable(a, b) -> bool:
+        dt = (b["t"] - a["t"]) / 1000
+        return dt > 0 and haversine_mm(a["lat"], a["lon"], b["lat"], b["lon"]) / dt <= max_h \
+            and abs(b["alt"] - a["alt"]) / dt <= max_v
+
+    # Reachability from the last plausible sample (the anchor), not from the previous raw sample: a value that
+    # jumps away stays implausible while the vehicle could not physically have got there, so a step lasting
+    # several samples is rejected as a whole and not only at its two edges. If the new track then stays
+    # self-consistent for `c5_reanchor_ms`, it is accepted as the new anchor (the anchor itself may have been
+    # the bad sample, e.g. a position reported before the first GPS fix); a sustained disagreement with another
+    # source is the business of the C6 consistency check, not of this one.
+    run_first = run_prev = None
     for s in src["samples"]:
         s["utc"] = s["t"] + off if off is not None else None
         s["dist"] = haversine_mm(home[0], home[1], s["lat"], s["lon"]) if home else None
         s["plausible"] = True
-        if prev is not None and s["t"] > prev["t"]:
-            dt = (s["t"] - prev["t"]) / 1000
-            if (haversine_mm(prev["lat"], prev["lon"], s["lat"], s["lon"]) / dt > max_h
-                    or abs(s["alt"] - prev["alt"]) / dt > max_v):
+        if anchor is not None and s["t"] > anchor["t"] and not reachable(anchor, s):
+            if run_prev is None or not reachable(run_prev, s):
+                run_first = s                                   # a new run of unreachable samples starts here
+            run_prev = s
+            if s["t"] - run_first["t"] < reanchor_ms:
                 s["plausible"] = False
                 implausible += 1
-        prev = s
+                continue
+        anchor, run_first, run_prev = s, None, None
     src["counts"]["implausible"] = implausible
     for key in ("arm", "disarm"):
         if src[key] and off is not None and src[key].get("t") is not None:

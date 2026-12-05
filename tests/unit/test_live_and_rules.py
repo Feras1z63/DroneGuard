@@ -94,3 +94,26 @@ def test_cross_source_conflict_is_material_only_beyond_tolerance():
                       "arm": {"t": 0}, "disarm": {"t": 30_000}}
     assert pair_consistency(mk(0), mk(500), th)["altitude"] == "Satisfied"
     assert pair_consistency(mk(0), mk(40_000), th)["altitude"] == "Failed"
+
+
+def test_plausibility_rejects_a_whole_step_and_recovers_from_a_bad_first_sample():
+    from droneguard.trust.sources import _finish, _source
+    th = P.default_policy()["thresholds"]
+    mk = lambda t, alt, lat=-353632610: {"t": t, "alt": alt, "lat": lat, "lon": 1491652300}
+    # 0.5 s step of +100 m inside a steady track: all five stepped samples are implausible, nothing else is
+    src = _source("telemetry")
+    src["samples"] = [mk(i * 100, 30_000 + (100_000 if 50 <= i < 55 else 0)) for i in range(100)]
+    _finish(src, th)
+    assert [i for i, s in enumerate(src["samples"]) if not s["plausible"]] == [50, 51, 52, 53, 54]
+    # a position of 0,0 before the first fix must not poison everything after it
+    src = _source("telemetry")
+    src["samples"] = [mk(0, 0, lat=0)] + [mk(100 + i * 100, 30_000) for i in range(100)]
+    src["samples"][0]["lon"] = 0
+    _finish(src, th)
+    bad = [i for i, s in enumerate(src["samples"]) if not s["plausible"]]
+    assert bad == list(range(1, 31))                       # only the first 3 s after the jump, then re-anchored
+    # a step that persists is accepted after the re-anchor time (C6 then compares it with the other source)
+    src = _source("telemetry")
+    src["samples"] = [mk(i * 100, 30_000 + (100_000 if i >= 50 else 0)) for i in range(200)]
+    _finish(src, th)
+    assert sum(not s["plausible"] for s in src["samples"]) == 30

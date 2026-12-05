@@ -19,9 +19,9 @@ async function refresh() {
 }
 
 // ---------------------------------------------------------------- navigation
-document.querySelectorAll("#nav button").forEach((b) => b.onclick = () => show(b.dataset.page));
+document.querySelectorAll("#nav button[data-page]").forEach((b) => b.onclick = () => show(b.dataset.page));
 function show(page) {
-  document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("on", b.dataset.page === page));
+  document.querySelectorAll("#nav button[data-page]").forEach((b) => b.classList.toggle("on", b.dataset.page === page));
   document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === "page-" + page));
   if (page === "history") loadHistory();
   if (page === "evaluation") loadEval();
@@ -60,10 +60,25 @@ function live(v) {
     alts.push([v.now_utc_ms, L.rel_alt_mm / 1000]); if (alts.length > 3000) alts.shift();
     drawMap(n, e); drawAlt();
   }
+  renderCamera(v);
+  const busy = !["IDLE", "COMPLETED", "FAILED"].includes(v.state);
+  if (busy && f && f.backend) { $("#backend").value = f.backend; $("#labmode").checked = !!f.lab_mode; }
+  $("#backend").disabled = busy;
   const ready = v.state === "READY", flying = ["ARMED", "TAKING_OFF", "IN_FLIGHT", "LANDING"].includes(v.state);
   $("#b-start").disabled = !["IDLE", "COMPLETED", "FAILED"].includes(v.state);
   $("#b-mission").disabled = !(ready || ["IDLE", "COMPLETED", "FAILED"].includes(v.state));
   document.querySelectorAll("[data-cmd],[data-nudge],#b-goto").forEach((b) => b.disabled = !(ready || flying));
+}
+let camOn = false;
+function renderCamera(v) {
+  const vid = v.video, live = vid && !["IDLE", "COMPLETED", "FAILED"].includes(v.state);
+  if (live && !camOn) { $("#camera").innerHTML = '<img id="cam" alt="Gazebo camera" src="/api/video/stream?t=' + Date.now() + '"><div id="cam-stat" class="muted"></div>'; camOn = true; }
+  if (!live && camOn) { $("#camera").innerHTML = '<div class="novideo">Camera stopped with the simulation. Recorded segments are listed on the Verification page.</div>'; camOn = false; }
+  if (live) {
+    $("#cam-note").textContent = "(live Gazebo camera; every frame shown is a recorded frame)";
+    const o = vid.open_segment, st = $("#cam-stat");
+    if (st) st.textContent = `${vid.status} - ${vid.fps} fps, ${vid.frames} frames recorded` + (o ? `, open segment ${o.segment_id}: ${o.frames} frames, ${o.committed_blocks} committed blocks` : "") + (vid.topic ? ` - topic ${vid.topic}` : "");
+  } else if (!camOn) $("#cam-note").textContent = "";
 }
 function drawMap(n, e) {
   const c = $("#map"), g = c.getContext("2d"), W = c.width, H = c.height, R = Math.max(200, ...track.map((p) => Math.hypot(p[0], p[1]) * 1.15));
@@ -124,7 +139,7 @@ function renderEvidence() {
     <span>Latest block SHA-256</span><span class="mono">${esc(o.last_block_sha256 || "-")}</span>
     <span>Rolling chain value</span><span class="mono">${esc(o.chain || "-")}</span>
     <span>On-disk re-verification</span><span>${S.monitor.cycles} cycles, last took ${S.monitor.last_cycle_ms} ms</span>
-    <span>Video</span><span>${esc(f.video)}</span><span>Signing key</span><span class="mono">${esc(S.key_ids.collector)} (test key)</span></div>` : '<div class="muted">No recording is active.</div>';
+    <span>Video</span><span>${esc(f.video)}${S.video && S.video.open_segment ? ` - open ${esc(S.video.open_segment.segment_id)}: ${S.video.open_segment.frames} frames, ${S.video.open_segment.committed_bytes} bytes in ${S.video.open_segment.committed_blocks} blocks, latest block <span class="mono">${esc((S.video.open_segment.last_block_sha256 || "-").slice(0, 16))}…</span>` : ""}</span><span>Signing key</span><span class="mono">${esc(S.key_ids.collector)} (test key)</span></div>` : '<div class="muted">No recording is active.</div>';
   const c = S.counters;
   $("#ev-counters").innerHTML = c ? `<div class="kv2"><span>Link status</span><span>${esc(f.mavlink_signing || "-")}</span>
     <span>Signature valid</span><span>${c.valid}</span><span>Unsigned</span><span>${c.unsigned}</span>
@@ -146,6 +161,12 @@ function renderEvidence() {
 }
 
 // ---------------------------------------------------------------- verification and decisions
+function c9cell(b, name, rule) {
+  const c = b.c9 && b.c9[name];
+  if (!c || c.status !== "ingested") return badge(c && c.status === "failed" ? "failed" : "not executed", "pending") + (c && c.detail ? `<br><span class="muted">${esc(c.detail)}</span>` : "");
+  const rows = c.result.rule_outputs.filter((r) => r.rule_id === rule && r.output_kind !== "not_applicable");
+  return (rows.map((r) => `<span class="muted">${esc(r.output_kind)}:</span> ${esc(r.original_output.slice(0, 60))}`).join("<br>") || "") + (rows.length ? "<br>" : "") + badge("N/A", "na") + ' <span class="muted">no formal decision</span>';
+}
 function ruleCell(x) { return x ? badge(x.outcome || x) : badge("N/A", "na"); }
 function renderReport(rep) {
   const v = rep.verification, d = rep.decisions.B3, ev = rep.evaluation && rep.evaluation.reference, fl = rep.flight || {};
@@ -166,12 +187,13 @@ function renderReport(rep) {
   const b = rep.baselines, cmp = ["altitude", "geofence", "operating_time"].map((k) => `<tr><td>${names[k]}</td>
     <td>${b.single_log_a3.status === "executed" ? badge(k === "operating_time" ? "N/A" : b.single_log_a3[k], k === "operating_time" ? "na" : null) : badge("N/A", "na")}</td>
     ${["B0", "B1", "B2", "B3"].map((x) => `<td>${ruleCell(rep.decisions[x].rules[k])}</td>`).join("")}
-    <td>${badge("N/A", "na")}</td><td>${badge("N/A", "na")}</td><td>${ev && ev.rule_breached ? (ev.rule_breached[k] == null ? "-" : ev.rule_breached[k] ? "rule breached" : "not breached") : "-"}</td></tr>`).join("");
+    <td>${c9cell(b, "mission_planner", k)}</td><td>${c9cell(b, "gryphon", k)}</td><td>${ev && ev.rule_breached ? (ev.rule_breached[k] == null ? "-" : ev.rule_breached[k] ? "rule breached" : "not breached") : "-"}</td></tr>`).join("");
   $("#report").innerHTML = `<div class="card"><h3>Flight ${esc(rep.flight_id)} <small>${esc(rep.mode)}${rep.evidence_dir !== rep.flight_id ? " - case " + esc(rep.evidence_dir) : ""}</small></h3>
     <div class="kv2"><span>Evidence integrity</span><span>${badge(v.summary.evidence_integrity)} ${v.summary.verified}/${v.summary.segments} segments verified; session ${v.session.complete ? "complete" : "INCOMPLETE"}; policy ${v.policy.bound_to_run ? "verified and bound to this run" : "NOT TRUSTED"}</span>
     <span>Mission outcome</span><span>${badge(d.mission)} (Violation if any rule is; Compliant only if all three are)</span>
     <span>Clock</span><span>${esc((d.clock || {}).mode === "simulation" ? "SIMULATION CLOCK, declared offset " + d.clock.declared_offset_s + " s" : "real time")}</span>
     <span>Landing to final decision</span><span>${rep.landing_to_decision_ms ? (rep.landing_to_decision_ms / 1000).toFixed(1) + " s" : "-"} (verification ${rep.processing.c4_verification_ms} ms)</span>
+    <span>Video evidence</span><span>${rep.video ? esc(rep.video.status) + (rep.video.segments ? ` (${rep.video.verified}/${rep.video.segments} verified) ` + v.segments.filter((s) => s.source === "video").map((s) => `<a href="/api/flights/${esc(rep.evidence_dir === rep.flight_id ? rep.flight_id : rep.flight_id)}/video/${esc(s.segment_id.split("/")[1])}" target="_blank">${esc(s.segment_id.split("/")[1])}</a>`).join(" ") : "") : "-"}</span>
     <span>Integrity findings</span><span>${esc([...new Set(v.findings.map((x) => x.code))].join(", ") || "none")}</span>
     ${rep.lab ? `<span>Automated test outcome</span><span>${badge(rep.lab.test_outcome.split(" ")[0])} ${esc(rep.lab.test_outcome)} (expected ${esc(rep.lab.expected_finding)}) - this is the test result, not the compliance decision</span>` : ""}
     <span>Export</span><span><a href="/api/flights/${esc(rep.flight_id)}" target="_blank">JSON</a> · <a href="/api/export/${esc(rep.flight_id)}.csv" target="_blank">CSV</a></span></div></div>
@@ -181,7 +203,7 @@ function renderReport(rep) {
     <div class="card" style="margin-top:12px"><h3>Evidence trust states (C5, C6)</h3><table><tr><th>Source</th><th>Dimension</th><th>State</th><th>Reason</th></tr>${trust}
       <tr><td>telemetry vs onboard log</td><td>source consistency (altitude / position)</td><td>${badge(cs.altitude || "Unknown")} ${badge(cs.position || "Unknown")}</td><td>${cs.pairs || 0} aligned pairs; max difference ${mm(cs.max_altitude_diff_mm)} m altitude, ${mm(cs.max_position_diff_mm)} m position. Both come from one controller: agreement is recording consistency, not physical truth.</td></tr></table></div>
     <div class="card" style="margin-top:12px"><h3>Baseline comparison (C9)</h3><table><tr><th>Rule</th><th>A3 single-log checker</th><th>B0 rule-only (3 rules)</th><th>B1 integrity-only</th><th>B2 cross-log-only</th><th>B3 DroneGuard</th><th>Mission Planner</th><th>GRYPHON</th><th>Reference truth (evaluation only)</th></tr>${cmp}</table>
-      <p class="muted">Mission Planner and GRYPHON give observations, not rule decisions; their adapters are not part of this increment, so they show N/A (never counted as Compliant).</p></div>
+      <p class="muted">Mission Planner and GRYPHON give observations and logged warnings, not rule decisions (C9 contract): their outputs are ingested unchanged when present for this flight, shown as observations, and never counted as Compliant, Violation or Inconclusive. "not executed" means no output of that tool was provided for this flight.</p></div>
     <div class="card evalnote" style="margin-top:12px"><b>Evaluation layer only.</b> ${ev ? `Simulation reference: max altitude ${mm(ev.max_altitude_above_home_mm)} m, max distance ${mm(ev.max_distance_from_home_mm)} m, armed ${esc((ev.armed_interval || {}).start_local || "-")} to ${esc((ev.armed_interval || {}).end_local || "-")} (${esc(ev.clock_mode)} clock). Source: ${esc(ev.source)}.` : "No reference truth captured."} It is never an input to the decisions above.</div>
     <div class="card" style="margin-top:12px"><h3>Limitations</h3><ul>${rep.limitations.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 }
@@ -194,8 +216,8 @@ function renderLabLive() {
   const on = S.flight && S.flight.lab_mode && !["IDLE", "COMPLETED", "FAILED"].includes(S.state);
   document.querySelectorAll("[data-lab]").forEach((b) => b.disabled = !on);
   $("#lab-live").innerHTML = (on ? "" : '<p class="muted">Start the simulation with "Security Lab session" ticked to enable these. Official flights cannot be altered from here.</p>') +
-    (S.lab.length ? `<table><tr><th>Injection</th><th>Target</th><th>Injected</th><th>Automated test outcome</th><th>Detected by</th><th>Detection latency</th></tr>` + S.lab.map((r) => `<tr><td>${esc(r.action)}</td><td>${esc(r.target || "-")}</td><td>${clock(r.injected_utc_ms)}</td>
-      <td>${r.expected_alert ? (r.outcome ? badge("PASSED") + " expected " + esc(r.expected_alert) : badge("waiting", "pending") + " for " + esc(r.expected_alert)) : "-"}</td><td>${esc(r.detected_by || "-")}</td><td>${r.detection_latency_ms != null ? r.detection_latency_ms + " ms" : "-"}</td></tr>`).join("") + "</table>" : "");
+    (S.lab.length ? `<table><tr><th>Injection</th><th>Target</th><th>Injected</th><th>Automated test outcome</th><th>Detected by (real detector)</th><th>Relative to checkpoint</th><th>Detection latency</th></tr>` + S.lab.map((r) => `<tr><td>${esc(r.action)}${r.source && r.source !== "telemetry" ? " [" + esc(r.source) + "]" : ""}</td><td>${esc(r.target || "-")}</td><td>${clock(r.injected_utc_ms)}</td>
+      <td>${r.expected_alert ? (r.outcome ? badge(r.outcome.split(" ")[0]) + " expected " + esc(r.expected_alert) + (r.expected_change ? " / " + esc(r.expected_change) : "") : badge("waiting", "pending") + " for " + esc(r.expected_alert)) : "no live alert expected (judged by the final decision)"}</td><td>${esc(r.detected_by || "-")}</td><td>${esc((r.detected_phase || "-").replace(/_/g, " "))}</td><td>${r.detection_latency_ms != null ? r.detection_latency_ms + " ms" : "-"}</td></tr>`).join("") + "</table>" : "");
 }
 async function loadLab() {
   const [flights, kinds] = await Promise.all([api("/api/flights"), api("/api/lab/cases")]);
@@ -223,8 +245,19 @@ async function loadEval() {
       <span>Checkpoint size on the wire</span><span>${avg("checkpoint_bytes").replace(" ms", " bytes")}</span>
       <span>Live rule alert latency</span><span>${lat.length ? lat.join(", ") + " ms" : "-"}</span>
       <span>Landing to final decision</span><span>${l2d.length ? l2d.map((x) => (x / 1000).toFixed(1)).join(", ") + " s" : "-"}</span></div></div>
-    <div class="card" style="margin-top:12px"><h3>Cases</h3><table><tr><th>Case</th><th>Kind</th><th>Reference truth (breached)</th><th>B0 rule-only</th><th>B3 DroneGuard</th><th>Evidence integrity</th><th>Test outcome</th></tr>` +
-    e.cases.map((c) => { const o = (v) => c.outcomes[v] ? ["altitude", "geofence", "operating_time"].map((k) => badge(c.outcomes[v][k])).join(" ") : "-"; return `<tr><td class="mono">${esc(c.case)}</td><td>${esc(c.kind)}</td><td>${["altitude", "geofence", "operating_time"].map((k) => c.truth[k] == null ? "?" : c.truth[k] ? "yes" : "no").join(" / ")}</td><td>${o("B0")}</td><td>${o("B3")}</td><td>${badge(c.integrity)}</td><td>${esc(c.test_outcome || "-")}</td></tr>`; }).join("") + "</table></div>";
+    ${alertQuality(e.alert_quality, r)}
+    <div class="card" style="margin-top:12px"><h3>Cases <small>scored against what the reference says happened, never against the scenario name</small></h3><table><tr><th>Case</th><th>Kind</th><th>Scenario objective</th><th>Reference truth (breached)</th><th>B0 rule-only</th><th>B1 integrity-only</th><th>B3 DroneGuard</th><th>Evidence integrity</th><th>Test outcome</th></tr>` +
+    e.cases.map((c) => { const o = (v) => c.outcomes[v] ? ["altitude", "geofence", "operating_time"].map((k) => badge(c.outcomes[v][k])).join(" ") : "-"; const ob = c.objective; return `<tr><td class="mono">${esc(c.case)}</td><td>${esc(c.kind)}</td><td>${ob ? badge(ob.status.replace(/_/g, " "), ob.status === "ACHIEVED" ? "VERIFIED" : ob.status === "NOT_ACHIEVED" ? "FAILED" : "na") + (ob.status === "NOT_ACHIEVED" ? "<br><span class='muted'>" + Object.entries(ob.rules).filter(([, x]) => x.result !== "as intended" && x.intended_breach != null).map(([k, x]) => esc(k + ": " + x.result)).join("; ") + "</span>" : "") : "-"}</td><td>${["altitude", "geofence", "operating_time"].map((k) => c.truth[k] == null ? "?" : c.truth[k] ? "yes" : "no").join(" / ")}</td><td>${o("B0")}</td><td>${o("B1")}</td><td>${o("B3")}</td><td>${badge(c.integrity)}</td><td>${esc(c.test_outcome || "-")}</td></tr>`; }).join("") + "</table></div>";
+}
+function alertQuality(q, r) {
+  if (!q) return "";
+  const s = q.security, list = (xs) => xs.length ? xs.map((x) => esc(typeof x === "string" ? x : x.flight_id + " " + x.alert)).join(", ") : "none";
+  const rule = (k, label) => `<tr><td>${label}</td><td>${r(q.rule[k].false_alert_rate)}</td><td>${list(q.rule[k].false_alerts)}</td><td>${r(q.rule[k].missed_alert_rate)}</td><td>${list(q.rule[k].missed_alerts)}</td></tr>`;
+  return `<div class="card" style="margin-top:12px"><h3>Live alert quality <small>false alarms and misses, against the reference truth and the injection records</small></h3>
+    <div class="kv2"><span>Security alerts in clean flights (nothing injected)</span><span><b>${s.false_alarms_in_clean_flights}</b> false alarm(s) in ${s.clean_flights} flights, ${s.clean_recording_minutes} min of recording, ${s.clean_monitor_cycles} monitor cycles - per flight ${r(s.false_alarms_per_clean_flight)}, per cycle ${r(s.false_alarms_per_monitor_cycle)}. ${list(s.false_alarm_list)}</span>
+    <span>Security alerts in Security Lab flights</span><span>${s.lab_alerts_attributed_to_an_injection} attributed to an injection made before them; <b>${s.lab_alerts_unattributed}</b> unattributed (false alarms): ${list(s.lab_unattributed_list)}</span></div>
+    <table><tr><th>Live rule alerts</th><th>False alert rate</th><th>False alerts</th><th>Missed alert rate</th><th>Missed alerts</th></tr>
+    ${rule("undisturbed", "Telemetry not disturbed")}${rule("telemetry_disturbed_before_collector", "Telemetry forged / blacked out / clock tampered before the collector (expected to mislead a live alert)")}</table></div>`;
 }
 $("#b-eval").onclick = loadEval;
 async function loadHistory() {
@@ -238,13 +271,15 @@ async function reverify(id) { const rep = await api("/api/flights/" + id + "/rev
 
 // ---------------------------------------------------------------- actions
 const result = (r) => $("#cmdresult").textContent = r.ok === false ? "Refused: " + r.error : r.confirmed ? `Confirmed by vehicle: armed=${r.confirmed.armed}, mode=${r.confirmed.mode}, altitude=${(r.confirmed.rel_alt ?? 0).toFixed(1)} m` : "OK";
-$("#b-start").onclick = async () => { const [mode, t] = $("#clock").value.split("|"); result(await api("/api/sim/start", { clock_mode: mode, sim_local_time: t || "19:00", lab_mode: $("#labmode").checked, fence_crossing: $("#crossing").checked })); };
+$("#b-start").onclick = async () => { const [mode, t] = $("#clock").value.split("|"); result(await api("/api/sim/start", { clock_mode: mode, sim_local_time: t || "19:00", lab_mode: $("#labmode").checked, fence_crossing: $("#crossing").checked, backend: $("#backend").value, lab_vehicle_clock: $("#labclock").checked && $("#labmode").checked ? "19:00" : null })); };
 $("#b-stop").onclick = async () => result(await api("/api/sim/stop", {}));
 $("#b-mission").onclick = async () => result(await api("/api/mission/" + $("#scenario").value, {}));
 $("#b-goto").onclick = async () => result(await api("/api/flight/goto", { north: +$("#gn").value, east: +$("#ge").value, alt: +$("#ga").value }));
 document.querySelectorAll("[data-cmd]").forEach((b) => b.onclick = async () => result(await api("/api/flight/" + b.dataset.cmd, b.dataset.cmd === "takeoff" ? { alt: +$("#toalt").value } : {})));
 document.querySelectorAll("[data-nudge]").forEach((b) => b.onclick = async () => { const [f, r, d] = b.dataset.nudge.split(",").map(Number), s = +$("#nspeed").value; result(await api("/api/flight/nudge", { forward: f * s, right: r * s, down: d * Math.min(s, 2.5), duration: +$("#ndur").value })); });
-document.querySelectorAll("[data-lab]").forEach((b) => b.onclick = async () => { const r = await api("/api/lab/live/" + b.dataset.lab, {}); if (r.error) alert(r.error); refreshSoon(); });
+document.querySelectorAll("[data-lab]").forEach((b) => b.onclick = async () => { const body = b.dataset.args ? JSON.parse(b.dataset.args) : {}; if (b.dataset.src) body.source = $("#lab-source").value; const r = await api("/api/lab/live/" + b.dataset.lab, body); if (r.error) alert(r.error); refreshSoon(); });
+$("#b-shutdown").onclick = async () => { if (confirm("Stop the simulation, finalize any open recording and close DroneGuard?")) { await api("/api/shutdown", {}); document.body.innerHTML = "<p style='padding:40px'>DroneGuard has been shut down. You can close this tab.</p>"; } };
+async function loadBackend() { const b = await api("/api/backend"); $("#backend").value = b.default; const p = b.gazebo.problems; $("#backend-note").innerHTML = p.length ? "Gazebo backend not ready on this machine: " + p.map(esc).join("; ") + ". Run scripts/setup_gazebo_harmonic.sh once." : "Gazebo backend ready (" + esc(b.gazebo.world.split("/").pop()) + (b.gazebo.gui ? ", 3D window opens with the simulation" : "") + ")."; }
 
 // ---------------------------------------------------------------- feed
 function logLine(t, text) { const el = $("#log"); el.insertAdjacentHTML("afterbegin", `<div>${clock(t)}  ${esc(text)}</div>`); while (el.children.length > 300) el.lastChild.remove(); }
@@ -269,4 +304,4 @@ function connect() {
   };
   ws.onclose = () => setTimeout(connect, 1500);
 }
-(async () => { await refresh(); $("#scenario").innerHTML = Object.entries(S.scenarios).map(([k, v]) => `<option value="${k}">${esc(v.title)} - sim clock ${v.sim_local_time}</option>`).join(""); connect(); setInterval(refresh, 3000); })();
+(async () => { await refresh(); $("#scenario").innerHTML = Object.entries(S.scenarios).map(([k, v]) => `<option value="${k}">${esc(v.title)} - sim clock ${v.sim_local_time}</option>`).join(""); connect(); setInterval(refresh, 3000); loadBackend(); })();
