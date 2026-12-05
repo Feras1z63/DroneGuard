@@ -1,0 +1,8 @@
+# OPTIONAL overlay, loaded only when the operator ticks "allow guided flight to cross the fence",
+# or when a mission that must cross a limit declares it.
+# DEVIATION FROM THE APPROVED BASELINE (change request CR5, approval pending).
+# The fence itself is unchanged: enabled, report-only (FENCE_ACTION 0), 120 m / 150 m.
+# ArduCopter's separate "stop at fence" avoidance would otherwise stop a guided climb about
+# 2 m below the limit, which makes a manual violation impossible in simulation.
+# Baseline value is 3 (bit 0 stop-at-fence + bit 1 proximity). Only bit 0 is cleared.
+AVOID_ENABLE 2

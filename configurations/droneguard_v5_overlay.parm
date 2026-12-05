@@ -1,0 +1,11 @@
+# DroneGuard V5 overlay, loaded after DroneGuard_Baseline_4.6.3.param (never edits that file).
+# Only telemetry stream rates of the C1 evidence link (SERIAL1) are set here, so the recorder
+# can stay strictly read-only. No flight, fence, logging or EKF parameter is changed.
+SR1_POSITION 10
+SR1_EXT_STAT 2
+SR1_EXTRA2 2
+SR1_EXTRA3 2
+SR1_RAW_SENS 2
+SR1_RC_CHAN 0
+# EXTRA1 carries SIMSTATE (simulator truth). It stays off on the evidence link.
+SR1_EXTRA1 0
