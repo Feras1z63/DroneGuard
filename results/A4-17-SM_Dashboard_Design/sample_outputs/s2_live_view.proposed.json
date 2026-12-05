@@ -1,0 +1,60 @@
+{
+  "status": "proposed_ui_fixture_not_backend_contract",
+  "data_provenance": {
+    "kind": "synthetic_example",
+    "note": "Illustrative frozen view, not an experiment or live output."
+  },
+  "mission_id": "MSN-DEMO-S2-001",
+  "run_id": "RUN-DEMO-S2-001",
+  "telemetry": {
+    "source_id": "RUN-DEMO-S2-001:jsonl",
+    "message_type": "GLOBAL_POSITION_INT",
+    "field": "relative_alt",
+    "sample_index": 420,
+    "received_time_utc_example": "10:15:42",
+    "reported_relative_altitude_m": 132,
+    "illustrative_altitude_limit_m": 120,
+    "reported_home_distance_m": 82,
+    "illustrative_radius_m": 150
+  },
+  "freshness": {
+    "display": "Stale",
+    "sample_age_s": 8,
+    "threshold_status": "pending approval"
+  },
+  "alerts": [
+    {
+      "display": "Reported altitude above limit",
+      "kind": "warning",
+      "decision": null
+    },
+    {
+      "display": "Telemetry freshness degraded",
+      "kind": "proposed_status",
+      "decision": null
+    }
+  ],
+  "verification": {
+    "decision_output": null,
+    "trust_output": null,
+    "display": "Not issued / Not reported"
+  },
+  "audit_examples": [
+    {
+      "time_utc_example": "10:16:01",
+      "actor": "demo-reviewer",
+      "role": "reviewer",
+      "resource": "Evidence metadata",
+      "backend_result": "Allowed",
+      "audit_id": "AUD-DEMO-01"
+    },
+    {
+      "time_utc_example": "10:16:10",
+      "actor": "demo-operator",
+      "role": "operator",
+      "resource": "Raw evidence export",
+      "backend_result": "Denied",
+      "audit_id": "AUD-DEMO-02"
+    }
+  ]
+}
