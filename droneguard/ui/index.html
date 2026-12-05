@@ -25,6 +25,7 @@
   <button data-page="lab">Security Lab</button>
   <button data-page="evaluation">Evaluation</button>
   <button data-page="history">Flight History</button>
+  <button id="b-shutdown" title="Stop the simulation, finalize any open recording and close DroneGuard">Shut down</button>
 </nav>
 <div id="banner"></div>
 <main>
@@ -35,14 +36,18 @@
     <div class="card"><h3>Relative altitude <small>(120 m limit)</small></h3>
       <canvas id="altchart" width="520" height="200"></canvas>
       <div class="tiles" id="tiles"></div>
-      <h3>Camera</h3><div class="novideo">Video source unavailable in SITL-only mode (no Gazebo camera). No footage is shown or simulated.</div></div>
+      <h3>Camera <small id="cam-note"></small></h3><div id="camera"><div class="novideo">No camera source. Video needs the Gazebo backend; no footage is shown or simulated without it.</div></div></div>
     <div class="card controls"><h3>Simulation</h3>
+      <div class="row"><select id="backend"><option value="sitl">Backend: ArduCopter SITL only (no 3D view, no camera)</option>
+          <option value="gazebo">Backend: Gazebo 3D + camera + ArduCopter SITL</option></select></div>
+      <div id="backend-note" class="muted"></div>
       <div class="row"><select id="clock">
           <option value="simulation|19:00">Simulation clock 19:00 (inside window)</option>
           <option value="simulation|21:30">Simulation clock 21:30 (outside window)</option>
           <option value="simulation|17:55">Simulation clock 17:55 (before window)</option>
           <option value="real|">Real time</option></select>
         <label class="chk"><input type="checkbox" id="labmode"> Security Lab session</label></div>
+      <div class="row"><label class="chk"><input type="checkbox" id="labclock"> Security Lab: start the vehicle clock at 19:00 whatever clock is authorised above (vehicle-clock tampering test)</label></div>
       <div class="row"><label class="chk"><input type="checkbox" id="crossing"> Allow manual guided flight to cross the fence (AVOID_ENABLE=2 overlay; deviation from the approved baseline, recorded with the flight)</label></div>
       <div class="row"><button id="b-start" class="primary">Start simulation</button><button id="b-stop">Stop / reset</button></div>
       <h3>Automated mission</h3>
@@ -78,13 +83,26 @@
 <section id="page-lab" class="page">
   <div class="grid two">
     <div class="card"><h3>Live injections <small>(only in a Security Lab session; each button changes bytes or transport, never sends an alert)</small></h3>
-      <div class="row wrap">
-        <button data-lab="modify_committed_bytes">Modify recorded evidence before checkpoint</button>
-        <button data-lab="delete_committed_segment">Delete an anchored telemetry segment</button>
-        <button data-lab="truncate_recording">Truncate the open recording</button>
+      <div class="row">Evidence source for the file tests: <select id="lab-source"><option value="telemetry">telemetry</option><option value="video">video (Gazebo sessions)</option></select></div>
+      <h4>Before the checkpoint is sent</h4><div class="row wrap">
+        <button data-lab="modify_committed_bytes" data-src="1">Modify committed bytes</button>
+        <button data-lab="delete_committed_block" data-src="1">Delete a committed block</button>
+        <button data-lab="delete_open_segment" data-src="1">Delete the segment being recorded</button>
+        <button data-lab="truncate_recording" data-src="1">Truncate the recording</button></div>
+      <h4>Checkpoint signed, server unreachable</h4><div class="row wrap">
         <button data-lab="server_disconnect">Disconnect checkpoint server</button>
-        <button data-lab="server_reconnect">Reconnect checkpoint server</button>
-      </div><div id="lab-live"></div></div>
+        <button data-lab="delete_pending_segment" data-src="1">Delete a segment awaiting its receipt</button>
+        <button data-lab="server_reconnect">Reconnect checkpoint server</button></div>
+      <h4>After the receipt</h4><div class="row wrap">
+        <button data-lab="delete_committed_segment" data-src="1">Delete an anchored segment</button></div>
+      <h4>Before the collector <small>(telemetry link; forged frames are validly signed)</small></h4><div class="row wrap">
+        <button data-lab="telemetry_blackout_start">Start telemetry blackout</button>
+        <button data-lab="telemetry_blackout_stop">Stop telemetry blackout</button>
+        <button data-lab="evidence_link_drop">Drop the evidence link</button>
+        <button data-lab="telemetry_forge_altitude" data-args='{"delta_m":100,"duration_s":0.5}'>Forge +100 m altitude step (0.5 s)</button>
+        <button data-lab="telemetry_forge_altitude" data-args='{"delta_m":100,"duration_s":8,"ramp_mps":5}'>Forge +100 m plausible ramp</button>
+        <button data-lab="telemetry_forge_altitude" data-args='{"delta_m":-40,"duration_s":60,"ramp_mps":5}'>Forge -40 m plausible ramp (hide altitude)</button></div>
+      <div id="lab-live"></div></div>
     <div class="card"><h3>Offline controlled cases <small>(isolated copy of a finished flight)</small></h3>
       <div class="row"><select id="lab-flight"></select><select id="lab-kind"></select><button id="b-derive" class="primary">Create case and verify</button></div>
       <div id="lab-offline"></div></div>

@@ -60,6 +60,11 @@ class Recorder(threading.Thread):
         self._gap_open: dict | None = None
         self.arm_events: list[dict] = []
         self.statustexts: list[dict] = []
+        self.companions: list = []      # other evidence sources that share checkpoint boundaries (video)
+        self.tap = None                 # optional bytes -> bytes stage in front of the collector (Security Lab only)
+        self._sock = None
+        self.link_losses: list[dict] = []
+        self.reconnects = 0
         self.live = {"armed": False, "mode": None, "lat": None, "lon": None, "rel_alt_mm": None, "alt_msl_mm": None,
                      "ground_speed_cmps": None, "vz_cmps": None, "hdg_cdeg": None, "home": None, "home_source": None,
                      "dist_home_mm": None, "gps_fix": None, "sats": None, "ekf_flags": None,
@@ -74,6 +79,8 @@ class Recorder(threading.Thread):
         self.writer = SegmentWriter(seg, self.journal, self.cfg.block_interval_ms)
         self.segments.append(seg)
         self.monitor.watch(seg)
+        for companion in self.companions:
+            companion.open(seq)
         self.bus.emit("segment_opened", {"source": "telemetry", "segment": seq, "segment_id": seg.segment_id,
                                          "start_utc_ms": seg.start_utc_ms})
 
@@ -87,8 +94,12 @@ class Recorder(threading.Thread):
                                             "size": commitment["size"], "sha256": commitment["sha256"],
                                             "records": seg.records, "blocks": commitment["blocks"],
                                             "finalize_ms": round((time.perf_counter() - t0) * 1000, 3)})
-        self.cp.checkpoint([seg], start_utc_ms=seg.start_utc_ms, end_utc_ms=seg.end_utc_ms, final=final,
-                           extra_entries=extra_entries)
+        others = [x for x in (companion.close() for companion in self.companions) if x is not None]
+        video = "present" if any(x.source == "video" for x in others) else \
+            ("no frames in this interval" if self.companions else "unavailable")
+        self.cp.checkpoint([seg] + others, start_utc_ms=seg.start_utc_ms, end_utc_ms=seg.end_utc_ms, final=final,
+                           extra_entries=extra_entries,
+                           sources={"telemetry": "present", "video": video, "onboard_bin": "post_flight_only"})
 
     def seconds_to_checkpoint(self) -> float | None:
         return None if self.next_rotation is None else max(0.0, self.next_rotation - time.monotonic())
@@ -117,6 +128,7 @@ class Recorder(threading.Thread):
         if sock is None:
             return
         self.connected = True
+        self._sock = sock
         self.t0_mono = self.last_rx_mono = time.monotonic()
         self.next_rotation = self.t0_mono + self.interval
         with self._lock:
@@ -126,17 +138,33 @@ class Recorder(threading.Thread):
                                             "interval_s": self.interval, "signing_expected": self.signing_expected})
         try:
             while not self._stop_evt.is_set():
-                try:
-                    data = sock.recv(8192)
-                    if not data:
-                        raise ConnectionError("evidence link closed by the simulator")
-                except socket.timeout:
-                    data = b""
-                except OSError as error:
-                    self.end_reason = f"evidence link lost: {error}"
-                    self.bus.emit("security_alert", {"alert": "RECORDING_INTERRUPTED", "detected_utc_ms": now_ms(),
-                                                     "detail": str(error), "mechanism": "evidence link monitor"})
-                    break
+                data, lost = b"", None
+                if self._sock is None:                       # link was lost: keep trying, recording stays open
+                    try:
+                        self._sock = socket.create_connection(("127.0.0.1", self.cfg.recorder_port), timeout=0.5)
+                        self._sock.settimeout(0.25)
+                        self.reconnects += 1
+                        self.bus.emit("log", {"level": "info", "text": "evidence link reconnected"})
+                    except OSError:
+                        self._stop_evt.wait(0.5)
+                else:
+                    try:
+                        data = self._sock.recv(8192)
+                        if not data:
+                            lost = "evidence link closed by the remote end"
+                    except socket.timeout:
+                        data = b""
+                    except OSError as error:
+                        lost = f"evidence link lost: {error}"
+                    if lost:
+                        try:
+                            self._sock.close()
+                        except OSError:
+                            pass
+                        self._sock = None
+                        self.link_losses.append({"utc_ms": now_ms(), "reason": lost})
+                if data and self.tap is not None:
+                    data = self.tap(data)
                 mono = time.monotonic()
                 with self._lock:
                     if data:
@@ -144,24 +172,42 @@ class Recorder(threading.Thread):
                             self._gap_open["end_utc_ms"] = now_ms()
                             self.writer.seg.gaps.append(self._gap_open)
                             self.bus.emit("security_alert", dict(self._gap_open, alert="RECORDING_INTERRUPTED",
-                                                                 status="resolved"))
+                                                                 status="resolved",
+                                                                 gap_ms=self._gap_open["end_utc_ms"] - self._gap_open["start_utc_ms"]))
                             self._gap_open = None
                         self.last_rx_mono = mono
                         for frame, status, msg in self.reader.feed(data):
                             self._record(frame, status, msg)
-                    elif (mono - self.last_rx_mono) * 1000 > GAP_MS and not self._gap_open:
-                        self._gap_open = {"start_utc_ms": now_ms() - GAP_MS, "segment": self.writer.seg.seq}
-                        self.bus.emit("security_alert", {"alert": "RECORDING_INTERRUPTED", "status": "active",
-                                                         "detected_utc_ms": now_ms(), "segment": self.writer.seg.seq,
-                                                         "mechanism": "no bytes on the evidence link for 2 s",
-                                                         "detail": "telemetry stopped arriving"})
+                    elif not self._gap_open and (lost or (mono - self.last_rx_mono) * 1000 > GAP_MS):
+                        start = now_ms() - (0 if lost else GAP_MS)
+                        self._gap_open = {"start_utc_ms": start, "segment": self.writer.seg.seq}
+                        self.bus.emit("security_alert", {
+                            "alert": "RECORDING_INTERRUPTED", "status": "active", "detected_utc_ms": now_ms(),
+                            "segment": self.writer.seg.seq, "segment_id": self.writer.seg.segment_id,
+                            "last_record_utc_ms": start, "phase": "before_checkpoint_submission",
+                            "mechanism": "evidence link monitor (connection lost)" if lost
+                            else "evidence link monitor (no bytes for 2 s)",
+                            "detail": lost or "telemetry stopped arriving",
+                            "eligible": True,
+                            "effect": "records already committed stay eligible; the gap is recorded and the armed "
+                                      "period may no longer be fully covered (C5 coverage)"})
                     if mono >= self.next_rotation:
                         self._finalize_current(final=False)
                         self._open_segment()
                         self.next_rotation += self.interval
         finally:
             try:
-                sock.close()
+                if self._sock is not None:
+                    self._sock.close()
+            except OSError:
+                pass
+
+    def drop_link(self):
+        """Close the evidence-link socket from outside (Security Lab); the recorder then reconnects by itself."""
+        sock = self._sock
+        if sock is not None:
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
             except OSError:
                 pass
 
@@ -225,6 +271,10 @@ class Recorder(threading.Thread):
         if self.is_alive():
             self.join(timeout=5)
         with self._lock:
+            if self._gap_open and self.writer is not None:
+                self._gap_open["end_utc_ms"] = now_ms()
+                self.writer.seg.gaps.append(self._gap_open)
+                self._gap_open = None
             if self.writer is not None:
                 self._finalize_current(final=True, extra_entries=extra_entries)
         self.monitor.check_once()
@@ -244,8 +294,16 @@ class Recorder(threading.Thread):
                              "status": s.status, "findings": list(s.findings)} for s in self.segments],
                "mavlink_counters": dict(self.reader.counts), "records": self.record_index,
                "signing_expected": self.signing_expected, "arm_events": self.arm_events,
+               "link_losses": self.link_losses, "reconnects": self.reconnects,
+               "video_segments": [{"seq": v.seq, "segment_id": v.segment_id, "frames": v.records,
+                                   "start_utc_ms": v.start_utc_ms, "end_utc_ms": v.end_utc_ms,
+                                   "size": v.final["size"] if v.final else None,
+                                   "sha256": v.final["sha256"] if v.final else None, "gaps": v.gaps,
+                                   "status": v.status, "findings": list(v.findings)}
+                                  for c in self.companions for v in c.segments],
                "home": self.live["home"], "home_source": self.live["home_source"],
                "monitor": {"cycles": self.monitor.cycles, "last_cycle_ms": round(self.monitor.last_cycle_ms, 3),
+                           "max_cycle_ms": round(self.monitor.max_cycle_ms, 3),
                            "interval_ms": self.cfg.monitor_interval_ms, "block_interval_ms": self.cfg.block_interval_ms}}
         path = self.dir / "metadata" / "recording_session.json"
         path.parent.mkdir(parents=True, exist_ok=True)

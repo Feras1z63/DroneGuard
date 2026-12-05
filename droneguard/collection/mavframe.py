@@ -41,8 +41,8 @@ def sign_frame(frame_wo_sig: bytes, secret: bytes, link_id: int, timestamp: int)
 class FrameReader:
     """Splits a byte stream into MAVLink frames and classifies each one."""
 
-    def __init__(self, secret: bytes | None):
-        self.secret = secret
+    def __init__(self, secret: bytes | None, filter_sim_truth: bool = True):
+        self.secret, self.filter_sim_truth = secret, filter_sim_truth
         self.buf = bytearray()
         self.streams: dict[tuple, int] = {}
         self.local_ts = 0
@@ -107,6 +107,9 @@ class FrameReader:
                 continue
             frame = bytes(buf[:total])
             del buf[:total]
+            if not self.filter_sim_truth:            # splitter mode (Security Lab tap): frames pass unchanged
+                yield frame, None, None
+                continue
             if msgid in SIM_TRUTH_IDS:
                 self.counts["sim_truth_filtered"] += 1
                 continue

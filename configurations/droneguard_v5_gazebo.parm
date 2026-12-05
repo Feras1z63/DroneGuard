@@ -1,0 +1,23 @@
+# DroneGuard V5 Gazebo overlay, loaded after the approved baseline and the V5 stream-rate overlay
+# (never edits DroneGuard_Baseline_4.6.3.param). Used only when the simulation backend is Gazebo.
+# The ardupilot_gazebo Iris model is an X-frame quadcopter; the SITL-only backend uses the "+" model.
+# Only the frame geometry is set here. The precision-landing and rangefinder entries of ArduPilot's
+# gazebo-iris.parm are deliberately not copied: they are not needed and would be further deviations.
+FRAME_CLASS 1
+FRAME_TYPE 1
+# The upstream iris_with_gimbal model drives its camera gimbal from servo outputs 9-11. Left unconfigured,
+# those outputs sit at their minimum and the camera hangs at an extreme angle, so the gimbal is set up as
+# in the plugin's own config/gazebo-iris-gimbal.parm (servo mount, same angle ranges) and parked in its
+# neutral position: level, looking forward and 30 degrees down. No RC channel is assigned to it.
+MNT1_TYPE 1
+MNT1_PITCH_MAX 45
+MNT1_PITCH_MIN -135
+MNT1_ROLL_MAX 30
+MNT1_ROLL_MIN -30
+MNT1_YAW_MAX 160
+MNT1_YAW_MIN -160
+MNT1_DEFLT_MODE 1
+MNT1_NEUTRAL_Y -30
+SERVO9_FUNCTION 8
+SERVO10_FUNCTION 7
+SERVO11_FUNCTION 6

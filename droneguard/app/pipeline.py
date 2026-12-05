@@ -10,6 +10,7 @@ import json
 import time
 from pathlib import Path
 
+from ..baselines import adapters as C9
 from ..config import REPO, now_ms
 from ..decisions.engine import VARIANTS, decide
 from ..integrity.verify import verify_flight
@@ -54,13 +55,25 @@ def analyse(flight_dir, trust, export: dict | None, *, flight_id: str | None = N
             decisions[variant] = decide(d, policy, verification, variant)
         timing[f"decision_{variant}_ms"] = round((time.perf_counter() - t1) * 1000, 1)
     bins = sorted((d / "raw" / "onboard").glob("*.BIN"))
-    baselines = {"single_log_a3": a3_single_log(bins[0] if bins else None),
-                 "mission_planner": {"status": "not_available", "detail": "adapter not implemented in this increment"},
-                 "gryphon": {"status": "not_available", "detail": "adapter not implemented in this increment"}}
+    a3 = a3_single_log(bins[0] if bins else None)
+    c9 = C9.collect(d, a3, run_id=flight_id or d.name, mission_id=(policy or {}).get("mission_id", "unknown"),
+                    bin_path=bins[0] if bins else None)
+    baselines = {"single_log_a3": a3, "c9": c9,
+                 "mission_planner": {k: v for k, v in c9["mission_planner"].items() if k != "result"},
+                 "gryphon": {k: v for k, v in c9["gryphon"].items() if k != "result"}}
+    video = [x for x in verification["segments"] if x["source"] == "video"]
+    video_summary = {"segments": len(video), "verified": sum(x["result"] == "VERIFIED" for x in video),
+                     "not_verified": {x["segment_id"]: x["result"] for x in video if x["result"] != "VERIFIED"},
+                     "status": "no video evidence in this flight" if not video else
+                     "all video segments match their anchored digests" if all(x["result"] == "VERIFIED" for x in video)
+                     else "video evidence integrity FAILED for the listed segments",
+                     "role": "visual record only: video is integrity-protected but is not an input to the three "
+                             "rule decisions"}
     timing["total_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     report = {"schema": "droneguard.flight_report/0.4.0-a5", "flight_id": flight_id or d.name, "evidence_dir": d.name,
               "mode": mode, "generated_utc_ms": now_ms(), "verification": verification, "decisions": decisions,
               "variant_labels": {k: v["label"] for k, v in VARIANTS.items()}, "baselines": baselines,
+              "video": video_summary,
               "processing": timing,
               "limitations": [
                   "All sources originate from one simulated flight controller; agreement shows recording "
@@ -80,3 +93,40 @@ def analyse(flight_dir, trust, export: dict | None, *, flight_id: str | None = N
         for variant, doc in decisions.items():
             (d / "decisions" / f"decision_{variant}.json").write_text(json.dumps(doc, indent=1))
     return report
+
+
+# ---------------------------------------------------------------- offline controlled cases (Security Lab)
+EXPECTED_FINDING = {"video_segment_modified": "HASH_MISMATCH", "video_segment_deleted": "MISSING_EVIDENCE",
+                    "video_frame_removed": "HASH_MISMATCH", "bin_single_field": "HASH_MISMATCH", "bin_coherent": "HASH_MISMATCH",
+                    "tlm_bin_coherent": "HASH_MISMATCH", "tlm_segment_modified": "HASH_MISMATCH",
+                    "tlm_segment_deleted": "MISSING_EVIDENCE", "bin_missing": "MISSING_EVIDENCE",
+                    "no_receipts": "MISSING_RECEIPT", "wrong_key": "POLICY_NOT_TRUSTED"}
+
+
+def derived_case_report(cfg, client, materials, parent: str, kind: str) -> dict:
+    """Copy a finished flight into the isolated lab folder, apply one manipulation to the copy and run the
+    unchanged C4-C7 pipeline on it. The parent flight is never modified."""
+    from ..core import keys as K
+    from ..lab import inject as LAB
+    try:
+        meta = json.loads((cfg.flight_dir(parent) / "metadata" / "flight.json").read_text())
+    except (OSError, ValueError):
+        meta = None
+    if meta is None or kind not in LAB.CASES:
+        raise ValueError("unknown flight or case kind")
+    case, record = LAB.derive_case(cfg, parent, kind, materials.mavlink_secret)
+    export, trust = None, materials.verifier_trust
+    if kind != "no_receipts":
+        status, export = client.call("GET", f"/sessions/{meta['session_id']}/receipts")
+        export = export if status == 200 else None
+    if kind == "wrong_key":
+        trust = K.TrustStore()
+        trust.pin("custodian", K.SigningKey.generate())
+        trust.pin("server", K.SigningKey.generate())
+    rep = analyse(case, trust, export, flight_id=parent, mode="offline - derived copy of preserved evidence")
+    found = {f["code"] for f in rep["verification"]["findings"]}
+    rep["lab"] = {"record": record, "expected_finding": EXPECTED_FINDING[kind],
+                  "test_outcome": "PASSED - expected finding detected" if EXPECTED_FINDING[kind] in found
+                  else "FAILED - expected finding not detected", "findings": sorted(found)}
+    (case / "reports" / "flight_report.json").write_text(json.dumps(rep, indent=1))
+    return rep

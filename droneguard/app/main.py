@@ -10,14 +10,18 @@ import asyncio
 import csv
 import io
 import json
+import os
+import signal
+import threading
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from ..core import keys as K
+from ..evaluation import expected as EXP
 from ..evaluation import metrics as MET
 from ..evaluation import reference as REF
 from ..lab import inject as LAB
@@ -25,11 +29,6 @@ from . import pipeline
 from .orchestrator import Orchestrator
 
 UI = Path(__file__).resolve().parent.parent / "ui"
-EXPECTED_FINDING = {"bin_single_field": "HASH_MISMATCH", "bin_coherent": "HASH_MISMATCH",
-                    "tlm_bin_coherent": "HASH_MISMATCH", "tlm_segment_modified": "HASH_MISMATCH",
-                    "tlm_segment_deleted": "MISSING_EVIDENCE", "bin_missing": "MISSING_EVIDENCE",
-                    "no_receipts": "MISSING_RECEIPT", "wrong_key": "POLICY_NOT_TRUSTED"}
-
 
 def create_api(cfg) -> FastAPI:
     orch = Orchestrator(cfg)
@@ -83,11 +82,27 @@ def create_api(cfg) -> FastAPI:
         return guard(lambda: (orch.start_simulation(body.get("clock_mode", "simulation"),
                                                     body.get("sim_local_time", "19:00"),
                                                     bool(body.get("lab_mode")),
-                                                    fence_crossing=bool(body.get("fence_crossing"))), {"ok": True})[1])
+                                                    fence_crossing=bool(body.get("fence_crossing")),
+                                                    lab_vehicle_clock=body.get("lab_vehicle_clock") or None,
+                                                    backend=body.get("backend") or None),
+                      {"ok": True})[1])
 
     @app.post("/api/sim/stop")
     def sim_stop():
         return guard(lambda: (orch.stop_simulation(), {"ok": True})[1])
+
+    @app.post("/api/shutdown")
+    def shutdown():
+        """Stop everything from the interface (the launcher shortcut runs without a terminal)."""
+        def later():
+            time.sleep(0.5)
+            try:
+                orch.stop_simulation()                 # an open recording is finalized first
+            except Exception:
+                pass
+            os.kill(os.getpid(), signal.SIGTERM)
+        threading.Thread(target=later, daemon=True).start()
+        return {"ok": True, "detail": "DroneGuard is shutting down"}
 
     @app.post("/api/flight/{name}")
     def flight(name: str, body: dict | None = None):
@@ -98,8 +113,44 @@ def create_api(cfg) -> FastAPI:
         return guard(lambda: (orch.run_scenario(scenario), {"ok": True})[1])
 
     @app.post("/api/lab/live/{action}")
-    def lab_live(action: str):
-        return guard(lambda: {"ok": True, "injection": orch.lab(action)})
+    def lab_live(action: str, body: dict | None = None):
+        return guard(lambda: {"ok": True, "injection": orch.lab(action, **(body or {}))})
+
+    @app.get("/api/backend")
+    def backend():
+        """Which simulation backends can start on this machine (the Gazebo problem list is empty when ready)."""
+        return {"default": cfg.sim_backend, "sitl": {"ready": cfg.sitl_binary.is_file()},
+                "gazebo": {"problems": orch.gazebo.preflight(), "world": str(orch.gazebo.world()),
+                           "gui": cfg.gazebo_gui, "environment": cfg.gazebo_env}}
+
+    @app.get("/api/video/stream")
+    async def video_stream():
+        """Live camera: the newest recorded frame as Motion-JPEG. Nothing is shown without a real camera source."""
+        if orch.video is None:
+            return JSONResponse({"error": "no camera source in this session"}, status_code=404)
+
+        async def frames():
+            last = None
+            while orch.video is not None:
+                jpeg = orch.video.latest_jpeg
+                if jpeg is not None and jpeg is not last:
+                    last = jpeg
+                    yield (b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(jpeg)).encode()
+                           + b"\r\n\r\n" + jpeg + b"\r\n")
+                await asyncio.sleep(0.05)
+        return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame")
+
+    @app.get("/api/flights/{flight_id}/video/{name}")
+    def video_segment(flight_id: str, name: str):
+        """A recorded video segment exactly as stored (Motion-JPEG; plays in VLC or ffplay)."""
+        path = cfg.flight_dir(flight_id) / "raw" / "video" / Path(name).name
+        if not path.is_file():
+            return JSONResponse({"error": "no such video segment"}, status_code=404)
+        return FileResponse(path, media_type="video/x-motion-jpeg", filename=f"{flight_id}_{path.name}")
+
+    @app.get("/api/lab/actions")
+    def lab_actions():
+        return LAB.LIVE_ACTIONS
 
     # ---- history, reports, offline lab, evaluation -------------------------
     def flight_dirs():
@@ -168,26 +219,8 @@ def create_api(cfg) -> FastAPI:
     @app.post("/api/lab/derive")
     def lab_derive(body: dict):
         def run():
-            parent, kind = body["flight_id"], body["kind"]
-            meta = load(cfg.flight_dir(parent) / "metadata" / "flight.json")
-            if meta is None or kind not in LAB.CASES:
-                raise ValueError("unknown flight or case kind")
-            case, record = LAB.derive_case(cfg, parent, kind, orch.m.mavlink_secret)
-            export, trust = None, orch.m.verifier_trust
-            if kind != "no_receipts":
-                status, export = orch.client.call("GET", f"/sessions/{meta['session_id']}/receipts")
-                export = export if status == 200 else None
-            if kind == "wrong_key":
-                trust = K.TrustStore()
-                trust.pin("custodian", K.SigningKey.generate())
-                trust.pin("server", K.SigningKey.generate())
-            rep = pipeline.analyse(case, trust, export, flight_id=parent, mode="offline - derived copy of preserved evidence")
-            found = {f["code"] for f in rep["verification"]["findings"]}
-            rep["lab"] = {"record": record, "expected_finding": EXPECTED_FINDING[kind],
-                          "test_outcome": "PASSED - expected finding detected" if EXPECTED_FINDING[kind] in found
-                          else "FAILED - expected finding not detected", "findings": sorted(found)}
-            (case / "reports" / "flight_report.json").write_text(json.dumps(rep, indent=1))
-            rep["evaluation"] = reference_block(parent)
+            rep = pipeline.derived_case_report(cfg, orch.client, orch.m, body["flight_id"], body["kind"])
+            rep["evaluation"] = reference_block(body["flight_id"])
             return rep
         return guard(run)
 
@@ -198,7 +231,13 @@ def create_api(cfg) -> FastAPI:
             truth = (ref or {}).get("rule_breached") or {}
             decisions = dict(rep["decisions"])
             a3 = rep["baselines"]["single_log_a3"]
-            entry = {"case": case, "parent": parent, "kind": kind, "truth": truth, "outcomes": {},
+            objective = None
+            if kind == "live flight":
+                meta = load(cfg.flight_dir(case) / "metadata" / "flight.json") or {}
+                objective = EXP.check_objective(meta.get("scenario"), ref, (meta.get("clock") or {}).get("mode", "simulation"))
+            entry = {"case": case, "parent": parent, "kind": kind, "truth": truth, "outcomes": {}, "objective": objective,
+                     "reason_codes": {v: {r: x.get("reason_code") for r, x in doc["rules"].items()}
+                                      for v, doc in decisions.items()},
                      "integrity": rep["verification"]["summary"]["evidence_integrity"],
                      "test_outcome": (rep.get("lab") or {}).get("test_outcome")}
             for variant, doc in decisions.items():
@@ -236,7 +275,30 @@ def create_api(cfg) -> FastAPI:
                 overhead.append({"flight_id": d.name, "checkpoints": rep["checkpoint_metrics"],
                                  "processing": rep["processing"], "landing_to_decision_ms": rep.get("landing_to_decision_ms"),
                                  "rule_alert_latency_ms": [a["detection_latency_ms"] for a in rep["live_alerts"]["rule_alerts"]]})
+        flights = []
+        for d in flight_dirs():
+            rep, meta = load(d / "reports" / "flight_report.json"), load(d / "metadata" / "flight.json") or {}
+            if not rep:
+                continue
+            session = load(d / "metadata" / "recording_session.json") or {}
+            injections = []
+            try:
+                lines = (cfg.home_path / "lab" / "records" / f"{d.name}__live.jsonl").read_text().splitlines()
+                injections = [json.loads(line) for line in lines]
+            except (OSError, ValueError):
+                pass
+            segs = session.get("segments") or []
+            ref = REF.load_reference(cfg.reference_dir(d.name)) or {}
+            upstream = {"telemetry_forge_altitude", "telemetry_blackout_start", "evidence_link_drop", "vehicle_clock_tamper"}
+            flights.append({"flight_id": d.name, "lab_mode": bool(meta.get("lab_mode")), "truth": ref.get("rule_breached"),
+                            "rule_alerts": rep["live_alerts"]["rule_alerts"],
+                            "security_alerts": rep["live_alerts"]["security_alerts"], "injections": injections,
+                            "monitor_cycles": (session.get("monitor") or {}).get("cycles"),
+                            "recording_ms": (segs[-1]["end_utc_ms"] - segs[0]["start_utc_ms"]) if segs else 0,
+                            "forged": any(i["action"] in upstream for i in injections)})
         return {"definitions": MET.__doc__, "metrics": MET.score(rows), "cases": cases, "overhead": overhead,
+                "alert_quality": MET.alert_quality(flights, LAB.CONSEQUENCES),
+                "alert_quality_definitions": MET.alert_quality.__doc__,
                 "note": "Derived cases share their parent's flight and are not independent samples. "
                         "Simulation reference truth is used only here."}
 

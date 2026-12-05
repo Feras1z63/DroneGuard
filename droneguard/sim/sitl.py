@@ -25,7 +25,8 @@ class Sitl:
     def __init__(self, cfg):
         self.cfg, self.proc, self.run_dir, self.cmd = cfg, None, None, None
 
-    def start(self, run_dir: Path, start_time_unix: int | None = None, extra_defaults=()) -> list[str]:
+    def start(self, run_dir: Path, start_time_unix: int | None = None, extra_defaults=(), model: str = "+") -> list[str]:
+        """model "+" = built-in quadcopter physics (SITL only); "JSON" = physics from Gazebo (ArduPilotPlugin)."""
         if not self.cfg.sitl_binary.is_file():
             raise FileNotFoundError(f"SITL binary not found: {self.cfg.sitl_binary}")
         self.stop()
@@ -33,7 +34,7 @@ class Sitl:
         work.mkdir(parents=True, exist_ok=True)
         defaults = ",".join(str(p) for p in (self.cfg.copter_defaults, Path(self.cfg.param_file),
                                              Path(self.cfg.overlay_param_file), *extra_defaults))
-        cmd = [str(self.cfg.sitl_binary), "--model", "+", "--speedup", str(self.cfg.sim_speedup), "--slave", "0",
+        cmd = [str(self.cfg.sitl_binary), "--model", model, "--speedup", str(self.cfg.sim_speedup), "--slave", "0",
                "--defaults", defaults, "--sim-address=127.0.0.1", "-I0", "--home", self.cfg.home_location]
         if start_time_unix is not None:
             cmd += ["--start-time", str(int(start_time_unix))]
