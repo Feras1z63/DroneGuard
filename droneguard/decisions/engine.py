@@ -20,6 +20,7 @@ from pathlib import Path
 
 from ..core.policy import policy_hash, window_check
 from ..trust import sources as S
+from ..trust.clock import assess_clock
 
 VARIANTS = {
     "B0": {"integrity": False, "crosslog": False, "other": False, "sources": ("onboard_bin",),
@@ -175,6 +176,26 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
 
     # ---- trust states ----------------------------------------------------
     trust = doc["trust_state"]
+
+    gazebo_clock = (
+        variant == "B3"
+        and clock.get("mode") == "simulation"
+        and clock.get("reference") == "gazebo"
+    )
+
+    if gazebo_clock:
+        trust["clock"] = assess_clock(
+            d,
+            clock,
+            ver["segments"],
+            th["c5_clock_offset_tolerance_ms"]
+        )
+
+        if not ver.get("session", {}).get("complete"):
+            trust["clock"] = _state(
+                UNK,
+                "Session chain is incomplete"
+            )
     for name, src in srcs.items():
         t = trust[name] = {"present": src["present"], "notes": src["notes"], "counts": src["counts"]}
         if name == "telemetry":
@@ -192,7 +213,31 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
             t["late_segments"] = {k: v["anchoring"] for k, v in tel_segs.items() if v["anchoring"] != "on_time"}
             off, rxv = src["clock_offset_ms"], src["aux"].get("rx_minus_vehicle_ms", [])
             declared = clock.get("declared_offset_s", 0) * 1000
-            if off is None or not rxv:
+            if gazebo_clock:
+                assessment = trust["clock"]
+
+                if assessment["state"] != SAT:
+                    t["collection_time"] = assessment
+
+                elif off is None or not rxv:
+                    t["collection_time"] = _state(
+                        UNK,
+                        "No eligible vehicle clock mapping"
+                    )
+
+                elif late or not tel_segs:
+                    t["collection_time"] = _state(
+                        UNK,
+                        "Armed interval evidence not anchored on time"
+                    )
+
+                else:
+                    t["collection_time"] = _state(
+                        UNK,
+                        "Clock agreement established; armed-period coverage validation pending"
+                    )
+
+            elif off is None or not rxv:
                 t["collection_time"] = _state(UNK, "no SYSTEM_TIME reference in eligible telemetry")
             else:
                 observed = -sorted(rxv)[len(rxv) // 2]
