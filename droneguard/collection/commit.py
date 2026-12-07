@@ -195,7 +195,7 @@ class EvidenceMonitor(threading.Thread):
         self.interval = interval_ms / 1000
         self.on_finding = on_finding
         self.segments: list[Segment] = []
-        self._stop = threading.Event()
+        self._stop_evt = threading.Event()
         self.cycles = 0
         self.last_cycle_ms = self.max_cycle_ms = 0.0
         self._turn = 0
@@ -255,11 +255,11 @@ class EvidenceMonitor(threading.Thread):
         self.max_cycle_ms = max(self.max_cycle_ms, self.last_cycle_ms)
 
     def run(self):
-        while not self._stop.wait(self.interval):
+        while not self._stop_evt.wait(self.interval):
             try:
                 self.check_once()
             except Exception:
                 pass
 
     def stop(self):
-        self._stop.set()
+        self._stop_evt.set()

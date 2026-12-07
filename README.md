@@ -25,7 +25,7 @@ Read this first:
 | Item | Version | Notes |
 |---|---|---|
 | OS | Ubuntu 24.04, natively or under WSL2 | |
-| Python | 3.12 (Ubuntu 24.04 default), with `python3-venv` | Flights were run on 3.12 only. On Python 3.13 the unit tests pass but the vehicle link never becomes ready (a method name in `droneguard/sim/vehicle.py` collides with `threading.Thread` internals of 3.13) |
+| Python | 3.12 (Ubuntu 24.04 default) or 3.13, with `python3-venv` | Flights were run on both |
 | ArduPilot | ArduCopter 4.6.3, commit `92b0cd78`, built for SITL | Expected at `~/ardupilot`; set `DG_ARDUPILOT` if it is elsewhere. The binary used is `<ardupilot>/build/sitl/bin/arducopter` |
 | Python packages | pinned in `requirements-v5.txt` | fastapi 0.165.2, uvicorn 0.55.0, cryptography 51.0.1, pymavlink 2.4.50, pillow 13.0.0, pytest 9.2.0, httpx 0.29.0 |
 | Gazebo (optional) | Gazebo Harmonic, `ardupilot_gazebo` at `f116b035` | Only for the 3D backend with camera and video evidence: `docs/GAZEBO_INTEGRATION.md` |
