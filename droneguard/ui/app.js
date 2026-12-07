@@ -16,6 +16,25 @@ function refreshSoon() { clearTimeout(refreshTimer); refreshTimer = setTimeout(r
 async function refresh() {
   S = await api("/api/status"); live(S); renderAlerts(); renderEvidence(); renderLabLive();
   if (S.report_ready && S.flight && shownReport !== S.flight.flight_id && S.state === "COMPLETED") loadReport(S.flight.flight_id, false);
+  // D6: after Stop / reset there is no active session. The flight that just ended is offered once, as a stored report.
+  const lc = S.last_completed;
+  if (!S.flight && lc && lc.report_available && offeredLast !== lc.flight_id) { offeredLast = lc.flight_id; if (shownReport !== lc.flight_id) loadReport(lc.flight_id, false); }
+  reportContext();
+}
+let offeredLast = null;
+// D6: a displayed report is a current-session result only while its flight is the active, completed session.
+function reportContext() {
+  const el = $("#report-context");
+  if (!el || !S) return;
+  const id = el.dataset.flight, stored = el.dataset.kind;
+  const current = !stored && S.flight && S.flight.flight_id === id && S.state === "COMPLETED";
+  const last = !stored && !S.flight && S.last_completed && S.last_completed.flight_id === id;
+  el.className = current ? "muted" : "alarm sec";
+  el.textContent = current ? "Current session: this flight has just been completed."
+    : stored === "reverification" ? "Re-verification result (saved as a new report; the report written when the flight was finalized is unchanged). Not a current-session decision."
+    : stored === "case" ? "Security Lab case derived from a stored flight. Not a current-session decision."
+    : last ? "Stored report of the last completed flight. No session is active: this is not a current-session decision."
+    : "Stored report from Flight History. Not the current session.";
 }
 
 // ---------------------------------------------------------------- navigation
@@ -191,8 +210,10 @@ function renderReport(rep) {
     <td>${b.single_log_a3.status === "executed" ? badge(k === "operating_time" ? "N/A" : b.single_log_a3[k], k === "operating_time" ? "na" : null) : badge("N/A", "na")}</td>
     ${["B0", "B1", "B2", "B3"].map((x) => `<td>${ruleCell(rep.decisions[x].rules[k])}</td>`).join("")}
     <td>${c9cell(b, "mission_planner", k)}</td><td>${c9cell(b, "gryphon", k)}</td><td>${ev && ev.rule_breached ? (ev.rule_breached[k] == null ? "-" : ev.rule_breached[k] ? "rule breached" : "not breached") : "-"}</td></tr>`).join("");
-  $("#report").innerHTML = `<div class="card"><h3>Flight ${esc(rep.flight_id)} <small>${esc(rep.mode)}${rep.evidence_dir !== rep.flight_id ? " - case " + esc(rep.evidence_dir) : ""}</small></h3>
-    <div class="kv2"><span>Evidence integrity</span><span>${badge(v.summary.evidence_integrity)} ${v.summary.verified}/${v.summary.segments} segments verified; session ${v.session.complete ? "complete" : "INCOMPLETE"}; policy ${v.policy.bound_to_run ? "verified and bound to this run" : "NOT TRUSTED"}</span>
+  $("#report").innerHTML = `<div class="card"><h3>Flight ${esc(rep.flight_id)} <small>${esc(rep.mode === "live" ? "report written when the flight was finalized" : rep.mode)}${rep.evidence_dir !== rep.flight_id ? " - case " + esc(rep.evidence_dir) : ""}</small></h3>
+    <div id="report-context" data-flight="${esc(rep.flight_id)}" data-kind="${rep.reverification ? "reverification" : rep.evidence_dir !== rep.flight_id ? "case" : ""}" style="margin:6px 0"></div>
+    <div class="kv2"><span>Receipts taken from</span><span>${esc(v.summary.basis || (v.session.server_export === "available" ? "live checkpoint server export" : "no receipts available"))}${rep.reverification && rep.reverification.saved_as ? " - saved as " + esc(rep.reverification.saved_as) : ""}</span>
+    <span>Evidence integrity</span><span>${badge(v.summary.evidence_integrity)} ${v.summary.verified}/${v.summary.segments} segments verified; session ${v.session.complete ? "complete" : "INCOMPLETE"}; policy ${v.policy.bound_to_run ? "verified and bound to this run" : "NOT TRUSTED"}</span>
     <span>Mission outcome</span><span>${badge(d.mission)} (Violation if any rule is; Compliant only if all three are)</span>
     <span>Clock</span><span>${esc((d.clock || {}).mode === "simulation" ? "SIMULATION CLOCK, declared offset " + d.clock.declared_offset_s + " s" : "real time")}</span>
     <span>Landing to final decision</span><span>${rep.landing_to_decision_ms ? (rep.landing_to_decision_ms / 1000).toFixed(1) + " s" : "-"} (verification ${rep.processing.c4_verification_ms} ms)</span>
@@ -211,7 +232,7 @@ function renderReport(rep) {
     <div class="card" style="margin-top:12px"><h3>Limitations</h3><ul>${rep.limitations.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 }
 let shownReport = null;
-async function loadReport(id, jump = true) { const rep = await api("/api/flights/" + id); if (!rep.error) { shownReport = id; renderReport(rep); if (jump) show("decisions"); } }
+async function loadReport(id, jump = true) { const rep = await api("/api/flights/" + id); if (!rep.error) { shownReport = id; renderReport(rep); reportContext(); if (jump) show("decisions"); } }
 
 // ---------------------------------------------------------------- lab, evaluation, history
 function renderLabLive() {
@@ -232,7 +253,7 @@ $("#b-derive").onclick = async () => {
   const rep = await api("/api/lab/derive", { flight_id: $("#lab-flight").value, kind: $("#lab-kind").value });
   if (rep.error) { $("#lab-offline").innerHTML = `<p>${esc(rep.error)}</p>`; return; }
   $("#lab-offline").innerHTML = `<p>${badge(rep.lab.test_outcome.split(" ")[0])} ${esc(rep.lab.test_outcome)}. Findings: ${esc(rep.lab.findings.join(", "))}. The full result is on the Verification &amp; Decisions page.</p>`;
-  renderReport(rep);
+  renderReport(rep); reportContext();
 };
 async function loadEval() {
   const e = await api("/api/evaluation"), r = (x) => (x.value == null ? "N/A" : (x.value * 100).toFixed(1) + "%") + ` <span class="muted">(${x.numerator}/${x.denominator})</span>`;
@@ -267,10 +288,10 @@ async function loadHistory() {
   const flights = await api("/api/flights");
   $("#history").innerHTML = `<div class="card"><h3>Flights</h3><table><tr><th>Flight</th><th>Started</th><th>Scenario</th><th>Clock</th><th>Interval</th><th>Altitude / Geofence / Time</th><th>Evidence integrity</th><th></th></tr>` +
     flights.map((f) => `<tr><td class="mono">${esc(f.flight_id)}${f.lab_mode ? " [lab]" : ""}</td><td>${stamp(f.started_utc_ms)}</td><td>${esc(f.scenario || "manual")}</td><td>${esc(f.clock || "-")}</td><td>${f.interval_s} s</td>
-      <td>${f.rules ? Object.values(f.rules).map((o) => badge(o)).join(" ") : badge("no report", "pending")}</td><td>${f.integrity ? badge(f.integrity) : "-"}</td><td>${f.mission ? `<button onclick="loadReport('${esc(f.flight_id)}')">Open</button> <button onclick="reverify('${esc(f.flight_id)}')">Re-verify (offline)</button>` : ""}</td></tr>`).join("") + "</table></div>";
+      <td>${f.rules ? Object.values(f.rules).map((o) => badge(o)).join(" ") : badge("no report", "pending")}</td><td>${f.integrity ? badge(f.integrity) : "-"}</td><td>${f.mission ? `<button onclick="loadReport('${esc(f.flight_id)}')">Open</button> <button onclick="reverify('${esc(f.flight_id)}')" title="Runs C4-C7 again on the stored evidence. Uses the checkpoint server if it answers, otherwise the signed receipts kept with the evidence. Saved as a new report; the original is not changed.">Re-verify (stored evidence)</button>` : ""}</td></tr>`).join("") + "</table></div>";
 }
 
-async function reverify(id) { const rep = await api("/api/flights/" + id + "/reverify", {}); if (rep.error) alert(rep.error); else { shownReport = id; renderReport(rep); show("decisions"); } }
+async function reverify(id) { const rep = await api("/api/flights/" + id + "/reverify", {}); if (rep.error) alert(rep.error); else { shownReport = id; renderReport(rep); reportContext(); show("decisions"); } }
 
 // ---------------------------------------------------------------- actions
 const result = (r) => $("#cmdresult").textContent = r.ok === false ? "Refused: " + r.error : r.confirmed ? `Confirmed by vehicle: armed=${r.confirmed.armed}, mode=${r.confirmed.mode}, altitude=${(r.confirmed.rel_alt ?? 0).toFixed(1)} m` : "OK";

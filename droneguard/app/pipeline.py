@@ -13,6 +13,7 @@ from pathlib import Path
 from ..baselines import adapters as C9
 from ..config import REPO, now_ms
 from ..decisions.engine import VARIANTS, decide
+from ..integrity.preserved import BASIS, preserved_export, preserved_session_id
 from ..integrity.verify import verify_flight
 
 
@@ -92,6 +93,76 @@ def analyse(flight_dir, trust, export: dict | None, *, flight_id: str | None = N
         (d / "decisions").mkdir(exist_ok=True)
         for variant, doc in decisions.items():
             (d / "decisions" / f"decision_{variant}.json").write_text(json.dumps(doc, indent=1))
+    return report
+
+
+# ---------------------------------------------------------------- re-verification of a finished flight (D9)
+REVERIFY_MODES = {"server_export": "re-verification of preserved evidence against the live checkpoint server export",
+                  "preserved_local": "offline re-verification of preserved evidence from the signed receipts kept "
+                                     "with it (checkpoint server not consulted)",
+                  "none": "re-verification of preserved evidence WITHOUT receipts (no server export, no preserved "
+                          "receipts): nothing can be treated as anchored"}
+
+
+def reverify(flight_dir, trust, client, *, source: str = "auto", save: bool = True) -> dict:
+    """Run C4-C7 again on a finished flight and save the result as a new timestamped report.
+
+    The session is looked up with the identifier from the server-signed grant; unsigned metadata is not
+    used to find or to verify anything. Files written when the flight was finalized
+    (reports/flight_report.json, verification/anchoring_verification.json, decisions/) are never touched.
+    """
+    if source not in ("auto", "server", "preserved"):
+        raise ValueError("source must be auto, server or preserved")
+    d = Path(flight_dir)
+    if not (d / "metadata").is_dir():
+        raise ValueError("unknown flight")
+    export, attempts = None, []
+    if source in ("auto", "server"):
+        session_id = preserved_session_id(d, trust)
+        if session_id is None:
+            attempts.append("server: no valid server-signed session grant to look the session up with")
+        else:
+            try:
+                status, body = client.call("GET", f"/sessions/{session_id}/receipts")
+                if status == 200:
+                    export = body
+                else:
+                    attempts.append(f"server: answered {status} for this session")
+            except ConnectionError as error:
+                attempts.append(f"server: not reachable ({error})")
+    if export is None and source in ("auto", "preserved"):
+        export = preserved_export(d)
+        if export is None:
+            attempts.append("preserved: no session grant kept with the evidence")
+    report = analyse(d, trust, export, mode="re-verification", save=False)
+    basis = report["verification"]["session"]["receipt_source"]
+    report["mode"] = REVERIFY_MODES[basis]
+    original = None
+    try:
+        original = json.loads((d / "reports" / "flight_report.json").read_text())
+    except (OSError, ValueError):
+        pass
+    for key in ("flight", "live_alerts", "checkpoint_metrics", "landing_to_decision_ms", "session_end"):
+        if original and key in original:
+            report[key] = original[key]            # facts of the flight itself, not re-derived here
+    stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(report["generated_utc_ms"] / 1000))
+    name = f"flight_report_{stamp}_{report['generated_utc_ms'] % 1000:03d}_{basis}.json"
+    report["reverification"] = {
+        "requested_source": source, "receipt_source": basis, "basis": BASIS[basis], "attempts": attempts,
+        "server_log_available": basis == "server_export",
+        "original_report": "reports/flight_report.json (unchanged)" if original else "none found",
+        "original_evidence_integrity": original and original["verification"]["summary"]["evidence_integrity"],
+        "saved_as": f"reports/reverification/{name}" if save else None}
+    if basis == "preserved_local":
+        report["limitations"] = report["limitations"] + [
+            "Offline basis: the receipts were read from the evidence folder and verified with the pinned server "
+            "key. The server's log of rejected submissions and incidents was not available, and it was not "
+            "confirmed that the server still holds the same record."]
+    if save:
+        folder = d / "reports" / "reverification"
+        folder.mkdir(parents=True, exist_ok=True)
+        with open(folder / name, "x") as handle:               # "x": never replaces an existing file
+            handle.write(json.dumps(report, indent=1))
     return report
 
 

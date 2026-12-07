@@ -23,6 +23,7 @@ from pathlib import Path
 
 from ..core import keys as K
 from ..core.canonical import digest, file_sha256
+from .preserved import BASIS, SOURCE as PRESERVED
 
 RESULTS = ("VERIFIED", "HASH_MISMATCH", "INVALID_SIGNATURE", "UNKNOWN_SIGNER", "MISSING_EVIDENCE",
            "MISSING_RECEIPT", "INVALID_RECEIPT", "BROKEN_CHAIN", "REPLAY_DETECTED", "PENDING", "UNKNOWN", "ERROR",
@@ -121,7 +122,11 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
     anchored = {c["seq"]: c for c in (server_export or {}).get("checkpoints", [])}
     g_ok = (bool(grant) and trust.check(grant, "server") == "VALID" and grant["payload"].get("flight_id") == fid
             and grant["payload"].get("type") == "session_grant")
-    out["session"].update(server_export="available" if server_export else "unavailable",
+    receipt_source = "none" if not server_export else (
+        PRESERVED if server_export.get("source") == PRESERVED else "server_export")
+    out["session"].update(server_export="available" if receipt_source == "server_export" else
+                          "not consulted" if receipt_source == PRESERVED else "unavailable",
+                          receipt_source=receipt_source,
                           grant="VERIFIED" if g_ok else ("MISSING" if not grant else "INVALID_RECEIPT"),
                           session_id=grant["payload"]["session_id"] if grant else None,
                           end="MISSING",                    # decided after the chain walk (terminal checkpoint)
@@ -281,7 +286,8 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
         if path.is_file() and rel not in seen_segments:
             finding("UNEXPECTED_EVIDENCE", segment_id=rel, detail="file is not listed in any checkpoint")
     results = [s["result"] for s in out["segments"]]
-    out["summary"] = {"segments": len(results), "verified": results.count("VERIFIED"),
+    out["summary"] = {"basis": BASIS[receipt_source],
+                      "segments": len(results), "verified": results.count("VERIFIED"),
                       "not_verified": len(results) - results.count("VERIFIED"),
                       "evidence_integrity": "VERIFIED" if results and all(r == "VERIFIED" for r in results)
                       and bound and out["session"]["complete"] else "FAILED" if any(
