@@ -8,6 +8,13 @@ anchored. Three results are kept apart everywhere:
 Trusted inputs: the pinned trust store (custodian + server public keys) and the server's own
 export. Public keys found inside the evidence folder are never used. A verification error is
 reported as ERROR, never as success.
+
+A valid signature never establishes a binding on its own (A5-02-FZ). Independently of what the
+server accepted at submission time, this module recomputes:
+  * the checkpoint's policy hash against the custodian-signed run authorisation;
+  * the anchor link (previous receipt digest and nonce) against the receipt chain;
+  * the session-end receipt: object type, session, flight, last sequence, the terminal
+    checkpoint digest, and end_digest against the collector's signed session-end request.
 """
 from __future__ import annotations
 
@@ -19,7 +26,55 @@ from ..core.canonical import digest, file_sha256
 
 RESULTS = ("VERIFIED", "HASH_MISMATCH", "INVALID_SIGNATURE", "UNKNOWN_SIGNER", "MISSING_EVIDENCE",
            "MISSING_RECEIPT", "INVALID_RECEIPT", "BROKEN_CHAIN", "REPLAY_DETECTED", "PENDING", "UNKNOWN", "ERROR",
-           "FAILED_BEFORE_SUBMISSION")
+           "FAILED_BEFORE_SUBMISSION", "POLICY_MISMATCH")
+END_STATES = ("VERIFIED", "MISSING", "INVALID", "UNBOUND")
+
+
+def _payload(env) -> dict:
+    p = env.get("payload") if isinstance(env, dict) else None
+    return p if isinstance(p, dict) else {}
+
+
+def check_session_end(end, requests, trust: K.TrustStore, collector_pub, *, flight_id: str, session_id,
+                      terminal_seq, terminal_digest) -> tuple[str, dict, str]:
+    """Validate the session-end receipt. Returns (state, checks, detail).
+
+    VERIFIED  every binding holds;
+    MISSING   no end receipt;
+    INVALID   a binding is contradicted (wrong object, other session/flight, other last sequence,
+              other terminal checkpoint, end_digest of another request, bad signature);
+    UNBOUND   the receipt is well-formed but the collector's signed session-end request is not
+              available, so end_digest cannot be recomputed (sessions closed before A5-02-FZ).
+    Only VERIFIED lets a session count as complete; completeness additionally needs every
+    checkpoint anchored and the terminal checkpoint marked final (decided by the caller).
+    """
+    if not end:
+        return "MISSING", {}, "no session-end receipt"
+    e = _payload(end)
+    checks = {"server_signature": trust.check(end, "server") == "VALID",
+              "type": e.get("type") == "session_end_receipt",
+              "session_id": session_id is not None and e.get("session_id") == session_id,
+              "flight_id": e.get("flight_id") == flight_id,
+              "last_seq": terminal_seq is not None and e.get("last_seq") == terminal_seq}
+    if "last_checkpoint_digest" in e:        # receipts issued from A5-02-FZ on name the terminal checkpoint
+        checks["receipt_terminal_digest"] = terminal_digest is not None and e["last_checkpoint_digest"] == terminal_digest
+    request = next((r for r in requests if r and digest(_payload(r)) == e.get("end_digest")), None)
+    if request is None:
+        checks["end_digest"] = False if any(requests) else None
+    else:
+        q = _payload(request)
+        checks["end_digest"] = True
+        checks["request_signature"] = bool(collector_pub) and K.verify_envelope(request, collector_pub)
+        checks["request_binding"] = (q.get("type") == "session_end" and q.get("session_id") == session_id
+                                     and q.get("flight_id") == flight_id and q.get("last_seq") == terminal_seq
+                                     and terminal_digest is not None
+                                     and q.get("last_checkpoint_digest") == terminal_digest)
+    failed = [k for k, v in checks.items() if v is False]
+    if failed:
+        return "INVALID", checks, "failed: " + ", ".join(failed)
+    if checks["end_digest"] is None:
+        return "UNBOUND", checks, "session-end request unavailable: end_digest cannot be recomputed"
+    return "VERIFIED", checks, ""
 
 
 def _load(path: Path):
@@ -49,6 +104,7 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
     bound = (p_status == "VALID" and a_status == "VALID"
              and auth["payload"]["policy_hash"] == digest(policy["payload"])
              and auth["payload"]["flight_id"] == fid)
+    auth_hash = auth["payload"].get("policy_hash") if auth and a_status == "VALID" else None
     out["policy"] = {"signature": p_status, "run_authorisation": a_status, "bound_to_run": bool(bound),
                      "policy_hash": digest(policy["payload"]) if policy else None,
                      "clock": auth["payload"]["clock"] if auth and a_status == "VALID" else None}
@@ -63,30 +119,34 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
     local = {int(p.stem.split("_")[1]): _load(p) for p in sorted((d / "checkpoints").glob("cp_*.json"))}
     grant = (server_export or {}).get("grant")
     anchored = {c["seq"]: c for c in (server_export or {}).get("checkpoints", [])}
-    g_ok = bool(grant) and trust.check(grant, "server") == "VALID" and grant["payload"].get("flight_id") == fid
+    g_ok = (bool(grant) and trust.check(grant, "server") == "VALID" and grant["payload"].get("flight_id") == fid
+            and grant["payload"].get("type") == "session_grant")
     out["session"].update(server_export="available" if server_export else "unavailable",
                           grant="VERIFIED" if g_ok else ("MISSING" if not grant else "INVALID_RECEIPT"),
                           session_id=grant["payload"]["session_id"] if grant else None,
-                          end="VERIFIED" if (server_export or {}).get("end") and
-                          trust.check(server_export["end"], "server") == "VALID" else "MISSING",
+                          end="MISSING",                    # decided after the chain walk (terminal checkpoint)
                           server_rejections=(server_export or {}).get("rejections", []),
                           incidents=len((server_export or {}).get("incidents", [])))
     if not server_export:
         finding("MISSING_RECEIPT", detail="server export unavailable; nothing can be treated as anchored")
     for rej in out["session"]["server_rejections"]:
-        if rej["code"] in ("REPLAY_DETECTED", "CONFLICTING_CHECKPOINT", "BROKEN_CHAIN", "SEQUENCE_GAP"):
+        if rej["code"] in ("REPLAY_DETECTED", "CONFLICTING_CHECKPOINT", "BROKEN_CHAIN", "SEQUENCE_GAP",
+                           "BAD_RECEIPT_LINK", "POLICY_MISMATCH", "END_MISMATCH"):
             finding(rej["code"], detail=rej["detail"], where="server log", received_ms=rej["received_ms"])
 
     prev_cp = digest(grant["payload"]) if g_ok else None
     prev_rc = prev_cp
+    prev_nonce = grant["payload"].get("nonce") if g_ok else None
     chain_ok, seqs = True, sorted(set(local) | set(anchored))
     seen_segments: set[str] = set()
     last_final = False
+    terminal = {"seq": None, "digest": None, "final": False}      # newest checkpoint the server anchored
     for seq in seqs:
         env_local, a = local.get(seq), anchored.get(seq)
         env = a["checkpoint"] if a else env_local
         cp = {"seq": seq, "signature": "UNKNOWN", "chain": "UNKNOWN", "receipt": "MISSING_RECEIPT",
-              "anchoring": "unanchored", "server_received_utc_ms": None}
+              "anchoring": "unanchored", "server_received_utc_ms": None, "policy": "UNKNOWN",
+              "anchor_link": "UNKNOWN"}
         if env is None:
             continue
         payload = env["payload"]
@@ -101,7 +161,9 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
         if a:
             r = a["receipt"]
             rp = r.get("payload", {})
-            r_ok = (trust.check(r, "server") == "VALID" and rp.get("checkpoint_digest") == cp_digest
+            terminal = {"seq": seq, "digest": cp_digest, "final": bool(payload.get("final"))}
+            r_ok = (trust.check(r, "server") == "VALID" and rp.get("type") == "receipt"
+                    and rp.get("checkpoint_digest") == cp_digest
                     and rp.get("seq") == seq and rp.get("session_id") == payload.get("session_id")
                     and rp.get("flight_id") == fid)
             cp["receipt"] = "VERIFIED" if r_ok else "INVALID_RECEIPT"
@@ -114,7 +176,23 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                     cp["chain"] = "VERIFIED" if link_ok and chain_ok else "BROKEN_CHAIN"
                 if not link_ok:
                     finding("BROKEN_CHAIN", seq=seq, detail="previous checkpoint or receipt digest does not match")
-                prev_cp, prev_rc = cp_digest, digest(rp)
+                # anchor link, recomputed here rather than taken from the server's acceptance
+                link = payload.get("anchor_link") or {}
+                if not chain_ok:                       # an earlier receipt is unusable: nothing to compare with
+                    a_ok = True
+                elif link.get("type") == "receipt":    # built on the previous receipt: digest and nonce must be its own
+                    a_ok = (prev_rc is not None and link.get("digest") == prev_rc
+                            and link.get("nonce") == prev_nonce and rp["anchoring_status"] in ("on_time", "late"))
+                    cp["anchor_link"] = "VERIFIED" if a_ok else "BAD_RECEIPT_LINK"
+                else:                                  # built during an outage: only valid if labelled as such
+                    a_ok = rp["anchoring_status"] == "after_reconnect"
+                    cp["anchor_link"] = "NONE_AFTER_RECONNECT" if a_ok else "BAD_RECEIPT_LINK"
+                if not a_ok:
+                    cp["chain"] = "BROKEN_CHAIN"
+                    finding("BAD_RECEIPT_LINK", seq=seq,
+                            detail="anchor link does not match the previous receipt's digest and nonce, "
+                                   "or contradicts the receipt's anchoring status")
+                prev_cp, prev_rc, prev_nonce = cp_digest, digest(rp), rp.get("next_nonce")
             else:
                 finding("INVALID_RECEIPT", seq=seq)
                 chain_ok = False
@@ -123,9 +201,16 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
             chain_ok = False
         if cp["signature"] != "VALID":
             finding(cp["signature"], seq=seq)
-        if payload.get("flight_id") != fid or (grant and payload.get("session_id") != grant["payload"]["session_id"]):
+        if (payload.get("type") != "checkpoint" or payload.get("seq") != seq or payload.get("flight_id") != fid
+                or (grant and payload.get("session_id") != grant["payload"]["session_id"])):
             cp["chain"] = "REPLAY_DETECTED"
-            finding("REPLAY_DETECTED", seq=seq, detail="checkpoint carries another flight or session identifier")
+            finding("REPLAY_DETECTED", seq=seq,
+                    detail="checkpoint carries another flight, session or sequence identifier")
+        if auth_hash is not None:
+            cp["policy"] = "VERIFIED" if payload.get("policy_hash") == auth_hash else "POLICY_MISMATCH"
+            if cp["policy"] != "VERIFIED":
+                finding("POLICY_MISMATCH", seq=seq,
+                        detail="checkpoint policy hash differs from the custodian-signed run authorisation")
         last_final = bool(payload.get("final"))
         out["chain"][str(seq)] = cp
 
@@ -150,6 +235,8 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                 result = "ERROR"
             elif cp["signature"] != "VALID":
                 result = cp["signature"]
+            elif cp["policy"] == "POLICY_MISMATCH":
+                result = "POLICY_MISMATCH"
             elif cp["chain"] in ("BROKEN_CHAIN", "REPLAY_DETECTED"):
                 result = cp["chain"]
             elif cp["receipt"] != "VERIFIED":
@@ -173,7 +260,20 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
     missing = [s for s in expected if s not in anchored]
     out["session"]["checkpoints_anchored"] = len(anchored)
     out["session"]["missing_checkpoints"] = missing
-    out["session"]["complete"] = bool(seqs) and not missing and last_final and out["session"]["end"] == "VERIFIED"
+    exp = server_export or {}
+    end_state, end_checks, end_detail = check_session_end(
+        exp.get("end"), [exp.get("end_request"), _load(d / "metadata" / "session_end_request.json")],
+        trust, collector_pub, flight_id=fid, session_id=grant["payload"].get("session_id") if g_ok else None,
+        terminal_seq=terminal["seq"], terminal_digest=terminal["digest"])
+    out["session"]["end"] = end_state
+    out["session"]["end_checks"] = end_checks
+    out["session"]["terminal_checkpoint"] = terminal
+    if end_state == "INVALID":
+        finding("INVALID_SESSION_END", detail=end_detail)
+    elif end_state == "UNBOUND":
+        finding("SESSION_END_UNBOUND", detail=end_detail)
+    out["session"]["complete"] = (bool(seqs) and not missing and last_final and terminal["final"]
+                                  and end_state == "VERIFIED")
     if seqs and not out["session"]["complete"]:
         finding("CHAIN_INCOMPLETE", detail="no final checkpoint / session end receipt: tail coverage is Unknown")
     for path in sorted((d / "raw").rglob("*")):
@@ -186,7 +286,8 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                       "evidence_integrity": "VERIFIED" if results and all(r == "VERIFIED" for r in results)
                       and bound and out["session"]["complete"] else "FAILED" if any(
                           r in ("HASH_MISMATCH", "MISSING_EVIDENCE", "INVALID_SIGNATURE", "BROKEN_CHAIN",
-                                "REPLAY_DETECTED", "FAILED_BEFORE_SUBMISSION", "INVALID_RECEIPT") for r in results)
+                                "REPLAY_DETECTED", "FAILED_BEFORE_SUBMISSION", "INVALID_RECEIPT",
+                                "POLICY_MISMATCH") for r in results)
                       else "INCOMPLETE"}
     return out
 
@@ -202,5 +303,6 @@ EXPLAIN = {
     "INVALID_RECEIPT": "The server receipt does not verify or is bound to another checkpoint.",
     "BROKEN_CHAIN": "The checkpoint does not link to the previous anchored checkpoint and receipt.",
     "REPLAY_DETECTED": "The checkpoint belongs to another flight or session.",
+    "POLICY_MISMATCH": "The checkpoint names a policy other than the one the custodian authorised for this run.",
     "ERROR": "Verification could not be completed; this is not a successful verification.",
 }

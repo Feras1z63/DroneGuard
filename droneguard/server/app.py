@@ -11,6 +11,13 @@ API (A4 Appendix A):
   POST /sessions/{id}/end           signed session end   -> signed end receipt
   GET  /sessions/{id}/receipts      read-only export for the evaluator / C4
 
+Bindings enforced at submission (A5-02-FZ):
+  * the policy hash named in the custodian-signed run authorisation is recorded when the session
+    opens; every checkpoint must carry exactly that hash (POLICY_MISMATCH otherwise);
+  * the session-end receipt names the terminal checkpoint digest and the digest of the collector's
+    signed session-end request, and that request is kept so that the export lets a verifier
+    recompute the binding instead of trusting the receipt's signature alone.
+
 The server stores hashes and signed documents, never evidence bytes. It records its own
 receive time; a receipt proves that these bytes' digest existed at the server by that time,
 nothing earlier. Each receipt hands out a fresh nonce; a checkpoint that embeds the previous
@@ -40,6 +47,7 @@ CREATE TABLE IF NOT EXISTS incidents(id INTEGER PRIMARY KEY AUTOINCREMENT, sessi
   envelope TEXT, ack TEXT);
 CREATE TABLE IF NOT EXISTS rejections(id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, received_ms INTEGER,
   code TEXT, detail TEXT);
+CREATE TABLE IF NOT EXISTS session_bindings(session_id TEXT PRIMARY KEY, policy_hash TEXT, end_request TEXT);
 """
 
 
@@ -64,6 +72,11 @@ def create_app(server_home, clock=None, grace_ms: int = 15_000) -> FastAPI:
     def session_row(session_id):
         return db.execute("SELECT session_id, flight_id, collector_pub, interval_ms, opened_ms, grant, grant_digest,"
                           " ended FROM sessions WHERE session_id=?", (session_id,)).fetchone()
+
+    def binding_row(session_id):
+        """(authorised policy hash, signed session-end request); absent for sessions opened before A5-02-FZ."""
+        return db.execute("SELECT policy_hash, end_request FROM session_bindings WHERE session_id=?",
+                          (session_id,)).fetchone()
 
     @app.get("/health")
     def health():
@@ -97,6 +110,8 @@ def create_app(server_home, clock=None, grace_ms: int = 15_000) -> FastAPI:
             db.execute("INSERT INTO sessions VALUES(?,?,?,?,?,?,?,NULL)",
                        (p["session_id"], p["flight_id"], collector_pub, int(p["interval_s"]) * 1000, t,
                         json.dumps(grant), digest(grant["payload"])))
+            db.execute("INSERT INTO session_bindings(session_id, policy_hash) VALUES(?,?)",
+                       (p["session_id"], auth["policy_hash"]))
             db.commit()
             return grant
 
@@ -125,6 +140,10 @@ def create_app(server_home, clock=None, grace_ms: int = 15_000) -> FastAPI:
                 return reject(session_id, "CONFLICTING_CHECKPOINT", f"seq {seq} already anchored with another digest")
             if s[7] is not None:
                 return reject(session_id, "SESSION_CLOSED")
+            bound = binding_row(session_id)
+            if bound is None or not bound[0] or p.get("policy_hash") != bound[0]:
+                return reject(session_id, "POLICY_MISMATCH",
+                              "checkpoint does not carry the policy hash authorised for this session")
             if seq != last_seq + 1:
                 return reject(session_id, "SEQUENCE_GAP", f"expected {last_seq + 1}, got {seq}")
             prev_cp = last[1] if last else s[6]
@@ -181,12 +200,16 @@ def create_app(server_home, clock=None, grace_ms: int = 15_000) -> FastAPI:
             last = db.execute("SELECT seq, checkpoint_digest FROM checkpoints WHERE session_id=? ORDER BY seq DESC"
                               " LIMIT 1", (session_id,)).fetchone()
             p = env["payload"]
+            if p.get("type") != "session_end" or p.get("flight_id") != s[1]:
+                return reject(session_id, "END_MISMATCH", "not a session-end request for this flight")
             if (last[0] if last else 0) != p.get("last_seq") or (last[1] if last else None) != p.get("last_checkpoint_digest"):
                 return reject(session_id, "END_MISMATCH", "last sequence or digest differs from the anchored chain")
             end = key.sign({"type": "session_end_receipt", "session_id": session_id, "flight_id": s[1],
-                            "last_seq": p["last_seq"], "end_digest": digest(p), "server_received_utc_ms": t,
-                            "server_key_id": key.key_id})
+                            "last_seq": p["last_seq"], "last_checkpoint_digest": p["last_checkpoint_digest"],
+                            "end_digest": digest(p), "server_received_utc_ms": t, "server_key_id": key.key_id})
             db.execute("UPDATE sessions SET ended=? WHERE session_id=?", (json.dumps(end), session_id))
+            db.execute("INSERT INTO session_bindings(session_id, end_request) VALUES(?,?) ON CONFLICT(session_id)"
+                       " DO UPDATE SET end_request=excluded.end_request", (session_id, json.dumps(env)))
             db.commit()
             return end
 
@@ -202,7 +225,10 @@ def create_app(server_home, clock=None, grace_ms: int = 15_000) -> FastAPI:
                              (session_id,)).fetchall()
             rej = db.execute("SELECT received_ms, code, detail FROM rejections WHERE session_id=? ORDER BY id",
                              (session_id,)).fetchall()
+            bound = binding_row(session_id)
             return {"session_id": session_id, "flight_id": s[1], "interval_ms": s[3], "grant": json.loads(s[5]),
+                    "authorised_policy_hash": bound[0] if bound else None,
+                    "end_request": json.loads(bound[1]) if bound and bound[1] else None,
                     "checkpoints": [{"seq": c[0], "checkpoint": json.loads(c[1]), "receipt": json.loads(c[2])}
                                     for c in cps],
                     "incidents": [{"received_ms": i[0], "report": json.loads(i[1]), "ack": json.loads(i[2])}
