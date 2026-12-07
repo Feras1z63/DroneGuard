@@ -81,7 +81,7 @@ Variants: B0 rule-only on the onboard log, B1 integrity-only, B2 cross-log-only,
 
 ## 7. Tests
 
-    .venv/bin/python -m pytest tests/unit -q                       # 48 tests, no simulator needed
+    .venv/bin/python -m pytest tests/unit -q                       # 145 tests, no simulator needed
     .venv/bin/python tests/integration/run_scenarios.py normal altitude_violation --interval 60
     .venv/bin/python tests/integration/run_experiments.py E-DEL E-TIME E-COV E-QUAL E-CONS E-CONS-HIDE clean:normal
     .venv/bin/python tests/integration/mavlink_signing_live.py --out signing.json
