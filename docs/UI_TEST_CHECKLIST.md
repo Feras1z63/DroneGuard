@@ -55,7 +55,9 @@ Tester: ________  Date: ________  Build (`git rev-parse --short HEAD`): ________
 | # | Do | Expect | OK? / note |
 |---|---|---|---|
 | F1 | Evaluation page | Rates shown with numerator / denominator; "Live alert quality" card; scenario objective column | |
-| F2 | Flight History: Open and Re-verify (offline) | Report opens; re-verification gives the same result | |
+| F2 | Flight History: Open and "Re-verify (stored evidence)" | Report opens. Re-verification shows where the receipts came from (live server export, or signed receipts kept with the evidence if the server does not answer), is saved as a new file under `reports/reverification/`, and leaves the original report unchanged. A flight recorded before the session-end binding (P1) re-verifies with end UNBOUND and session incomplete; its segments keep their results | |
+| F2b | Stop / reset after a completed flight | State IDLE; header shows no flight ID and no MAVLink status; the report on the Verification page is labelled as the stored report of the last completed flight | |
+| F2c | Start simulation, then start an automated mission | Flight History shows the mission scenario, not "manual" | |
 | F3 | Shut down | Page says DroneGuard has been shut down; `wsl.exe` no longer shows arducopter / python (Task Manager) | |
 
 ## G. Gazebo sessions
