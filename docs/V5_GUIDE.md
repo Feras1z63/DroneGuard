@@ -144,7 +144,8 @@ shortcut that starts `launch.sh` hidden; "Shut down" in the interface stops ever
 ## 9. Known limits
 
 No TLS (local simulated trust boundary); PDF export and presentation mode missing; documents are
-not yet validated against the Interfaces v0.4 schemas (file not received yet); GRYPHON and Mission
+not yet validated against the Interfaces v0.4 schemas (the v0.4 package is not in this repository; the
+A5 additions to it are listed in `docs/INTERFACES_V0.4_A5_ADDENDUM.md`); GRYPHON and Mission
 Planner are not executed by the application; the Gazebo backend, the setup script and the Windows
 shortcut have not been run on the benchmark PC yet; all evaluation data are development flights,
 not the independent pilot of the approved protocol.
