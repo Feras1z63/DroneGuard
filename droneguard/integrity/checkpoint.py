@@ -293,11 +293,24 @@ class Checkpointer:
                                          "flight_id": self.flight_id, "last_seq": self.seq,
                                          "last_checkpoint_digest": self.prev_digest, "end_reason": end_reason,
                                          "created_utc_ms": now_ms()})
+            # kept with the evidence: C4 recomputes the end receipt's end_digest from this signed request
+            atomic_write(self.dir / "metadata" / "session_end_request.json", env)
             try:
                 status, body = self.client.call("POST", f"/sessions/{self.session_id}/end", env)
-                if status == 200 and self.m.verifier_trust.check(body, "server") == "VALID":
+                b = body.get("payload", {}) if isinstance(body, dict) else {}
+                if status == 200 and (self.m.verifier_trust.check(body, "server") == "VALID"
+                                      and b.get("type") == "session_end_receipt"
+                                      and b.get("session_id") == self.session_id
+                                      and b.get("flight_id") == self.flight_id and b.get("last_seq") == self.seq
+                                      and b.get("last_checkpoint_digest") == self.prev_digest
+                                      and b.get("end_digest") == digest(env["payload"])):
                     end = body
                     atomic_write(self.dir / "receipts" / "session_end.json", body)
+                elif status == 200:
+                    self.bus.emit("security_alert", {"alert": "INVALID_SERVER_RECEIPT", "seq": self.seq,
+                                                     "detected_utc_ms": now_ms(),
+                                                     "mechanism": "session-end receipt signature / binding check",
+                                                     "detail": "end receipt is not bound to this session's end"})
             except ConnectionError:
                 pass
         self._stop.set()
