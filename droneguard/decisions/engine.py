@@ -248,11 +248,24 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
 
                     t["clock_coverage"] = clock_coverage
 
-                    t["collection_time"] = _state(
-                        UNK,
-                        "Session binding and monotonic coverage verification pending",
-                        coverage=clock_coverage
-                    )
+                    # D7: the coverage result decides. Every earlier requirement of this branch
+                    # still has to hold (session complete, clock evidence Satisfied, vehicle clock
+                    # mapping present, arm/disarm segments anchored on time).
+                    if clock_coverage["state"] == SAT:
+                        t["collection_time"] = _state(
+                            SAT,
+                            "vehicle clock agrees with the authorised Gazebo clock, matched timing "
+                            "evidence covers the armed interval, and the segments holding the arm "
+                            "and disarm events are bounded by on-time chained receipts",
+                            coverage=clock_coverage
+                        )
+                    else:
+                        t["collection_time"] = _state(
+                            UNK,
+                            "clock evidence does not cover the armed interval: "
+                            + clock_coverage["reason"],
+                            coverage=clock_coverage
+                        )
 
             elif off is None or not rxv:
                 t["collection_time"] = _state(UNK, "no SYSTEM_TIME reference in eligible telemetry")
