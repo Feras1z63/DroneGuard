@@ -34,7 +34,7 @@ class Vehicle(threading.Thread):
         self._tx = threading.Lock()
         self._acks: dict[int, list] = {}
         self._stop_evt = threading.Event()
-        self._target = None
+        self._guide_target = None
         self._last_hb = self._last_guide = 0.0
         self._signed_seen = False
         self.s = {"connected": False, "armed": False, "mode": None, "lat": None, "lon": None, "rel_alt": None,
@@ -98,7 +98,7 @@ class Vehicle(threading.Thread):
                 self.bus.emit("vehicle_event", {"event": "control_link_lost"})
                 return
             if msg is not None:
-                self._handle(msg)
+                self._on_message(msg)
             now = time.monotonic()
             if now - self._last_hb > 1.0:
                 self._last_hb = now
@@ -108,7 +108,7 @@ class Vehicle(threading.Thread):
                 self._last_guide = now
                 self._guide()
 
-    def _handle(self, msg):
+    def _on_message(self, msg):
         t, s = msg.get_type(), self.s
         if getattr(msg, "get_signed", None) and msg.get_signed():
             self._signed_seen = True
@@ -192,41 +192,41 @@ class Vehicle(threading.Thread):
     def takeoff(self, alt_m: float):
         if not self.s["armed"]:
             self.arm()
-        self._target = None
+        self._guide_target = None
         self.command(M.MAV_CMD_NAV_TAKEOFF, 0, 0, 0, 0, 0, 0, float(alt_m))
         if not self._wait(lambda: (self.s["rel_alt"] or 0) >= 0.95 * alt_m, alt_m / 1.5 + 25):
             raise CommandError(f"takeoff did not reach {alt_m} m (at {self.s['rel_alt']} m)")
 
     def land(self):
-        self._target = None
+        self._guide_target = None
         self.set_mode("LAND")
 
     def rtl(self):
-        self._target = None
+        self._guide_target = None
         self.set_mode("RTL")
 
     def hold(self):
         self._ensure_guided()
-        self._target = {"type": "vel", "frame": "ned", "v": (0.0, 0.0, 0.0), "until": time.monotonic() + 3600}
+        self._guide_target = {"type": "vel", "frame": "ned", "v": (0.0, 0.0, 0.0), "until": time.monotonic() + 3600}
 
     def nudge(self, forward=0.0, right=0.0, down=0.0, duration=3.0):
         """Body-frame velocity for a short time (manual flight buttons)."""
         self._ensure_guided()
-        self._target = {"type": "vel", "frame": "body", "v": (float(forward), float(right), float(down)),
+        self._guide_target = {"type": "vel", "frame": "body", "v": (float(forward), float(right), float(down)),
                         "until": time.monotonic() + float(duration)}
 
     def goto(self, north_m=None, east_m=None, alt_m=None, speed=8.0, vspeed=2.5):
         """Fly to a position given in metres north/east of Home and an altitude above Home."""
         self._ensure_guided()
         n, e = self.local()
-        self._target = {"type": "goto", "n": n if north_m is None else float(north_m),
+        self._guide_target = {"type": "goto", "n": n if north_m is None else float(north_m),
                         "e": e if east_m is None else float(east_m),
                         "alt": self.s["rel_alt"] if alt_m is None else float(alt_m), "speed": speed, "vspeed": vspeed,
                         "arrived": False}
 
     def wait_arrived(self, timeout: float):
-        target = self._target
-        if not self._wait(lambda: target.get("arrived") or self._target is not target, timeout):
+        target = self._guide_target
+        if not self._wait(lambda: target.get("arrived") or self._guide_target is not target, timeout):
             raise CommandError("target not reached in time")
 
     def _ensure_guided(self):
@@ -245,13 +245,13 @@ class Vehicle(threading.Thread):
         return north, east
 
     def _guide(self):
-        target, s = self._target, self.s
+        target, s = self._guide_target, self.s
         self.s["target"] = None if target is None else {k: v for k, v in target.items() if k != "until"}
         if target is None or not s["armed"] or s["mode"] != "GUIDED":
             return
         if target["type"] == "vel":
             if time.monotonic() > target["until"]:
-                self._target = {"type": "vel", "frame": "ned", "v": (0.0, 0.0, 0.0), "until": time.monotonic() + 3600}
+                self._guide_target = {"type": "vel", "frame": "ned", "v": (0.0, 0.0, 0.0), "until": time.monotonic() + 3600}
                 return
             f, r, d = target["v"]
             if target["frame"] == "body":
