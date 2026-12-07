@@ -57,6 +57,7 @@ class Orchestrator:
         self.security_alerts: list[dict] = []
         self.lab_records: list[dict] = []
         self.report = None
+        self.last_completed: dict | None = None    # what the ended session was; never shown as current (D6)
         self._armed_once = False
         self._last_ui = 0.0
         self._busy = threading.Lock()
@@ -283,9 +284,35 @@ class Orchestrator:
         """Stop everything. If a recording is open it is finalized first so that no evidence is lost."""
         if self.recorder and self.state not in ("COMPLETED", "FAILED", "IDLE", "FINALIZING_EVIDENCE", "VERIFYING"):
             self._finalize(end_reason="simulation stopped by operator")
+        if self._busy.acquire(timeout=self.FINALIZE_WAIT_S):   # a finalization started by landing finishes first
+            self._busy.release()
         self._teardown()
         self.recorder = self.cp = self.monitor = self.clock_monitor = None
+        self._clear_active_session()
         self.set_state("IDLE")
+
+    FINALIZE_WAIT_S = 180.0
+
+    def _clear_active_session(self):
+        """D6: after Stop / reset nothing of the ended session may be presented as current.
+
+        Only in-memory state is cleared. Evidence, metadata and reports on disk are not touched; the
+        ended flight stays available through Flight History, and `last_completed` names it so that the
+        interface can label its stored report as the last completed flight.
+        """
+        if self.flight:
+            self.last_completed = {"flight_id": self.flight["flight_id"], "report_available": self.report is not None,
+                                   "mission": self.report["decisions"]["B3"]["mission"] if self.report else None,
+                                   "cleared_utc_ms": now_ms()}
+        self.flight, self.report = None, None
+        self.security_alerts, self.lab_records, self._armed_once = [], [], False
+
+    def _write_flight_meta(self):
+        """Persist the descriptive (unsigned) flight metadata of the ACTIVE flight."""
+        path = self.cfg.flight_dir(self.flight["flight_id"]) / "metadata" / "flight.json"
+        tmp = path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(self.flight, indent=1))
+        tmp.replace(path)
 
     # ---- flight commands -------------------------------------------------
     def command(self, name: str, **kw):
@@ -332,7 +359,14 @@ class Orchestrator:
                             SCENARIOS[scenario].get("fence_crossing", False))
             if self.state != "READY":
                 return
+            # D8: persist the scenario before the mission runs. flight.json was written at READY, possibly
+            # by a manual "Start simulation" without a scenario; history and evaluation read that file.
+            earlier = self.flight.get("scenario")
+            if earlier and earlier != scenario:
+                self.flight.setdefault("previous_scenarios", []).append(earlier)
             self.flight["scenario"] = scenario
+            self.flight["scenario_set_utc_ms"] = now_ms()
+            self._write_flight_meta()
             try:
                 run_mission(self.vehicle, scenario, lambda text: self.bus.emit("log", {"level": "info", "text": text}))
             except Exception as error:
@@ -492,6 +526,7 @@ class Orchestrator:
                     security_alerts=self.security_alerts, lab=self.lab_records,
                     scenarios={k: {"title": v["title"], "sim_local_time": v["sim_local_time"]} for k, v in SCENARIOS.items()},
                     policy=self.m.policy, report_ready=self.report is not None,
+                    last_completed=self.last_completed,
                     key_ids={"collector": self.m.collector.key_id, "custodian": self.m.custodian.key_id},
                     backend={"default": self.cfg.sim_backend, "active": self.flight and self.flight.get("backend")})
         return view

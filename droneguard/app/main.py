@@ -163,6 +163,11 @@ def create_api(cfg) -> FastAPI:
         except (OSError, ValueError):
             return None
 
+    def scenario_of(meta: dict | None, rep: dict | None):
+        """Scenario label of a flight (descriptive, unsigned). Flights recorded before the D8 fix have it
+        only in their report when the mission was started after the simulation: read it there, write nothing."""
+        return (meta or {}).get("scenario") or ((rep or {}).get("flight") or {}).get("scenario")
+
     def reference_block(flight_id: str):
         ref = REF.load_reference(cfg.reference_dir(flight_id))
         return {"layer": "EVALUATION ONLY - simulation reference truth, never an input to decisions", "reference": ref}
@@ -172,7 +177,7 @@ def create_api(cfg) -> FastAPI:
         out = []
         for d in flight_dirs():
             meta, rep = load(d / "metadata" / "flight.json") or {}, load(d / "reports" / "flight_report.json")
-            out.append({"flight_id": d.name, "scenario": meta.get("scenario"), "lab_mode": meta.get("lab_mode"),
+            out.append({"flight_id": d.name, "scenario": scenario_of(meta, rep), "lab_mode": meta.get("lab_mode"),
                         "started_utc_ms": meta.get("started_utc_ms"), "clock": (meta.get("clock") or {}).get("label"),
                         "interval_s": meta.get("interval_s"),
                         "mission": rep and rep["decisions"]["B3"]["mission"],
@@ -189,28 +194,31 @@ def create_api(cfg) -> FastAPI:
         return rep
 
     @app.post("/api/flights/{flight_id}/reverify")
-    def reverify(flight_id: str):
-        """Offline mode: run C4-C7 again on the preserved evidence of a finished flight (nothing is re-flown)."""
+    def reverify(flight_id: str, body: dict | None = None):
+        """Run C4-C7 again on the preserved evidence of a finished flight (nothing is re-flown).
+
+        source "auto" (default): the live checkpoint server export when the server answers for this
+        session, otherwise the signed receipts preserved with the evidence; "server" / "preserved"
+        force one of the two. The result is saved as a NEW timestamped report: the report written when
+        the flight was finalized is never overwritten (D9).
+        """
         def run():
-            d = cfg.flight_dir(flight_id)
-            meta, old = load(d / "metadata" / "flight.json"), load(d / "reports" / "flight_report.json") or {}
-            if meta is None:
-                raise ValueError("unknown flight")
-            try:
-                status, export = orch.client.call("GET", f"/sessions/{meta['session_id']}/receipts")
-                export = export if status == 200 else None
-            except ConnectionError:
-                export = None
-            rep = pipeline.analyse(d, orch.m.verifier_trust, export, mode="offline re-verification of preserved evidence",
-                                   save=False)
-            for key in ("flight", "live_alerts", "checkpoint_metrics", "landing_to_decision_ms", "session_end"):
-                if key in old:
-                    rep[key] = old[key]
-            (d / "reports" / "flight_report.json").write_text(json.dumps(rep, indent=1))
-            (d / "verification" / "anchoring_verification.json").write_text(json.dumps(rep["verification"], indent=1))
+            rep = pipeline.reverify(cfg.flight_dir(flight_id), orch.m.verifier_trust, orch.client,
+                                    source=(body or {}).get("source", "auto"))
             rep["evaluation"] = reference_block(flight_id)
             return rep
         return guard(run)
+
+    @app.get("/api/flights/{flight_id}/reverifications")
+    def reverifications(flight_id: str):
+        folder = cfg.flight_dir(flight_id) / "reports" / "reverification"
+        out = []
+        for path in sorted(folder.glob("flight_report_*.json")) if folder.is_dir() else []:
+            rep = load(path) or {}
+            out.append({"file": f"reports/reverification/{path.name}", "generated_utc_ms": rep.get("generated_utc_ms"),
+                        "mode": rep.get("mode"), "reverification": rep.get("reverification"),
+                        "integrity": (rep.get("verification") or {}).get("summary", {}).get("evidence_integrity")})
+        return out
 
     @app.get("/api/lab/cases")
     def lab_kinds():
@@ -234,7 +242,8 @@ def create_api(cfg) -> FastAPI:
             objective = None
             if kind == "live flight":
                 meta = load(cfg.flight_dir(case) / "metadata" / "flight.json") or {}
-                objective = EXP.check_objective(meta.get("scenario"), ref, (meta.get("clock") or {}).get("mode", "simulation"))
+                objective = EXP.check_objective(scenario_of(meta, rep), ref,
+                                                (meta.get("clock") or {}).get("mode", "simulation"))
             entry = {"case": case, "parent": parent, "kind": kind, "truth": truth, "outcomes": {}, "objective": objective,
                      "reason_codes": {v: {r: x.get("reason_code") for r, x in doc["rules"].items()}
                                       for v, doc in decisions.items()},
