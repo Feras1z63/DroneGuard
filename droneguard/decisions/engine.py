@@ -8,9 +8,20 @@ sources -> Inconclusive;  an eligible breach beyond the margin -> Violation;  el
 coverage of the whole armed period with every value inside the limit -> Compliant;
 anything else -> Inconclusive with a reason code.
 
-Variants (A4 Table F4) share this evaluator and the signed-policy check:
-  B0 rule-only on the onboard log (primary matched control), B1 integrity-only,
-  B2 cross-log-only, B3 full DroneGuard.
+Variants (A4-14-MQ Rev7, ablation matrix) are four switch settings of this one evaluator:
+
+            rule check   integrity   cross-log   other trust gates
+    B0         ON           OFF         OFF            OFF           rule-only, primary matched control
+    B1         ON           ON          OFF            OFF           integrity-only
+    B2         ON           OFF         ON             OFF           cross-log-only
+    B3         ON           ON          ON             ON            full DroneGuard
+
+All four receive the same evidence bundle and read the same sources (telemetry and onboard log) with
+the same parser, limits, margins and units; what a variant may use is decided only by its switches
+(Rev7: "access to inputs is controlled by the variant"). The signed-policy and run-authorisation check
+is common to all four. With too little rule data every variant, B0 included, returns Inconclusive
+(INSUFFICIENT_EVIDENCE); "Insufficient data" is the native wording of the external A3 single-log
+checker only.
 This module never imports droneguard.evaluation and never reads simulator truth.
 """
 from __future__ import annotations
@@ -23,8 +34,8 @@ from ..trust import sources as S
 from ..trust.clock import assess_clock, assess_armed_coverage
 
 VARIANTS = {
-    "B0": {"integrity": False, "crosslog": False, "other": False, "sources": ("onboard_bin",),
-           "label": "Rule-only single-log baseline (strengthened, three rules)"},
+    "B0": {"integrity": False, "crosslog": False, "other": False, "sources": ("telemetry", "onboard_bin"),
+           "label": "Rule-only (matched control)"},
     "B1": {"integrity": True, "crosslog": False, "other": False, "sources": ("telemetry", "onboard_bin"),
            "label": "Integrity-only"},
     "B2": {"integrity": False, "crosslog": True, "other": False, "sources": ("telemetry", "onboard_bin"),
@@ -376,10 +387,10 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                             f"({b['samples']} consecutive samples).")
         elif not used:
             code = "INTEGRITY_FAILED" if any("integrity" in e["why"] for e in excluded) else "INSUFFICIENT_EVIDENCE"
-            r.update(outcome="Inconclusive" if variant != "B0" else "Insufficient data", reason_code=code,
+            r.update(outcome="Inconclusive", reason_code=code,
                      reason="No eligible evidence for this rule: " + "; ".join(f"{e['source']} - {e['why']}" for e in excluded))
         elif all(p is None for p in peaks.values()):
-            r.update(outcome="Inconclusive" if variant != "B0" else "Insufficient data", reason_code="INSUFFICIENT_EVIDENCE",
+            r.update(outcome="Inconclusive", reason_code="INSUFFICIENT_EVIDENCE",
                      reason="The eligible sources contain no usable measurement for this rule.")
         else:
             within = all(p is None or p <= limit for p in peaks.values())
@@ -424,7 +435,7 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
          "sources_used": used, "sources_excluded": excluded, "armed_interval_utc_ms": intervals}
     if not used:
         code = "INTEGRITY_FAILED" if any("integrity" in e["why"] for e in excluded) else "INSUFFICIENT_EVIDENCE"
-        r.update(outcome="Inconclusive" if variant != "B0" else "Insufficient data", reason_code=code,
+        r.update(outcome="Inconclusive", reason_code=code,
                  reason="No eligible evidence fixes the armed period in time: "
                         + "; ".join(f"{e['source']} - {e['why']}" for e in excluded))
     else:
