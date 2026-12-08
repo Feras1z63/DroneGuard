@@ -1,0 +1,8 @@
+case_id,rule,truth_breach,outcome,support_c,support_v
+SYN-01,altitude,false,C,true,false
+SYN-02,altitude,true,V,false,false
+SYN-03,geofence,true,V,false,true
+SYN-04,geofence,false,I,false,false
+SYN-05,altitude,false,D,false,false
+SYN-06,operating_time,false,NA,false,false
+SYN-07,operating_time,unknown,E,false,false
