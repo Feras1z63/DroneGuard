@@ -17,8 +17,8 @@ Read this first:
   data was collected.
 - Flights recorded with this repository so far are development flights. They are not the held-out
   pilot of the evaluation protocol. Thresholds are provisional until the team freeze.
-- Parts of V5 were written with an AI assistant. Those commits carry a `Co-Authored-By` trailer and
-  say so in their message.
+- V5 has mixed human and AI authorship, and the exact line-by-line split was not recorded. Who
+  committed what, and what is known about AI assistance, is in `OWNERSHIP.md`.
 
 ## 1. Requirements
 
@@ -71,7 +71,7 @@ starting. Private keys stay in the two home folders, outside the repository. Nev
 .venv/bin/python -m pytest tests/unit -q
 ```
 
-Expected: `297 passed` (one deprecation warning from the test client is normal). No simulator is
+Expected: `301 passed` (one deprecation warning from the test client is normal). No simulator is
 needed, and the tests use temporary folders and temporary keys only.
 
 ## 4. Start
@@ -141,13 +141,18 @@ git checkout <V5 branch or release tag>
 git rev-parse HEAD HEAD^{tree}                      # record both in the reproduction log
 export DG_HOME=~/dg-repro/DroneGuard-V5-Data        # DG_SERVER_HOME defaults to the folder next to it
 bash scripts/setup_v5_env.sh                        # section 2
-.venv/bin/python -m pytest tests/unit -q            # section 3: 297 passed
+.venv/bin/python -m pytest tests/unit -q            # section 3: 301 passed
 .venv/bin/python tests/integration/run_experiments.py clean:normal    # section 5
 ```
 
 Keep `DG_HOME` exported in every later command of the reproduction, including `./launch.sh`.
 A reproduction is complete when sections 3 and 5 give the expected output on the clean checkout.
 Flights from another data home cannot be verified here: this home has its own test keys.
+
+This procedure does not install ArduPilot SITL (section 1). A reproduction on a machine that already
+has SITL shows that the Python environment, the test keys and the two home folders come from the
+repository alone. It does not show that a second person can repeat it on another machine. Record
+which of the two was done.
 
 ## 7. Configuration
 
@@ -219,7 +224,7 @@ evidence, and says which. Flights recorded before the session-end binding was ad
 ## 9. Tests
 
 ```bash
-.venv/bin/python -m pytest tests/unit -q                                   # 297 tests, no simulator
+.venv/bin/python -m pytest tests/unit -q                                   # 301 tests, no simulator
 .venv/bin/python tests/integration/run_scenarios.py normal altitude_violation --interval 60
 .venv/bin/python tests/integration/run_experiments.py E-DEL E-TIME E-COV E-QUAL E-CONS E-CONS-HIDE clean:normal
 .venv/bin/python tests/integration/mavlink_signing_live.py --out signing.json
@@ -230,6 +235,17 @@ evidence, and says which. Flights recorded before the session-end binding was ad
 
 The integration runners need the SITL binary and fly in real time (2 to 7 minutes per flight).
 Hands-on interface checklist: `docs/UI_TEST_CHECKLIST.md`.
+
+The Rev7 scorer candidate is separate from the V5 suite and needs only the Python standard library:
+
+```bash
+cd tools/rev7_scorer
+python3 -m unittest -v                                               # 17 tests
+python3 rev7_metrics.py fixture.csv --out /tmp/fixture_output.json
+cmp /tmp/fixture_output.json fixture_output.json && echo MATCH
+```
+
+Nothing in V5 calls this scorer yet: `tools/rev7_scorer/README.md`.
 
 ## 10. Repository map
 
@@ -247,6 +263,15 @@ Hands-on interface checklist: `docs/UI_TEST_CHECKLIST.md`.
 | Live monitoring | `droneguard/live/monitor.py` |
 | Security Lab | `droneguard/lab/` |
 | Video evidence | `droneguard/video/` |
+| Interface contracts and schemas | `interfaces/v0.3/`, `interfaces/v0.4.0-a5/` |
+| Rev7 scorer candidate (standalone, not integrated) | `tools/rev7_scorer/` |
+
+| Record | File |
+|---|---|
+| Ownership and AI disclosure | `OWNERSHIP.md` |
+| Third-party software, licences, project licence status | `THIRD_PARTY.md` |
+| Known limitations and open findings | `docs/KNOWN_LIMITATIONS.md` |
+| Restart checklist for Semester 2 | `docs/RESTART_CHECKLIST.md` |
 
 ## 11. Rules for working in this repository
 

@@ -1,4 +1,25 @@
 # A5-02-MQ | Rev7 scorer candidate (AI-assisted development)
+
+> **Repository note (FZ, 9 December 2026).** The text below this note is MQ's original README and is
+> kept unchanged. Read it with these corrections:
+>
+> - This folder was imported into `a5-final-integration` by FZ in commit `337032a`. The sentence
+>   "Do not push before …" describes the state before that import.
+> - Five files were imported: this README, `fixture.csv`, `fixture_output.json`, `rev7_metrics.py`
+>   and `test_rev7_metrics.py`. The files `SHA256SUMS.txt`, `original_comparison.txt`,
+>   `test_output.txt` and `fixture_console.txt` named below are **not in this repository**.
+> - SHA-256 of the imported files at `337032a`:
+>   `rev7_metrics.py` `c2e9e404dea3415a48a536c68fd838c4304880db228004127129d7dd402ec155`,
+>   `test_rev7_metrics.py` `ddfbbd6dfeee7bdb6d74982d8a0209bcf28707d4100eecc7ccd47a202f310412`,
+>   `fixture.csv` `9afc12613c7b371878cae110f5f0b296e9c02abe4101670c69705e86f9662d32`,
+>   `fixture_output.json` `d9b6128c0ad340f9cc52389187c02731c86fad84a27f8af67604c9cba2d79a76`.
+> - To check the imported copy: `python3 -m unittest -v` (17 tests), then
+>   `python3 rev7_metrics.py fixture.csv --out /tmp/out.json` and
+>   `cmp /tmp/out.json fixture_output.json`.
+> - Status: standalone. Nothing in V5 calls it, and no adapter from a V5 flight report to its input
+>   rows exists yet. MQ reviewed the imported scorer and confirmed 17/17 tests passed
+>   with matching synthetic output. Personal code changes, production integration,
+>   SA security clearance and scorer-of-record approval remain **pending**.
 Date: 8 December 2026. Not an official release, not a personal MQ commit, and not a flight experiment. AI produced this independent candidate and ran its tests in a local container. MQ must review, understand, make genuine changes and run/record the tests personally; disclose AI assistance. Do not push before FZ provides the approved integration base and SA clears the exact outgoing content. No team code was modified.
 
 ## Provenance and rationale
