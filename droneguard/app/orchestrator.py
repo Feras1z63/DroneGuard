@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 
 from .. import __version__
+from ..core.build import build_identity
 from ..collection.recorder import Recorder
 from ..config import Materials, now_ms, provision
 from ..core import policy as P
@@ -149,6 +150,7 @@ class Orchestrator:
             crossing = Path(self.cfg.overlay_param_file).with_name("droneguard_v5_fence_crossing.parm")
             backend = backend or self.cfg.sim_backend
             secret = self._signing_secret()             # P4: checked before anything is started
+            build = build_identity()                    # provenance: commit and tree of the recording build
             extra, gz_cmd = ((crossing,) if fence_crossing else ()), None
             if backend == "gazebo":
                 problems = self.gazebo.preflight()
@@ -166,7 +168,8 @@ class Orchestrator:
                                        clock_reference="gazebo"
                                        if backend == "gazebo" and clock_mode == "simulation"
                                        else None,
-                                       mavlink_signing_required=bool(self.cfg.mavlink_signing))
+                                       mavlink_signing_required=bool(self.cfg.mavlink_signing),
+                                       software=build)
             vehicle_start = start_time_for(lab_vehicle_clock)[0] if lab_vehicle_clock else start_unix
             cmd = self.sitl.start(self.cfg.run_dir(fid), vehicle_start, extra, model="JSON" if backend == "gazebo" else "+")
             sitl_started = now_ms()
@@ -268,6 +271,7 @@ class Orchestrator:
         param_sha = file_sha256(self.cfg.param_file)[0] if Path(self.cfg.param_file).is_file() else None
         return {"droneguard": __version__, "python": platform.python_version(),
                 "pymavlink": getattr(pymavlink, "__version__", "2.4.50"), "cryptography": cryptography.__version__,
+                "droneguard_build": build_identity(),
                 "ardupilot_commit": commit, "baseline_param_sha256": param_sha,
                 "overlay_param_sha256": file_sha256(self.cfg.overlay_param_file)[0]}
 

@@ -13,6 +13,7 @@ from pathlib import Path
 from ..baselines import adapters as C9
 from ..config import REPO, now_ms
 from ..decisions.engine import VARIANTS, decide
+from ..core.build import build_identity
 from ..integrity.preserved import BASIS, preserved_export, preserved_session_id
 from ..integrity.verify import verify_flight
 
@@ -72,7 +73,8 @@ def analyse(flight_dir, trust, export: dict | None, *, flight_id: str | None = N
                              "rule decisions"}
     timing["total_ms"] = round((time.perf_counter() - t0) * 1000, 1)
     report = {"schema": "droneguard.flight_report/0.4.0-a5", "flight_id": flight_id or d.name, "evidence_dir": d.name,
-              "mode": mode, "generated_utc_ms": now_ms(), "verification": verification, "decisions": decisions,
+              "mode": mode, "generated_utc_ms": now_ms(), "analysis_build": build_identity(),
+              "verification": verification, "decisions": decisions,
               "variant_labels": {k: v["label"] for k, v in VARIANTS.items()}, "baselines": baselines,
               "video": video_summary,
               "processing": timing,
