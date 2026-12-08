@@ -96,8 +96,11 @@ class Recorder(threading.Thread):
                                             "records": seg.records, "blocks": commitment["blocks"],
                                             "finalize_ms": round((time.perf_counter() - t0) * 1000, 3)})
         others = [x for x in (companion.close() for companion in self.companions) if x is not None]
-        video = "present" if any(x.source == "video" for x in others) else \
-            ("no frames in this interval" if self.companions else "unavailable")
+        video = "present" if any(x.source == "video" for x in others) else (
+            "no frames in this interval" if any(
+                getattr(c, "source", None) == "video"
+                for c in self.companions
+            ) else "unavailable")
         clock = "present" if any(x.source == "clock" for x in others) else (
             "no samples in this interval" if any(
                 getattr(c, "source", None) == "clock"
