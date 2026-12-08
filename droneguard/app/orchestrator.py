@@ -148,6 +148,7 @@ class Orchestrator:
                 raise RuntimeError(f"checkpoint server is not reachable at {self.cfg.server_url}: {error}")
             crossing = Path(self.cfg.overlay_param_file).with_name("droneguard_v5_fence_crossing.parm")
             backend = backend or self.cfg.sim_backend
+            secret = self._signing_secret()             # P4: checked before anything is started
             extra, gz_cmd = ((crossing,) if fence_crossing else ()), None
             if backend == "gazebo":
                 problems = self.gazebo.preflight()
@@ -164,7 +165,8 @@ class Orchestrator:
                                        if start_unix is not None else None,
                                        clock_reference="gazebo"
                                        if backend == "gazebo" and clock_mode == "simulation"
-                                       else None)
+                                       else None,
+                                       mavlink_signing_required=bool(self.cfg.mavlink_signing))
             vehicle_start = start_time_for(lab_vehicle_clock)[0] if lab_vehicle_clock else start_unix
             cmd = self.sitl.start(self.cfg.run_dir(fid), vehicle_start, extra, model="JSON" if backend == "gazebo" else "+")
             sitl_started = now_ms()
@@ -192,7 +194,6 @@ class Orchestrator:
             live_truth = REF_LiveWriter(self.cfg.reference_dir(fid))
             self.vehicle = Vehicle(self.cfg, self.bus, on_sim_truth=live_truth.write)
             self.vehicle.connect()
-            secret = self.m.mavlink_secret if self.cfg.mavlink_signing else None
             if secret:
                 self.vehicle.setup_signing(secret)
             self.cp = Checkpointer(flight_id=fid, session_id=sid, flight_dir=fdir, materials=self.m, client=self.client,
@@ -306,6 +307,15 @@ class Orchestrator:
                                    "cleared_utc_ms": now_ms()}
         self.flight, self.report = None, None
         self.security_alerts, self.lab_records, self._armed_once = [], [], False
+
+    def _signing_secret(self):
+        """P4: the run authorisation says "required" exactly when cfg.mavlink_signing is set, so a secret must
+        exist then. Starting without one would record a flight whose telemetry can never be eligible."""
+        if not self.cfg.mavlink_signing:
+            return None
+        if not self.m.mavlink_secret:
+            raise RuntimeError("MAVLink signing is required for this run but no signing secret is provisioned")
+        return self.m.mavlink_secret
 
     def _write_flight_meta(self):
         """Persist the descriptive (unsigned) flight metadata of the ACTIVE flight."""

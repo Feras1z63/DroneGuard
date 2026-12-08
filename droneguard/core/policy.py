@@ -54,8 +54,14 @@ def policy_hash(policy: dict) -> str:
 def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_id: str,
                       clock_mode: str, declared_offset_s: int, now_ms: int,
                       simulation_start_utc_ms: int | None = None,
-                      clock_reference: str | None = None) -> dict:
+                      clock_reference: str | None = None,
+                      mavlink_signing_required: bool | None = None) -> dict:
     """Custodian-signed binding of a run to its policy, collector key and clock declaration.
+
+    mavlink_signing_required (P4): whether telemetry frames must carry a valid MAVLink signature to
+    be eligible. It is part of this signed document so that the requirement cannot be changed by
+    editing unsigned metadata. None leaves the field out (authorisations issued before P4 look
+    like that); the decision engine then treats signing as required.
 
     clock_mode "simulation" declares that the simulated vehicle clock is shifted by
     declared_offset_s from real time. The operator cannot choose the offset alone: it is
@@ -80,11 +86,29 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
         clock["reference"] = clock_reference
         clock["simulation_start_utc_ms"] = simulation_start_utc_ms
 
-    return custodian.sign({"type": "run_authorisation", "flight_id": flight_id,
-                           "mission_id": policy["mission_id"], "policy_hash": policy_hash(policy),
-                           "collector_key_id": collector_key_id,
-                           "clock": clock,
-                           "issued_utc_ms": now_ms})
+    payload = {"type": "run_authorisation", "flight_id": flight_id,
+               "mission_id": policy["mission_id"], "policy_hash": policy_hash(policy),
+               "collector_key_id": collector_key_id,
+               "clock": clock,
+               "issued_utc_ms": now_ms}
+    if mavlink_signing_required is not None:
+        payload["evidence_link"] = {"mavlink_signing": "required" if mavlink_signing_required else "not_required"}
+    return custodian.sign(payload)
+
+
+def signing_requirement(evidence_link) -> dict:
+    """What the signed run authorisation says about MAVLink signing (P4).
+
+    `evidence_link` is verification.policy.evidence_link, i.e. the object C4 took from an authorisation
+    whose signature and binding it verified, or None. Anything other than an explicit, signed
+    "not_required" means required.
+    """
+    value = (evidence_link or {}).get("mavlink_signing") if isinstance(evidence_link, dict) else None
+    if value == "not_required":
+        return {"required": False, "source": "run_authorisation"}
+    if value == "required":
+        return {"required": True, "source": "run_authorisation"}
+    return {"required": True, "source": "default_required"}
 
 
 def window_check(policy: dict, start_utc_ms: int, end_utc_ms: int) -> dict:
