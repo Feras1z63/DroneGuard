@@ -111,7 +111,8 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                      "clock": auth["payload"]["clock"] if auth and a_status == "VALID" else None,
                      # signed requirements of the run; exposed only from a valid authorisation bound to this run
                      "evidence_link": auth["payload"].get("evidence_link") if bound else None,
-                     "software": auth["payload"].get("software") if bound else None}
+                     "software": auth["payload"].get("software") if bound else None,
+                     "home": auth["payload"].get("home") if bound else None}
     if not bound:
         finding("POLICY_NOT_TRUSTED", detail=f"policy {p_status}, authorisation {a_status}")
 

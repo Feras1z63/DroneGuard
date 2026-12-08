@@ -14,7 +14,7 @@ import json
 import statistics
 from pathlib import Path
 
-from ..core.policy import haversine_mm
+from ..core.policy import HOME_KEYS, haversine_mm
 
 BIN_ALLOW = ["POS", "GPS", "BARO", "EV", "ORGN", "XKF4"]
 GPS_EPOCH_UNIX_MS = 315_964_800_000      # 1980-01-06T00:00:00Z
@@ -192,6 +192,59 @@ def load_bin(path, thresholds: dict) -> dict:
         src["notes"].append("arm time inferred from the first log record")
     src["aux"].update(baro=baro, gps_alt=gps_alt, origin_alt=origin_alt)
     return _finish(src, thresholds)
+
+
+# ---------------------------------------------------------------- P5: authorised Home
+def valid_home(home) -> dict | None:
+    """The authorised Home as C4 exposed it (signed, bound to the run), or None if absent or malformed."""
+    if isinstance(home, dict) and all(type(home.get(k)) is int for k in HOME_KEYS):
+        return home
+    return None
+
+
+def apply_authorised_home(src: dict, home: dict) -> None:
+    """Measure every sample's distance from the authorised Home instead of the Home this source reports."""
+    for s in src["samples"]:
+        s["dist"] = haversine_mm(home["lat_e7"], home["lon_e7"], s["lat"], s["lon"])
+    src["distance_reference"] = "run_authorisation"
+
+
+def judge_home(horizontal_error_mm, vertical_error_mm, horizontal_tolerance_mm: int, vertical_tolerance_mm: int):
+    """(horizontal_ok, vertical_ok): True within tolerance (inclusive), False beyond, None if not measurable."""
+    h = None if horizontal_error_mm is None else horizontal_error_mm <= horizontal_tolerance_mm
+    v = None if vertical_error_mm is None else abs(vertical_error_mm) <= vertical_tolerance_mm
+    return h, v
+
+
+def home_reference(src: dict, home: dict | None) -> dict:
+    """Trust dimension: does the Home this source reports agree with the authorised Home?
+
+    Satisfied  both axes within tolerance
+    Failed     an axis beyond its tolerance
+    Unknown    no authorised Home (run authorised before P5), or the source reports no Home / no Home altitude
+    `horizontal_ok` gates the geofence rule, `vertical_ok` the altitude rule (relative altitude is measured
+    from the source's own Home altitude). Unknown counts as not satisfied.
+    """
+    if home is None:
+        return {"state": "Unknown", "reason": "the run authorisation names no Home (issued before P5)",
+                "horizontal_ok": None, "vertical_ok": None}
+    seen, seen_alt = src.get("home"), src.get("home_alt_msl_mm")
+    h_err = haversine_mm(home["lat_e7"], home["lon_e7"], seen[0], seen[1]) if seen else None
+    v_err = seen_alt - home["alt_msl_mm"] if seen_alt is not None else None
+    h_ok, v_ok = judge_home(h_err, v_err, home["horizontal_tolerance_mm"], home["vertical_tolerance_mm"])
+    out = {"horizontal_error_mm": h_err, "vertical_error_mm": v_err,
+           "horizontal_tolerance_mm": home["horizontal_tolerance_mm"],
+           "vertical_tolerance_mm": home["vertical_tolerance_mm"], "horizontal_ok": h_ok, "vertical_ok": v_ok}
+    if h_ok is False or v_ok is False:
+        parts = ([f"{h_err / 1000:.2f} m horizontally (tolerance {home['horizontal_tolerance_mm'] / 1000:.2f} m)"]
+                 if h_ok is False else []) + \
+                ([f"{v_err / 1000:+.2f} m vertically (tolerance {home['vertical_tolerance_mm'] / 1000:.2f} m)"]
+                 if v_ok is False else [])
+        return dict(out, state="Failed", reason="reported Home differs from the authorised Home by " + " and ".join(parts))
+    if h_ok is None or v_ok is None:
+        missing = "no Home recorded in this source" if h_ok is None else "no Home altitude recorded in this source"
+        return dict(out, state="Unknown", reason=missing + ": it cannot be compared with the authorised Home")
+    return dict(out, state="Satisfied", reason="reported Home agrees with the authorised Home within tolerance")
 
 
 def armed_samples(src: dict) -> list[dict]:
