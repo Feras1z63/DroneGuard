@@ -55,13 +55,18 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
                       clock_mode: str, declared_offset_s: int, now_ms: int,
                       simulation_start_utc_ms: int | None = None,
                       clock_reference: str | None = None,
-                      mavlink_signing_required: bool | None = None) -> dict:
+                      mavlink_signing_required: bool | None = None,
+                      software: dict | None = None) -> dict:
     """Custodian-signed binding of a run to its policy, collector key and clock declaration.
 
     mavlink_signing_required (P4): whether telemetry frames must carry a valid MAVLink signature to
     be eligible. It is part of this signed document so that the requirement cannot be changed by
     editing unsigned metadata. None leaves the field out (authorisations issued before P4 look
     like that); the decision engine then treats signing as required.
+
+    software: the build identity of the recording software (core.build.build_identity), signed here so
+    that the flight stays attributable to a repository commit and tree. A self-declaration, not an
+    attestation.
 
     clock_mode "simulation" declares that the simulated vehicle clock is shifted by
     declared_offset_s from real time. The operator cannot choose the offset alone: it is
@@ -93,6 +98,9 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
                "issued_utc_ms": now_ms}
     if mavlink_signing_required is not None:
         payload["evidence_link"] = {"mavlink_signing": "required" if mavlink_signing_required else "not_required"}
+    if software is not None:
+        payload["software"] = {k: software.get(k) for k in ("droneguard_version", "git_commit", "git_tree",
+                                                            "git_dirty", "source")}
     return custodian.sign(payload)
 
 
