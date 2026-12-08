@@ -1,0 +1,2076 @@
+{
+ "$defs": {
+  "decision": {
+   "description": "trust_state and home_reference are absent only when the policy is not trusted (POLICY_NOT_TRUSTED).",
+   "properties": {
+    "alerts": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "clock": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "properties": {
+        "declared_offset_s": {
+         "type": "integer"
+        },
+        "mode": {
+         "enum": [
+          "real",
+          "simulation"
+         ]
+        },
+        "reference": {
+         "enum": [
+          "gazebo"
+         ]
+        },
+        "simulation_start_utc_ms": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "declared_offset_s",
+        "mode"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "flight_id": {
+     "type": "string"
+    },
+    "home_reference": {
+     "properties": {
+      "authorised": {
+       "anyOf": [
+        {
+         "type": "null"
+        },
+        {
+         "additionalProperties": false,
+         "description": "P5. Authorised Home and the tolerances for comparing a source's reported Home with it.",
+         "properties": {
+          "alt_msl_mm": {
+           "type": "integer"
+          },
+          "horizontal_tolerance_mm": {
+           "type": "integer"
+          },
+          "lat_e7": {
+           "type": "integer"
+          },
+          "lon_e7": {
+           "type": "integer"
+          },
+          "vertical_tolerance_mm": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "alt_msl_mm",
+          "horizontal_tolerance_mm",
+          "lat_e7",
+          "lon_e7",
+          "vertical_tolerance_mm"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "official_evaluation": {
+       "type": "string"
+      },
+      "source": {
+       "enum": [
+        "run_authorisation",
+        "observed_legacy"
+       ]
+      }
+     },
+     "required": [
+      "authorised",
+      "official_evaluation",
+      "source"
+     ],
+     "type": "object"
+    },
+    "mission": {
+     "enum": [
+      "Compliant",
+      "Violation",
+      "Inconclusive"
+     ]
+    },
+    "policy_hash": {
+     "type": "string"
+    },
+    "rules": {
+     "additionalProperties": false,
+     "properties": {
+      "altitude": {
+       "properties": {
+        "armed_interval_utc_ms": {
+         "type": "object"
+        },
+        "center_source": {
+         "description": "P5. Geofence only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "clock": {
+         "type": "string"
+        },
+        "coverage": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          },
+          "telemetry": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "limit_mm": {
+         "type": "integer"
+        },
+        "margin_mm": {
+         "type": "integer"
+        },
+        "max_measured_mm": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "telemetry": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "measured": {
+         "type": "object"
+        },
+        "outcome": {
+         "enum": [
+          "Compliant",
+          "Violation",
+          "Inconclusive"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "reason_code": {
+         "enum": [
+          "POLICY_NOT_TRUSTED",
+          "SOURCE_CONFLICT",
+          "RULE_BREACH_CONFIRMED",
+          "INTEGRITY_FAILED",
+          "HOME_REFERENCE_MISMATCH",
+          "INSUFFICIENT_EVIDENCE",
+          "REQUIREMENTS_SATISFIED",
+          "WITHIN_MARGIN",
+          "COVERAGE_INSUFFICIENT",
+          "TIME_PRECISION"
+         ]
+        },
+        "reference_source": {
+         "description": "P5. Altitude only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "rule_definition": {
+         "type": "string"
+        },
+        "sources_excluded": {
+         "items": {
+          "properties": {
+           "source": {
+            "type": "string"
+           },
+           "why": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "source",
+           "why"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "sources_used": {
+         "items": {
+          "enum": [
+           "telemetry",
+           "onboard_bin"
+          ]
+         },
+         "type": "array"
+        },
+        "violation_interval": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "outcome",
+        "reason",
+        "reason_code"
+       ],
+       "type": "object"
+      },
+      "geofence": {
+       "properties": {
+        "armed_interval_utc_ms": {
+         "type": "object"
+        },
+        "center_source": {
+         "description": "P5. Geofence only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "clock": {
+         "type": "string"
+        },
+        "coverage": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          },
+          "telemetry": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "limit_mm": {
+         "type": "integer"
+        },
+        "margin_mm": {
+         "type": "integer"
+        },
+        "max_measured_mm": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "telemetry": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "measured": {
+         "type": "object"
+        },
+        "outcome": {
+         "enum": [
+          "Compliant",
+          "Violation",
+          "Inconclusive"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "reason_code": {
+         "enum": [
+          "POLICY_NOT_TRUSTED",
+          "SOURCE_CONFLICT",
+          "RULE_BREACH_CONFIRMED",
+          "INTEGRITY_FAILED",
+          "HOME_REFERENCE_MISMATCH",
+          "INSUFFICIENT_EVIDENCE",
+          "REQUIREMENTS_SATISFIED",
+          "WITHIN_MARGIN",
+          "COVERAGE_INSUFFICIENT",
+          "TIME_PRECISION"
+         ]
+        },
+        "reference_source": {
+         "description": "P5. Altitude only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "rule_definition": {
+         "type": "string"
+        },
+        "sources_excluded": {
+         "items": {
+          "properties": {
+           "source": {
+            "type": "string"
+           },
+           "why": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "source",
+           "why"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "sources_used": {
+         "items": {
+          "enum": [
+           "telemetry",
+           "onboard_bin"
+          ]
+         },
+         "type": "array"
+        },
+        "violation_interval": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "outcome",
+        "reason",
+        "reason_code"
+       ],
+       "type": "object"
+      },
+      "operating_time": {
+       "properties": {
+        "armed_interval_utc_ms": {
+         "type": "object"
+        },
+        "center_source": {
+         "description": "P5. Geofence only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "clock": {
+         "type": "string"
+        },
+        "coverage": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          },
+          "telemetry": {
+           "properties": {
+            "armed_duration_ms": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "coverage_permille": {
+             "type": [
+              "integer",
+              "null"
+             ]
+            },
+            "gap_count": {
+             "type": "integer"
+            },
+            "gaps": {
+             "type": "array"
+            },
+            "reason": {
+             "type": "string"
+            },
+            "state": {
+             "enum": [
+              "Satisfied",
+              "Failed",
+              "Unknown"
+             ]
+            }
+           },
+           "required": [
+            "reason",
+            "state"
+           ],
+           "type": "object"
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "limit_mm": {
+         "type": "integer"
+        },
+        "margin_mm": {
+         "type": "integer"
+        },
+        "max_measured_mm": {
+         "additionalProperties": false,
+         "properties": {
+          "onboard_bin": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "telemetry": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          }
+         },
+         "required": [],
+         "type": "object"
+        },
+        "measured": {
+         "type": "object"
+        },
+        "outcome": {
+         "enum": [
+          "Compliant",
+          "Violation",
+          "Inconclusive"
+         ]
+        },
+        "reason": {
+         "type": "string"
+        },
+        "reason_code": {
+         "enum": [
+          "POLICY_NOT_TRUSTED",
+          "SOURCE_CONFLICT",
+          "RULE_BREACH_CONFIRMED",
+          "INTEGRITY_FAILED",
+          "HOME_REFERENCE_MISMATCH",
+          "INSUFFICIENT_EVIDENCE",
+          "REQUIREMENTS_SATISFIED",
+          "WITHIN_MARGIN",
+          "COVERAGE_INSUFFICIENT",
+          "TIME_PRECISION"
+         ]
+        },
+        "reference_source": {
+         "description": "P5. Altitude only.",
+         "enum": [
+          "run_authorisation",
+          "observed_legacy"
+         ]
+        },
+        "rule_definition": {
+         "type": "string"
+        },
+        "sources_excluded": {
+         "items": {
+          "properties": {
+           "source": {
+            "type": "string"
+           },
+           "why": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "source",
+           "why"
+          ],
+          "type": "object"
+         },
+         "type": "array"
+        },
+        "sources_used": {
+         "items": {
+          "enum": [
+           "telemetry",
+           "onboard_bin"
+          ]
+         },
+         "type": "array"
+        },
+        "violation_interval": {
+         "type": "object"
+        }
+       },
+       "required": [
+        "outcome",
+        "reason",
+        "reason_code"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "altitude",
+      "geofence",
+      "operating_time"
+     ],
+     "type": "object"
+    },
+    "schema": {
+     "const": "droneguard.decision/0.4.0-a5"
+    },
+    "trust_state": {
+     "properties": {
+      "clock": {
+       "properties": {
+        "reason": {
+         "type": "string"
+        },
+        "state": {
+         "enum": [
+          "Satisfied",
+          "Failed",
+          "Unknown"
+         ]
+        }
+       },
+       "required": [
+        "reason",
+        "state"
+       ],
+       "type": "object"
+      },
+      "cross_source": {
+       "properties": {
+        "altitude": {
+         "enum": [
+          "Satisfied",
+          "Failed",
+          "Unknown"
+         ]
+        },
+        "altitude_pairs_beyond_tolerance": {
+         "type": "integer"
+        },
+        "max_altitude_diff_mm": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "max_position_diff_mm": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "note": {
+         "type": "string"
+        },
+        "pairs": {
+         "type": "integer"
+        },
+        "position": {
+         "enum": [
+          "Satisfied",
+          "Failed",
+          "Unknown"
+         ]
+        },
+        "position_pairs_beyond_tolerance": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "altitude",
+        "position"
+       ],
+       "type": "object"
+      },
+      "onboard_bin": {
+       "properties": {
+        "armed_period": {
+         "type": [
+          "object",
+          "null"
+         ]
+        },
+        "clock_coverage": {
+         "properties": {
+          "armed_duration_ms": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "coverage_permille": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "gap_count": {
+           "type": "integer"
+          },
+          "gaps": {
+           "type": "array"
+          },
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "collection_time": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "counts": {
+         "patternProperties": {
+          ".*": {
+           "type": "integer"
+          }
+         },
+         "type": "object"
+        },
+        "declared_clock_offset_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "home_reference": {
+         "properties": {
+          "horizontal_error_mm": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "horizontal_ok": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "horizontal_tolerance_mm": {
+           "type": "integer"
+          },
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          },
+          "vertical_error_mm": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "vertical_ok": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "vertical_tolerance_mm": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "horizontal_ok",
+          "reason",
+          "state",
+          "vertical_ok"
+         ],
+         "type": "object"
+        },
+        "integrity": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "measurement_quality_altitude": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "measurement_quality_position": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "notes": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "observed_clock_offset_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "present": {
+         "type": "boolean"
+        },
+        "signature_requirement": {
+         "additionalProperties": false,
+         "properties": {
+          "applied": {
+           "type": "boolean"
+          },
+          "required": {
+           "type": "boolean"
+          },
+          "source": {
+           "enum": [
+            "run_authorisation",
+            "default_required"
+           ]
+          }
+         },
+         "required": [
+          "applied",
+          "required",
+          "source"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "home_reference",
+        "present"
+       ],
+       "type": "object"
+      },
+      "telemetry": {
+       "properties": {
+        "armed_period": {
+         "type": [
+          "object",
+          "null"
+         ]
+        },
+        "clock_coverage": {
+         "properties": {
+          "armed_duration_ms": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "coverage_permille": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "gap_count": {
+           "type": "integer"
+          },
+          "gaps": {
+           "type": "array"
+          },
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "collection_time": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "counts": {
+         "patternProperties": {
+          ".*": {
+           "type": "integer"
+          }
+         },
+         "type": "object"
+        },
+        "declared_clock_offset_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "home_reference": {
+         "properties": {
+          "horizontal_error_mm": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "horizontal_ok": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "horizontal_tolerance_mm": {
+           "type": "integer"
+          },
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          },
+          "vertical_error_mm": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "vertical_ok": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "vertical_tolerance_mm": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "horizontal_ok",
+          "reason",
+          "state",
+          "vertical_ok"
+         ],
+         "type": "object"
+        },
+        "integrity": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "measurement_quality_altitude": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "measurement_quality_position": {
+         "properties": {
+          "reason": {
+           "type": "string"
+          },
+          "state": {
+           "enum": [
+            "Satisfied",
+            "Failed",
+            "Unknown"
+           ]
+          }
+         },
+         "required": [
+          "reason",
+          "state"
+         ],
+         "type": "object"
+        },
+        "notes": {
+         "items": {
+          "type": "string"
+         },
+         "type": "array"
+        },
+        "observed_clock_offset_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "present": {
+         "type": "boolean"
+        },
+        "signature_requirement": {
+         "additionalProperties": false,
+         "properties": {
+          "applied": {
+           "type": "boolean"
+          },
+          "required": {
+           "type": "boolean"
+          },
+          "source": {
+           "enum": [
+            "run_authorisation",
+            "default_required"
+           ]
+          }
+         },
+         "required": [
+          "applied",
+          "required",
+          "source"
+         ],
+         "type": "object"
+        }
+       },
+       "required": [
+        "home_reference",
+        "present"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [],
+     "type": "object"
+    },
+    "variant": {
+     "enum": [
+      "B0",
+      "B1",
+      "B2",
+      "B3"
+     ]
+    },
+    "variant_label": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "alerts",
+    "flight_id",
+    "mission",
+    "policy_hash",
+    "rules",
+    "schema",
+    "variant",
+    "variant_label"
+   ],
+   "type": "object"
+  },
+  "verification": {
+   "properties": {
+    "chain": {
+     "patternProperties": {
+      ".*": {
+       "properties": {
+        "anchor_link": {
+         "description": "P3.",
+         "enum": [
+          "VERIFIED",
+          "NONE_AFTER_RECONNECT",
+          "BAD_RECEIPT_LINK",
+          "UNKNOWN"
+         ]
+        },
+        "anchoring": {
+         "enum": [
+          "on_time",
+          "late",
+          "after_reconnect",
+          "unanchored"
+         ]
+        },
+        "chain": {
+         "enum": [
+          "VERIFIED",
+          "BROKEN_CHAIN",
+          "REPLAY_DETECTED",
+          "UNKNOWN"
+         ]
+        },
+        "checkpoint_digest": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "gap_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "policy": {
+         "description": "P2.",
+         "enum": [
+          "VERIFIED",
+          "POLICY_MISMATCH",
+          "UNKNOWN"
+         ]
+        },
+        "receipt": {
+         "enum": [
+          "VERIFIED",
+          "MISSING_RECEIPT",
+          "INVALID_RECEIPT"
+         ]
+        },
+        "seq": {
+         "type": "integer"
+        },
+        "server_received_utc_ms": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        },
+        "signature": {
+         "enum": [
+          "VALID",
+          "INVALID_SIGNATURE",
+          "REVOKED_KEY",
+          "UNKNOWN_SIGNER",
+          "WRONG_ROLE",
+          "MISSING",
+          "UNKNOWN"
+         ]
+        }
+       },
+       "required": [
+        "anchor_link",
+        "anchoring",
+        "chain",
+        "policy",
+        "receipt",
+        "seq",
+        "signature"
+       ],
+       "type": "object"
+      }
+     },
+     "type": "object"
+    },
+    "findings": {
+     "items": {
+      "properties": {
+       "code": {
+        "enum": [
+         "AUTHORISATION_MISMATCH",
+         "BAD_RECEIPT_LINK",
+         "BROKEN_CHAIN",
+         "CHAIN_INCOMPLETE",
+         "COLLECTOR_NOT_TRUSTED",
+         "CONFLICTING_CHECKPOINT",
+         "END_MISMATCH",
+         "ERROR",
+         "FAILED_BEFORE_SUBMISSION",
+         "HASH_MISMATCH",
+         "INVALID_RECEIPT",
+         "INVALID_SESSION_END",
+         "INVALID_SIGNATURE",
+         "MISSING_EVIDENCE",
+         "MISSING_RECEIPT",
+         "PENDING",
+         "POLICY_MISMATCH",
+         "POLICY_NOT_TRUSTED",
+         "REPLAY_DETECTED",
+         "RUN_NOT_AUTHORISED",
+         "SEQUENCE_GAP",
+         "SESSION_CLOSED",
+         "SESSION_END_UNBOUND",
+         "UNEXPECTED_EVIDENCE",
+         "UNKNOWN",
+         "UNKNOWN_SESSION",
+         "UNKNOWN_SIGNER",
+         "VERIFIED"
+        ]
+       }
+      },
+      "required": [
+       "code"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "flight_id": {
+     "type": "string"
+    },
+    "policy": {
+     "properties": {
+      "bound_to_run": {
+       "type": "boolean"
+      },
+      "clock": {
+       "anyOf": [
+        {
+         "type": "null"
+        },
+        {
+         "properties": {
+          "declared_offset_s": {
+           "type": "integer"
+          },
+          "mode": {
+           "enum": [
+            "real",
+            "simulation"
+           ]
+          },
+          "reference": {
+           "enum": [
+            "gazebo"
+           ]
+          },
+          "simulation_start_utc_ms": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "declared_offset_s",
+          "mode"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "evidence_link": {
+       "anyOf": [
+        {
+         "type": "null"
+        },
+        {
+         "additionalProperties": false,
+         "description": "P4. Absent in authorisations issued before P4: signing is then required.",
+         "properties": {
+          "mavlink_signing": {
+           "enum": [
+            "required",
+            "not_required"
+           ]
+          }
+         },
+         "required": [
+          "mavlink_signing"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "home": {
+       "anyOf": [
+        {
+         "type": "null"
+        },
+        {
+         "additionalProperties": false,
+         "description": "P5. Authorised Home and the tolerances for comparing a source's reported Home with it.",
+         "properties": {
+          "alt_msl_mm": {
+           "type": "integer"
+          },
+          "horizontal_tolerance_mm": {
+           "type": "integer"
+          },
+          "lat_e7": {
+           "type": "integer"
+          },
+          "lon_e7": {
+           "type": "integer"
+          },
+          "vertical_tolerance_mm": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "alt_msl_mm",
+          "horizontal_tolerance_mm",
+          "lat_e7",
+          "lon_e7",
+          "vertical_tolerance_mm"
+         ],
+         "type": "object"
+        }
+       ]
+      },
+      "policy_hash": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "run_authorisation": {
+       "type": "string"
+      },
+      "signature": {
+       "type": "string"
+      },
+      "software": {
+       "anyOf": [
+        {
+         "type": "null"
+        },
+        {
+         "description": "Build identity of the recording software; compare git_tree, not git_commit.",
+         "properties": {
+          "droneguard_version": {
+           "type": "string"
+          },
+          "git_commit": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "git_dirty": {
+           "type": [
+            "boolean",
+            "null"
+           ]
+          },
+          "git_tree": {
+           "type": [
+            "string",
+            "null"
+           ]
+          },
+          "source": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "droneguard_version",
+          "git_commit",
+          "git_dirty",
+          "git_tree",
+          "source"
+         ],
+         "type": "object"
+        }
+       ]
+      }
+     },
+     "required": [
+      "bound_to_run",
+      "clock",
+      "policy_hash",
+      "run_authorisation",
+      "signature"
+     ],
+     "type": "object"
+    },
+    "schema": {
+     "const": "droneguard.anchoring_verification/0.4.0-a5"
+    },
+    "segments": {
+     "items": {
+      "properties": {
+       "actual_size": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "anchoring": {
+        "enum": [
+         "on_time",
+         "late",
+         "after_reconnect",
+         "unanchored"
+        ]
+       },
+       "chain": {
+        "enum": [
+         "VERIFIED",
+         "BROKEN_CHAIN",
+         "REPLAY_DETECTED",
+         "UNKNOWN"
+        ]
+       },
+       "checkpoint_seq": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "end_utc_ms": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "expected_sha256": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "expected_size": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "explanation": {
+        "type": "string"
+       },
+       "first_committed": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "hash_comparison": {
+        "enum": [
+         "MATCH",
+         "MISMATCH",
+         "MISSING",
+         "ERROR"
+        ]
+       },
+       "receipt": {
+        "enum": [
+         "VERIFIED",
+         "MISSING_RECEIPT",
+         "INVALID_RECEIPT"
+        ]
+       },
+       "recomputed_sha256": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "result": {
+        "enum": [
+         "VERIFIED",
+         "HASH_MISMATCH",
+         "INVALID_SIGNATURE",
+         "UNKNOWN_SIGNER",
+         "MISSING_EVIDENCE",
+         "MISSING_RECEIPT",
+         "INVALID_RECEIPT",
+         "BROKEN_CHAIN",
+         "REPLAY_DETECTED",
+         "PENDING",
+         "UNKNOWN",
+         "ERROR",
+         "FAILED_BEFORE_SUBMISSION",
+         "POLICY_MISMATCH"
+        ]
+       },
+       "segment_id": {
+        "type": "string"
+       },
+       "segment_seq": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "server_received_utc_ms": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "signature": {
+        "enum": [
+         "VALID",
+         "INVALID_SIGNATURE",
+         "REVOKED_KEY",
+         "UNKNOWN_SIGNER",
+         "WRONG_ROLE",
+         "MISSING",
+         "UNKNOWN"
+        ]
+       },
+       "source": {
+        "type": "string"
+       },
+       "start_utc_ms": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "anchoring",
+       "result",
+       "segment_id",
+       "source"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "session": {
+     "properties": {
+      "checkpoints_anchored": {
+       "type": "integer"
+      },
+      "collector_enrolment": {
+       "enum": [
+        "VALID",
+        "INVALID_SIGNATURE",
+        "REVOKED_KEY",
+        "UNKNOWN_SIGNER",
+        "WRONG_ROLE",
+        "MISSING",
+        "UNKNOWN"
+       ]
+      },
+      "complete": {
+       "type": "boolean"
+      },
+      "end": {
+       "enum": [
+        "VERIFIED",
+        "MISSING",
+        "INVALID",
+        "UNBOUND"
+       ]
+      },
+      "end_checks": {
+       "description": "P1.",
+       "patternProperties": {
+        ".*": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        }
+       },
+       "type": "object"
+      },
+      "grant": {
+       "type": "string"
+      },
+      "incidents": {
+       "type": "integer"
+      },
+      "missing_checkpoints": {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      "receipt_source": {
+       "enum": [
+        "server_export",
+        "preserved_local",
+        "none"
+       ]
+      },
+      "server_export": {
+       "enum": [
+        "available",
+        "unavailable",
+        "not consulted"
+       ]
+      },
+      "server_rejections": {
+       "items": {
+        "properties": {
+         "code": {
+          "enum": [
+           "COLLECTOR_NOT_TRUSTED",
+           "RUN_NOT_AUTHORISED",
+           "AUTHORISATION_MISMATCH",
+           "INVALID_SIGNATURE",
+           "REPLAY_DETECTED",
+           "CONFLICTING_CHECKPOINT",
+           "SESSION_CLOSED",
+           "POLICY_MISMATCH",
+           "SEQUENCE_GAP",
+           "BROKEN_CHAIN",
+           "BAD_RECEIPT_LINK",
+           "END_MISMATCH",
+           "UNKNOWN_SESSION"
+          ]
+         },
+         "detail": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "received_ms": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "code"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "session_id": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "terminal_checkpoint": {
+       "properties": {
+        "digest": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "final": {
+         "type": "boolean"
+        },
+        "seq": {
+         "type": [
+          "integer",
+          "null"
+         ]
+        }
+       },
+       "required": [
+        "digest",
+        "final",
+        "seq"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "complete",
+      "end",
+      "end_checks",
+      "grant",
+      "missing_checkpoints",
+      "receipt_source",
+      "server_export",
+      "session_id",
+      "terminal_checkpoint"
+     ],
+     "type": "object"
+    },
+    "summary": {
+     "properties": {
+      "basis": {
+       "enum": [
+        "live checkpoint server export",
+        "signed receipts preserved with the evidence (checkpoint server not consulted)",
+        "no receipts available"
+       ]
+      },
+      "evidence_integrity": {
+       "enum": [
+        "VERIFIED",
+        "FAILED",
+        "INCOMPLETE"
+       ]
+      },
+      "not_verified": {
+       "type": "integer"
+      },
+      "segments": {
+       "type": "integer"
+      },
+      "verified": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "basis",
+      "evidence_integrity",
+      "not_verified",
+      "segments",
+      "verified"
+     ],
+     "type": "object"
+    },
+    "verified_utc_ms": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "chain",
+    "findings",
+    "flight_id",
+    "policy",
+    "schema",
+    "segments",
+    "session",
+    "summary",
+    "verified_utc_ms"
+   ],
+   "type": "object"
+  }
+ },
+ "$id": "droneguard/0.4.0-a5/flight_report.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "analysis_build": {
+   "properties": {
+    "droneguard_version": {
+     "type": "string"
+    },
+    "git_commit": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "git_dirty": {
+     "type": [
+      "boolean",
+      "null"
+     ]
+    },
+    "git_dirty_paths": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "git_tree": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "source": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "droneguard_version",
+    "git_commit",
+    "git_dirty",
+    "git_dirty_paths",
+    "git_tree",
+    "source"
+   ],
+   "type": "object"
+  },
+  "decisions": {
+   "properties": {
+    "B0": {
+     "$ref": "#/$defs/decision"
+    },
+    "B1": {
+     "$ref": "#/$defs/decision"
+    },
+    "B2": {
+     "$ref": "#/$defs/decision"
+    },
+    "B3": {
+     "$ref": "#/$defs/decision"
+    }
+   },
+   "required": [
+    "B0",
+    "B1",
+    "B2",
+    "B3"
+   ],
+   "type": "object"
+  },
+  "evidence_dir": {
+   "type": "string"
+  },
+  "flight": {
+   "type": "object"
+  },
+  "flight_id": {
+   "type": "string"
+  },
+  "generated_utc_ms": {
+   "type": "integer"
+  },
+  "limitations": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "mode": {
+   "type": "string"
+  },
+  "reverification": {
+   "properties": {
+    "attempts": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "basis": {
+     "type": "string"
+    },
+    "receipt_source": {
+     "enum": [
+      "server_export",
+      "preserved_local",
+      "none"
+     ]
+    },
+    "requested_source": {
+     "enum": [
+      "auto",
+      "server",
+      "preserved"
+     ]
+    },
+    "saved_as": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "server_log_available": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "attempts",
+    "basis",
+    "receipt_source",
+    "requested_source",
+    "saved_as",
+    "server_log_available"
+   ],
+   "type": "object"
+  },
+  "schema": {
+   "const": "droneguard.flight_report/0.4.0-a5"
+  },
+  "verification": {
+   "$ref": "#/$defs/verification"
+  }
+ },
+ "required": [
+  "analysis_build",
+  "decisions",
+  "evidence_dir",
+  "flight_id",
+  "generated_utc_ms",
+  "limitations",
+  "mode",
+  "schema",
+  "verification"
+ ],
+ "title": "flight_report",
+ "type": "object"
+}

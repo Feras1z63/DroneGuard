@@ -1,0 +1,97 @@
+{
+ "$id": "droneguard/0.4.0-a5/flight_metadata.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "description": "metadata/flight.json. Unsigned and descriptive: never an input to verification or decisions.",
+ "properties": {
+  "backend": {
+   "enum": [
+    "sitl",
+    "gazebo"
+   ]
+  },
+  "flight_id": {
+   "type": "string"
+  },
+  "lab_mode": {
+   "type": "boolean"
+  },
+  "previous_scenarios": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "scenario": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "scenario_set_utc_ms": {
+   "type": "integer"
+  },
+  "session_id": {
+   "type": "string"
+  },
+  "software": {
+   "properties": {
+    "droneguard": {
+     "type": "string"
+    },
+    "droneguard_build": {
+     "properties": {
+      "droneguard_version": {
+       "type": "string"
+      },
+      "git_commit": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "git_dirty": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "git_dirty_paths": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "git_tree": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "source": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "droneguard_version",
+      "git_commit",
+      "git_dirty",
+      "git_dirty_paths",
+      "git_tree",
+      "source"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "droneguard"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "flight_id",
+  "session_id"
+ ],
+ "title": "flight_metadata",
+ "type": "object"
+}

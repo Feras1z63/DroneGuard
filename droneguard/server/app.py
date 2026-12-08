@@ -38,6 +38,11 @@ from fastapi.responses import JSONResponse
 from ..core import keys as K
 from ..core.canonical import digest
 
+# Every rejection code this server can answer with (interfaces/v0.4.0-a5).
+REJECTION_CODES = ("COLLECTOR_NOT_TRUSTED", "RUN_NOT_AUTHORISED", "AUTHORISATION_MISMATCH", "INVALID_SIGNATURE",
+                   "REPLAY_DETECTED", "CONFLICTING_CHECKPOINT", "SESSION_CLOSED", "POLICY_MISMATCH", "SEQUENCE_GAP",
+                   "BROKEN_CHAIN", "BAD_RECEIPT_LINK", "END_MISMATCH", "UNKNOWN_SESSION")
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions(session_id TEXT PRIMARY KEY, flight_id TEXT UNIQUE, collector_pub TEXT,
   interval_ms INTEGER, opened_ms INTEGER, grant TEXT, grant_digest TEXT, ended TEXT);

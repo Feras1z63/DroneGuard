@@ -44,6 +44,11 @@ VARIANTS = {
            "label": "DroneGuard (full)"},
 }
 SAT, FAIL, UNK = "Satisfied", "Failed", "Unknown"
+OUTCOMES = ("Compliant", "Violation", "Inconclusive")
+# Every reason code a rule decision can carry (interfaces/v0.4.0-a5/schemas/decision.schema.json).
+REASON_CODES = ("POLICY_NOT_TRUSTED", "SOURCE_CONFLICT", "RULE_BREACH_CONFIRMED", "INTEGRITY_FAILED",
+                "HOME_REFERENCE_MISMATCH", "INSUFFICIENT_EVIDENCE", "REQUIREMENTS_SATISFIED", "WITHIN_MARGIN",
+                "COVERAGE_INSUFFICIENT", "TIME_PRECISION")
 
 
 def _state(state, reason, **kw):

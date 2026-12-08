@@ -1,0 +1,478 @@
+{
+ "$id": "droneguard/0.4.0-a5/server_export.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "authorised_policy_hash": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "checkpoints": {
+   "items": {
+    "properties": {
+     "checkpoint": {
+      "properties": {
+       "payload": {
+        "properties": {
+         "anchor_link": {
+          "properties": {
+           "digest": {
+            "type": "string"
+           },
+           "nonce": {
+            "type": "string"
+           },
+           "type": {
+            "enum": [
+             "receipt",
+             "none"
+            ]
+           }
+          },
+          "required": [
+           "type"
+          ],
+          "type": "object"
+         },
+         "final": {
+          "type": "boolean"
+         },
+         "flight_id": {
+          "type": "string"
+         },
+         "policy_hash": {
+          "type": "string"
+         },
+         "prev_checkpoint_digest": {
+          "type": "string"
+         },
+         "segments": {
+          "type": "array"
+         },
+         "seq": {
+          "type": "integer"
+         },
+         "session_id": {
+          "type": "string"
+         },
+         "type": {
+          "const": "checkpoint"
+         }
+        },
+        "required": [
+         "anchor_link",
+         "final",
+         "flight_id",
+         "policy_hash",
+         "prev_checkpoint_digest",
+         "segments",
+         "seq",
+         "session_id",
+         "type"
+        ],
+        "type": "object"
+       },
+       "signature": {
+        "properties": {
+         "alg": {
+          "enum": [
+           "Ed25519"
+          ]
+         },
+         "key_id": {
+          "type": "string"
+         },
+         "value": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "alg",
+         "key_id",
+         "value"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "payload",
+       "signature"
+      ],
+      "type": "object"
+     },
+     "receipt": {
+      "properties": {
+       "payload": {
+        "properties": {
+         "anchoring_status": {
+          "enum": [
+           "on_time",
+           "late",
+           "after_reconnect"
+          ]
+         },
+         "checkpoint_digest": {
+          "type": "string"
+         },
+         "flight_id": {
+          "type": "string"
+         },
+         "gap_ms": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         },
+         "next_nonce": {
+          "type": "string"
+         },
+         "prev_receipt_digest": {
+          "type": "string"
+         },
+         "seq": {
+          "type": "integer"
+         },
+         "server_key_id": {
+          "type": "string"
+         },
+         "server_received_utc_ms": {
+          "type": "integer"
+         },
+         "session_id": {
+          "type": "string"
+         },
+         "type": {
+          "const": "receipt"
+         }
+        },
+        "required": [
+         "anchoring_status",
+         "checkpoint_digest",
+         "flight_id",
+         "next_nonce",
+         "prev_receipt_digest",
+         "seq",
+         "server_key_id",
+         "server_received_utc_ms",
+         "session_id",
+         "type"
+        ],
+        "type": "object"
+       },
+       "signature": {
+        "properties": {
+         "alg": {
+          "enum": [
+           "Ed25519"
+          ]
+         },
+         "key_id": {
+          "type": "string"
+         },
+         "value": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "alg",
+         "key_id",
+         "value"
+        ],
+        "type": "object"
+       }
+      },
+      "required": [
+       "payload",
+       "signature"
+      ],
+      "type": "object"
+     },
+     "seq": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "checkpoint",
+     "receipt",
+     "seq"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "end": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "properties": {
+      "payload": {
+       "properties": {
+        "end_digest": {
+         "type": "string"
+        },
+        "flight_id": {
+         "type": "string"
+        },
+        "last_checkpoint_digest": {
+         "description": "P1. Absent in receipts issued before P1.",
+         "type": "string"
+        },
+        "last_seq": {
+         "type": "integer"
+        },
+        "server_key_id": {
+         "type": "string"
+        },
+        "server_received_utc_ms": {
+         "type": "integer"
+        },
+        "session_id": {
+         "type": "string"
+        },
+        "type": {
+         "const": "session_end_receipt"
+        }
+       },
+       "required": [
+        "end_digest",
+        "flight_id",
+        "last_seq",
+        "server_key_id",
+        "server_received_utc_ms",
+        "session_id",
+        "type"
+       ],
+       "type": "object"
+      },
+      "signature": {
+       "properties": {
+        "alg": {
+         "enum": [
+          "Ed25519"
+         ]
+        },
+        "key_id": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "alg",
+        "key_id",
+        "value"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "payload",
+      "signature"
+     ],
+     "type": "object"
+    }
+   ]
+  },
+  "end_request": {
+   "anyOf": [
+    {
+     "type": "null"
+    },
+    {
+     "properties": {
+      "payload": {
+       "properties": {
+        "created_utc_ms": {
+         "type": "integer"
+        },
+        "end_reason": {
+         "type": "string"
+        },
+        "flight_id": {
+         "type": "string"
+        },
+        "last_checkpoint_digest": {
+         "type": "string"
+        },
+        "last_seq": {
+         "type": "integer"
+        },
+        "session_id": {
+         "type": "string"
+        },
+        "type": {
+         "const": "session_end"
+        }
+       },
+       "required": [
+        "created_utc_ms",
+        "flight_id",
+        "last_checkpoint_digest",
+        "last_seq",
+        "session_id",
+        "type"
+       ],
+       "type": "object"
+      },
+      "signature": {
+       "properties": {
+        "alg": {
+         "enum": [
+          "Ed25519"
+         ]
+        },
+        "key_id": {
+         "type": "string"
+        },
+        "value": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "alg",
+        "key_id",
+        "value"
+       ],
+       "type": "object"
+      }
+     },
+     "required": [
+      "payload",
+      "signature"
+     ],
+     "type": "object"
+    }
+   ]
+  },
+  "flight_id": {
+   "type": "string"
+  },
+  "grant": {
+   "properties": {
+    "payload": {
+     "properties": {
+      "flight_id": {
+       "type": "string"
+      },
+      "nonce": {
+       "type": "string"
+      },
+      "request_digest": {
+       "type": "string"
+      },
+      "server_key_id": {
+       "type": "string"
+      },
+      "server_received_utc_ms": {
+       "type": "integer"
+      },
+      "session_id": {
+       "type": "string"
+      },
+      "type": {
+       "const": "session_grant"
+      }
+     },
+     "required": [
+      "flight_id",
+      "nonce",
+      "request_digest",
+      "server_key_id",
+      "server_received_utc_ms",
+      "session_id",
+      "type"
+     ],
+     "type": "object"
+    },
+    "signature": {
+     "properties": {
+      "alg": {
+       "enum": [
+        "Ed25519"
+       ]
+      },
+      "key_id": {
+       "type": "string"
+      },
+      "value": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "alg",
+      "key_id",
+      "value"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "payload",
+    "signature"
+   ],
+   "type": "object"
+  },
+  "incidents": {
+   "type": "array"
+  },
+  "rejections": {
+   "items": {
+    "properties": {
+     "code": {
+      "enum": [
+       "COLLECTOR_NOT_TRUSTED",
+       "RUN_NOT_AUTHORISED",
+       "AUTHORISATION_MISMATCH",
+       "INVALID_SIGNATURE",
+       "REPLAY_DETECTED",
+       "CONFLICTING_CHECKPOINT",
+       "SESSION_CLOSED",
+       "POLICY_MISMATCH",
+       "SEQUENCE_GAP",
+       "BROKEN_CHAIN",
+       "BAD_RECEIPT_LINK",
+       "END_MISMATCH",
+       "UNKNOWN_SESSION"
+      ]
+     },
+     "detail": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "received_ms": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "session_id": {
+   "type": "string"
+  },
+  "source": {
+   "const": "preserved_local",
+   "description": "D9. Present only in an export rebuilt from preserved files."
+  }
+ },
+ "required": [
+  "checkpoints",
+  "end",
+  "flight_id",
+  "grant",
+  "incidents",
+  "rejections",
+  "session_id"
+ ],
+ "title": "server_export",
+ "type": "object"
+}
