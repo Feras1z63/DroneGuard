@@ -1,13 +1,19 @@
 # Interfaces v0.4 — A5 addendum (A5-02-FZ)
 
-For the owners of the Evaluation Runner, the Scorer and C7. This lists every field, value and code
-that the A5-02-FZ changes (P1–P3 and D6–D9) added to the documents the V5 application writes. It is
-an addendum to the Interfaces v0.4 package of A4 (`DroneGuard_Interfaces_v0.4_A4.zip`). That package
-is not part of this repository (only `interfaces/v0.3/` is), so its schema files were **not** edited
-here; they need these additions before V5 documents are validated against them.
+For the owners of the Evaluation Runner, the Scorer, C5 and C7. This lists every field, value and
+code that the A5 changes added to the documents the V5 application writes: P1–P3 and D6–D9
+(sections 2–7, 7 December) and P4, P5, build provenance and the B0–B3 correction (sections 8–12,
+8 December, authorised by the team lead).
 
-All changes are additive. No existing field was removed or renamed, no threshold was changed, and the
-schema strings (`droneguard.anchoring_verification/0.4.0-a5`, `droneguard.flight_report/0.4.0-a5`,
+Machine-readable schemas of these documents are in `interfaces/v0.4.0-a5/schemas/` (section 12).
+They were written from the documents this code emits. The Interfaces v0.4 package of A4
+(`DroneGuard_Interfaces_v0.4_A4.zip`) is not part of this repository (only `interfaces/v0.3/` is) and
+was **not** edited; its owner has to reconcile it with these schemas.
+
+Sections 2–7 are additive: no field was removed or renamed there. Sections 8–11 add fields and, in
+three places, change behaviour that a consumer can see; those are marked **Behaviour change**. No
+threshold of the signed mission policy was changed, and the schema strings
+(`droneguard.anchoring_verification/0.4.0-a5`, `droneguard.flight_report/0.4.0-a5`,
 `droneguard.decision/0.4.0-a5`) are unchanged. A consumer that ignores unknown fields keeps working;
 a consumer that enumerates codes must add the new ones.
 
@@ -151,4 +157,106 @@ session changes the integrity summary and the alerts, not those two decisions.
 |---|---|
 | before P1 | Segments keep their results. `session.end = UNBOUND`, `complete = false`, `evidence_integrity = INCOMPLETE`, finding `SESSION_END_UNBOUND`. On the Gazebo clock path `trust_state.clock` is then `Unknown` ("Session chain is incomplete") and R3 stays Inconclusive. |
 | before D8 | Scenario read from the stored report by the history and evaluation views. |
+| before P4 (no `evidence_link` in the authorisation) | Signing is treated as required (`signature_requirement.source = default_required`). A flight recorded with signing switched off therefore has no eligible telemetry in B1 and B3. |
+| before P5 (no `home` in the authorisation) | Decisions as before, from the Home the evidence reports; `home_reference.source = observed_legacy`, `official_evaluation` says the flight is not eligible as an official evaluation flight. |
+| before the provenance change | `verification.policy.software` is `null`; the build that recorded the flight is not known from signed data. |
 | any | The stored report and verification files are left as they are; a re-verification is a new file. |
+
+## 8. P4 — MAVLink signing requirement (signed, required by default)
+
+For the C7 owner, the Runner and anyone who starts flights.
+
+| Document | Field | Values |
+|---|---|---|
+| run authorisation (custodian-signed) | `payload.evidence_link.mavlink_signing` | `required`, `not_required` |
+| C4 | `verification.policy.evidence_link` | the object above, only when the authorisation is valid and bound to the run; otherwise `null` |
+| C7 | `trust_state.telemetry.signature_requirement` | `{required, applied, source}`; `source` is `run_authorisation` or `default_required` |
+
+- `required` is `true` unless a valid authorisation bound to the run says `not_required`. A missing,
+  malformed or unknown value means required.
+- `applied` is `required` AND the variant has the integrity control (B1, B3). In B0 and B2 it is
+  `false`: those variants do not filter on signatures.
+- **Behaviour change.** `metadata/recording_session.json` (unsigned) is no longer read by the
+  decision engine. Before P4, writing `"signing_expected": false` into that file made the engine
+  accept unsigned frames.
+- **Behaviour change.** A run whose configuration asks for signing does not start without a
+  provisioned signing secret (`MAVLink signing is required for this run but no signing secret is
+  provisioned`). Before P4 it started without signing.
+- To run a flight without signing on purpose, set `"mavlink_signing": false` in `config.json`
+  before the run starts; the custodian then signs `not_required`, and the decision says so.
+
+## 9. P5 — authorised Home for altitude and geofence
+
+For the C5 and C7 owners, the Runner and the Scorer.
+
+| Document | Field | Values |
+|---|---|---|
+| run authorisation | `payload.home` | `{lat_e7, lon_e7, alt_msl_mm, horizontal_tolerance_mm, vertical_tolerance_mm}`, all integers |
+| C4 | `verification.policy.home` | the object above when the authorisation is valid and bound; otherwise `null` |
+| C7 | `home_reference` (document level) | `{source, authorised, official_evaluation}`; `source` is `run_authorisation` or `observed_legacy` |
+| C7 | `trust_state.<source>.home_reference` | `{state, reason, horizontal_ok, vertical_ok, horizontal_error_mm, vertical_error_mm, horizontal_tolerance_mm, vertical_tolerance_mm}`; `state` is `Satisfied`, `Failed` or `Unknown` |
+| C7 | `rules.geofence.center_source`, `rules.altitude.reference_source` | `run_authorisation`, `observed_legacy` |
+| C7 | `rules.<rule>.reason_code` | new value `HOME_REFERENCE_MISMATCH` |
+| live status | `live.dist_home_reference` | `run_authorisation`, `reported` |
+
+- The Home is the configured launch point (`home_location`, the value SITL is started with). The
+  tolerances are 1000 mm horizontal and 500 mm vertical; how they were measured and why:
+  `docs/HOME_REFERENCE_TOLERANCES.md`. They are carried in the signed authorisation; the signed
+  mission policy and its hash are unchanged.
+- **Behaviour change.** With an authorised Home, distance from Home is measured from it in every
+  variant (B0–B3). In B3 a source whose reported Home is outside the tolerance is not eligible:
+  horizontally for the geofence rule (R2), vertically for the altitude rule (R1). The other rule is
+  not affected by the other axis.
+- `HOME_REFERENCE_MISMATCH` is always `Inconclusive`. It is given when no eligible source is left
+  and a Home mismatch is the reason. Precedence when several exclusions apply: `INTEGRITY_FAILED`,
+  then `HOME_REFERENCE_MISMATCH`, then `INSUFFICIENT_EVIDENCE`. A breach shown by a source that is
+  still eligible remains `Violation` / `RULE_BREACH_CONFIRMED`.
+- Scorer: add `HOME_REFERENCE_MISMATCH` to the Inconclusive reason codes. Runner: official
+  evaluation flights must have `home_reference.source == "run_authorisation"`; reject or flag a
+  flight with `observed_legacy`.
+- Every new run is authorised with a Home; a malformed `home_location` stops the start.
+
+## 10. Build provenance
+
+| Document | Field | Content |
+|---|---|---|
+| `metadata/flight.json` (unsigned) | `software.droneguard_build` | `{droneguard_version, git_commit, git_tree, git_dirty, git_dirty_paths, source}` |
+| run authorisation (signed) | `payload.software` | the same without `git_dirty_paths` |
+| C4 | `verification.policy.software` | the signed object when the authorisation is valid and bound; otherwise `null` |
+| flight report | `analysis_build` | the build that produced this report (it can differ from the recording build in a re-verification) |
+
+Compare `git_tree`, not `git_commit`: a patch applied with `git am` on another machine gives another
+commit hash and the same tree. `git_dirty = true` means files tracked by git differed from that tree
+when the flight was recorded; such a flight should not be used as an official evaluation flight.
+`source` is `git`, or a text starting with `unavailable` (no git repository or git not runnable: the
+three git fields are then `null`).
+
+## 11. B0–B3 controlled comparison
+
+For the Runner, the Scorer and the protocol owner. Full before/after matrix and the four points that
+need a protocol decision: `docs/VARIANT_COMPARISON_B0_B3.md`.
+
+- **Behaviour change.** B0 now reads the same two sources as B1–B3 (`telemetry` and `onboard_bin`);
+  before, it read the onboard log only. `variant_label` of B0 is `Rule-only (matched control)`.
+- **Behaviour change.** B0 no longer returns the outcome `Insufficient data`; it returns
+  `Inconclusive` with `INSUFFICIENT_EVIDENCE` like the other variants. The outcome vocabulary of all
+  four variants is `Compliant`, `Violation`, `Inconclusive`.
+- B0 results produced by earlier builds are not comparable with B0 results of this build; re-analyse
+  stored flights (re-verification writes a new report and keeps the stored one).
+
+## 12. Schema files
+
+`interfaces/v0.4.0-a5/schemas/`: `run_authorisation`, `server_export`, `anchoring_verification`,
+`decision`, `flight_report`, `flight_metadata` (JSON Schema, draft 2020-12).
+
+```bash
+.venv/bin/python interfaces/v0.4.0-a5/validate.py flight_report <flight folder>/reports/flight_report.json
+.venv/bin/python interfaces/v0.4.0-a5/build_schemas.py --check
+```
+
+The enumerations are generated from the constants in the code (`RESULTS`, `END_STATES`,
+`FINDING_CODES` in `integrity/verify.py`; `REJECTION_CODES` in `server/app.py`; `OUTCOMES`,
+`REASON_CODES`, `VARIANTS` in `decisions/engine.py`), and `tests/unit/test_interface_schemas.py`
+fails when a code is emitted that is not declared, or when the files are out of date. The schemas
+describe documents written by this build: documents stored by earlier builds lack the fields of
+sections 2, 8, 9 and 10, and stored B0 decisions can carry `Insufficient data`.

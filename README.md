@@ -71,7 +71,7 @@ starting. Private keys stay in the two home folders, outside the repository. Nev
 .venv/bin/python -m pytest tests/unit -q
 ```
 
-Expected: `145 passed` (one deprecation warning from the test client is normal). No simulator is
+Expected: `297 passed` (one deprecation warning from the test client is normal). No simulator is
 needed, and the tests use temporary folders and temporary keys only.
 
 ## 4. Start
@@ -141,7 +141,7 @@ git checkout <V5 branch or release tag>
 git rev-parse HEAD HEAD^{tree}                      # record both in the reproduction log
 export DG_HOME=~/dg-repro/DroneGuard-V5-Data        # DG_SERVER_HOME defaults to the folder next to it
 bash scripts/setup_v5_env.sh                        # section 2
-.venv/bin/python -m pytest tests/unit -q            # section 3: 145 passed
+.venv/bin/python -m pytest tests/unit -q            # section 3: 297 passed
 .venv/bin/python tests/integration/run_experiments.py clean:normal    # section 5
 ```
 
@@ -175,6 +175,20 @@ after it and are recorded in each flight's `sitl_command`.
 Mission rules (signed by the custodian test key): altitude at most 120 m above Home, distance from
 Home at most 150 m, armed period inside 18:00–21:00 Asia/Riyadh.
 
+What the custodian signs for each run, besides the policy hash and the clock declaration:
+
+- **MAVLink signing requirement.** Signing is required unless the run authorisation says
+  `not_required`. With `mavlink_signing` true (the default) a run does not start without a
+  provisioned signing secret. Unsigned files are never consulted for this.
+- **Authorised Home.** `home_location` is the launch point; altitude and distance are measured from
+  it, and a source reporting another Home (beyond 1000 mm horizontally or 500 mm vertically) is not
+  eligible for the geofence or the altitude rule respectively: `docs/HOME_REFERENCE_TOLERANCES.md`.
+  A flight used as an official evaluation flight must have been authorised with a Home; flights
+  recorded by earlier builds are labelled `observed_legacy`.
+- **Build.** The repository commit and tree of the recording software (`software.droneguard_build`
+  in `metadata/flight.json`, `software` in the run authorisation). Compare the tree: commit hashes
+  differ between machines after `git am`.
+
 ## 8. What a flight leaves behind
 
 `<data home>/evidence/flights/<flight_id>/`:
@@ -193,7 +207,9 @@ Home at most 150 m, armed period inside 18:00–21:00 Asia/Riyadh.
 | `reports/reverification/` | one new file per later re-verification |
 
 Result vocabulary, the decision table and what is hashed and signed: `docs/V5_GUIDE.md`.
-Fields and codes for consumers of these documents: `docs/INTERFACES_V0.4_A5_ADDENDUM.md`.
+Fields and codes for consumers of these documents: `docs/INTERFACES_V0.4_A5_ADDENDUM.md`; schemas
+and a checker: `interfaces/v0.4.0-a5/`. What differs between the decision variants B0–B3:
+`docs/VARIANT_COMPARISON_B0_B3.md`.
 
 **Re-verification.** "Re-verify (stored evidence)" in Flight History runs C4–C7 again. It uses the
 checkpoint server's export when the server answers, otherwise the signed receipts kept with the
@@ -203,7 +219,7 @@ evidence, and says which. Flights recorded before the session-end binding was ad
 ## 9. Tests
 
 ```bash
-.venv/bin/python -m pytest tests/unit -q                                   # 145 tests, no simulator
+.venv/bin/python -m pytest tests/unit -q                                   # 297 tests, no simulator
 .venv/bin/python tests/integration/run_scenarios.py normal altitude_violation --interval 60
 .venv/bin/python tests/integration/run_experiments.py E-DEL E-TIME E-COV E-QUAL E-CONS E-CONS-HIDE clean:normal
 .venv/bin/python tests/integration/mavlink_signing_live.py --out signing.json
