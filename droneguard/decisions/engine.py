@@ -18,7 +18,7 @@ from __future__ import annotations
 import bisect
 from pathlib import Path
 
-from ..core.policy import policy_hash, window_check
+from ..core.policy import policy_hash, signing_requirement, window_check
 from ..trust import sources as S
 from ..trust.clock import assess_clock, assess_armed_coverage
 
@@ -159,16 +159,13 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
     tel_segs = {k: v for k, v in seg_results.items() if v["source"] == "telemetry"}
     bin_seg = next((v for v in seg_results.values() if v["source"] == "onboard_bin"), None)
     verified = {k for k, v in tel_segs.items() if v["result"] == "VERIFIED"}
-    session = {}
-    try:
-        import json
-        session = json.loads((d / "metadata" / "recording_session.json").read_text())
-    except (OSError, ValueError):
-        pass
+    # P4: whether frames need a valid MAVLink signature comes from the custodian-signed run authorisation
+    # as verified by C4. The unsigned metadata/recording_session.json is not consulted.
+    signing = signing_requirement(ver["policy"].get("evidence_link"))
+    signing["applied"] = bool(cfg["integrity"] and signing["required"])
     srcs: dict[str, dict] = {}
     if "telemetry" in cfg["sources"]:
-        srcs["telemetry"] = S.load_telemetry(d, th, verified if cfg["integrity"] else None,
-                                             cfg["integrity"] and bool(session.get("signing_expected")))
+        srcs["telemetry"] = S.load_telemetry(d, th, verified if cfg["integrity"] else None, signing["applied"])
     if bin_path is None:
         found = sorted((d / "raw" / "onboard").glob("*.BIN"))
         bin_path = found[0] if found else None
@@ -203,6 +200,7 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
     for name, src in srcs.items():
         t = trust[name] = {"present": src["present"], "notes": src["notes"], "counts": src["counts"]}
         if name == "telemetry":
+            t["signature_requirement"] = signing
             failed = {k: v["result"] for k, v in tel_segs.items() if v["result"] != "VERIFIED"}
             if not tel_segs:
                 t["integrity"] = _state(UNK, "no anchored checkpoint covers the telemetry segments")
