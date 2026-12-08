@@ -35,8 +35,9 @@ joint addition of the remaining controls and are not single-control effects.
 | 1 | Sources read by B0 | onboard log only | telemetry and onboard log, like B1–B3 | B1 − B0 mixed two changes: the integrity control and an additional source. With the TC5 pattern (onboard log capped, telemetry showing the breach) B0 said Compliant and B1 Violation although the integrity control rejected nothing. The onboard-only view is what the external A3 single-log comparator already provides. |
 | 2 | B0 outcome without rule data | `Insufficient data` | `Inconclusive`, reason code `INSUFFICIENT_EVIDENCE` | Rev7 scores B0 as an internal variant with outcomes C/V/I. `Insufficient data` (D) is the native category of external baselines and would have been counted separately from I for B0 only. |
 
-No switch, threshold, limit, margin or reason code was changed, and B1, B2 and B3 decide exactly as
-before. B0 results from earlier builds are not comparable with B0 results from this build.
+No switch, threshold, limit, margin or reason code was changed by these two corrections, and B1, B2
+and B3 decide exactly as before them. (P5, a separate change of the same day, adds the authorised
+Home as a common reference and its agreement check as one more "other" gate; see 3.2.) B0 results from earlier builds are not comparable with B0 results from this build.
 
 ## 3. Comparison matrix after the correction
 
@@ -49,6 +50,7 @@ before. B0 results from earlier builds are not comparable with B0 results from t
 | Onboard log (`raw/onboard/*.BIN`) | read | read | read | read |
 | Parser, units, message allow-list (no simulator truth) | same | same | same | same |
 | Signed mission policy: limits, margins, thresholds | same | same | same | same |
+| Authorised Home from the signed run authorisation (reference point for R1 and R2) | same | same | same | same |
 | C4 verification document | policy part only | used | policy part only | used |
 | Video, simulator reference | never | never | never | never |
 
@@ -66,6 +68,8 @@ before. B0 results from earlier builds are not comparable with B0 results from t
 | Measurement quality and plausibility per sample | other | – | – | – | applied |
 | Coverage of the whole armed period required for Compliant | other | – | – | – | applied |
 | Collection time bounded (clock agreement, on-time receipts) for the operating-time rule | other | – | – | – | applied |
+| Geofence distance measured from the authorised Home (P5) | common | applied | applied | applied | applied |
+| Source's reported Home must agree with the authorised Home: horizontally for R2, vertically for R1 (P5) | other | – | – | – | applied |
 
 ### 3.3 Eligibility of a source for a rule
 
@@ -75,6 +79,7 @@ before. B0 results from earlier builds are not comparable with B0 results from t
 | Integrity state Satisfied (onboard log) / anchored (telemetry) | – | yes | – | yes |
 | Onboard log passes the sensor cross-check (altitude rule) | – | – | yes | yes |
 | Only samples with valid estimate and plausible motion | – | – | – | yes |
+| Home reference agrees with the authorised Home on the axis of the rule (P5) | – | – | – | yes |
 | Operating time: arm and disarm events with a clock mapping | yes | yes | yes | yes |
 | Operating time: collection time Satisfied | – | – | – | yes |
 
@@ -85,7 +90,7 @@ before. B0 results from earlier builds are not comparable with B0 results from t
 | 1 | Policy or run authorisation not verified | Inconclusive, `POLICY_NOT_TRUSTED` | all |
 | 2 | Two eligible sources disagree beyond tolerance | Inconclusive, `SOURCE_CONFLICT` | B2, B3 |
 | 3 | An eligible source shows a breach beyond limit + margin for the minimum number of samples | Violation, `RULE_BREACH_CONFIRMED` | all |
-| 4 | No eligible source | Inconclusive, `INTEGRITY_FAILED` if a source was excluded for integrity, else `INSUFFICIENT_EVIDENCE` | all |
+| 4 | No eligible source | Inconclusive: `INTEGRITY_FAILED` if a source was excluded for integrity; otherwise `HOME_REFERENCE_MISMATCH` if one was excluded for its Home reference (B3); otherwise `INSUFFICIENT_EVIDENCE` | all |
 | 5 | Eligible sources hold no usable measurement | Inconclusive, `INSUFFICIENT_EVIDENCE` | all |
 | 6 | All values within the limit and (B3 only) at least one eligible source covers the whole armed period | Compliant, `REQUIREMENTS_SATISFIED` | all; coverage condition in B3 |
 | 7 | A value between limit and limit + margin | Inconclusive, `WITHIN_MARGIN` | all |

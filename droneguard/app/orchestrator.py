@@ -151,6 +151,7 @@ class Orchestrator:
             backend = backend or self.cfg.sim_backend
             secret = self._signing_secret()             # P4: checked before anything is started
             build = build_identity()                    # provenance: commit and tree of the recording build
+            home = P.authorised_home(self.cfg.home_location)   # P5: the launch point SITL is started at
             extra, gz_cmd = ((crossing,) if fence_crossing else ()), None
             if backend == "gazebo":
                 problems = self.gazebo.preflight()
@@ -169,7 +170,7 @@ class Orchestrator:
                                        if backend == "gazebo" and clock_mode == "simulation"
                                        else None,
                                        mavlink_signing_required=bool(self.cfg.mavlink_signing),
-                                       software=build)
+                                       software=build, home=home)
             vehicle_start = start_time_for(lab_vehicle_clock)[0] if lab_vehicle_clock else start_unix
             cmd = self.sitl.start(self.cfg.run_dir(fid), vehicle_start, extra, model="JSON" if backend == "gazebo" else "+")
             sitl_started = now_ms()
@@ -216,6 +217,7 @@ class Orchestrator:
             )
             self.recorder = Recorder(cfg=self.cfg, flight_id=fid, session_id=sid, flight_dir=fdir, secret=secret,
                                      bus=self.bus, checkpointer=self.cp, on_sample=self._on_sample)
+            self.recorder.authorised_home = (home["lat_e7"], home["lon_e7"])    # live geofence distance (P5)
             if lab_mode:
                 self.recorder.tap = LinkTap(secret)          # pre-collector stage, Security Lab sessions only
             if backend == "gazebo":

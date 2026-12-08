@@ -182,6 +182,19 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         bin_path = found[0] if found else None
     srcs["onboard_bin"] = S.load_bin(bin_path, th)
 
+    # P5: "above Home" and "from Home" refer to the Home in the signed run authorisation. Distances are
+    # measured from it in every variant (same reference for the same rule). Whether a source's own idea
+    # of Home agrees with it is a trust gate and belongs to the "other" switch (B3).
+    auth_home = S.valid_home(ver["policy"].get("home"))
+    home_source = "run_authorisation" if auth_home else "observed_legacy"
+    if auth_home:
+        for src in srcs.values():
+            S.apply_authorised_home(src, auth_home)
+    doc["home_reference"] = {
+        "source": home_source, "authorised": auth_home,
+        "official_evaluation": "eligible" if auth_home else
+        "not eligible: this run was authorised without a Home (before P5); distances use the Home the evidence reports"}
+
     # ---- trust states ----------------------------------------------------
     trust = doc["trust_state"]
 
@@ -210,6 +223,7 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
             )
     for name, src in srcs.items():
         t = trust[name] = {"present": src["present"], "notes": src["notes"], "counts": src["counts"]}
+        t["home_reference"] = S.home_reference(src, auth_home)
         if name == "telemetry":
             t["signature_requirement"] = signing
             failed = {k: v["result"] for k, v in tel_segs.items() if v["result"] != "VERIFIED"}
@@ -344,6 +358,10 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         if cfg["crosslog"] and name == "onboard_bin" and rule == "altitude" and \
                 t.get("sensor_cross_check", {}).get("state") == FAIL:
             return None, "sensor inconsistency inside the log: " + t["sensor_cross_check"]["detail"]
+        if cfg["other"] and auth_home:
+            hr = t["home_reference"]
+            if (hr["vertical_ok"] if rule == "altitude" else hr["horizontal_ok"]) is not True:
+                return None, f"home reference {hr['state']}: {hr['reason']}"
         samples = S.breach_samples(src)
         if cfg["other"]:
             key = "q_alt" if rule == "altitude" else "q_pos"
@@ -359,7 +377,7 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
             if samples is None:
                 excluded.append({"source": name, "why": why})
                 continue
-            if rule == "geofence" and srcs[name]["home"] is None:
+            if rule == "geofence" and srcs[name]["home"] is None and not auth_home:
                 excluded.append({"source": name, "why": "Home position not recorded"})
                 continue
             used.append(name)
@@ -371,7 +389,8 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         r = {"rule_definition": f"{'relative altitude above Home' if rule == 'altitude' else 'distance from Home'} "
                                 f"<= {limit / 1000:.0f} {unit} (margin {margin / 1000:.1f} {unit})",
              "limit_mm": limit, "margin_mm": margin, "sources_used": used, "sources_excluded": excluded,
-             "max_measured_mm": peaks, "coverage": cov}
+             "max_measured_mm": peaks, "coverage": cov,
+             ("reference_source" if rule == "altitude" else "center_source"): home_source}
         dim = "altitude" if rule == "altitude" else "position"
         conflict = cfg["crosslog"] and consistency and consistency[dim] == FAIL and len(used) == 2
         if conflict:
@@ -386,7 +405,9 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                             f"{limit / 1000:.0f} {unit} limit by {(b['peak'] - limit) / 1000:.1f} {unit} "
                             f"({b['samples']} consecutive samples).")
         elif not used:
-            code = "INTEGRITY_FAILED" if any("integrity" in e["why"] for e in excluded) else "INSUFFICIENT_EVIDENCE"
+            code = "INTEGRITY_FAILED" if any("integrity" in e["why"] for e in excluded) else \
+                "HOME_REFERENCE_MISMATCH" if any(e["why"].startswith("home reference") for e in excluded) else \
+                "INSUFFICIENT_EVIDENCE"
             r.update(outcome="Inconclusive", reason_code=code,
                      reason="No eligible evidence for this rule: " + "; ".join(f"{e['source']} - {e['why']}" for e in excluded))
         elif all(p is None for p in peaks.values()):

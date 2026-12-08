@@ -44,6 +44,7 @@ class Recorder(threading.Thread):
         self.bus, self.cp, self.on_sample = bus, checkpointer, on_sample
         self.reader = FrameReader(secret)
         self.signing_expected = secret is not None
+        self.authorised_home: tuple[int, int] | None = None    # P5: set by the orchestrator from the run authorisation
         self.journal = Journal(cfg.state_dir(flight_id) / "commit_journal.jsonl")
         self.monitor = EvidenceMonitor(cfg.monitor_interval_ms, self._on_finding)
         self.segments: list[Segment] = []
@@ -261,8 +262,10 @@ class Recorder(threading.Thread):
                 live["vehicle_utc_ms"] = d["time_boot_ms"] + live["vehicle_clock_offset_ms"]
             else:
                 live["vehicle_utc_ms"] = None
-            if live["home"]:
-                live["dist_home_mm"] = haversine_mm(live["home"][0], live["home"][1], d["lat"], d["lon"])
+            if live["home"]:    # the vehicle has a position solution; before that it reports 0, 0
+                reference = self.authorised_home or live["home"]    # the authorised Home, not the reported one
+                live["dist_home_mm"] = haversine_mm(reference[0], reference[1], d["lat"], d["lon"])
+                live["dist_home_reference"] = "run_authorisation" if self.authorised_home else "reported"
             if self.on_sample:
                 self.on_sample(dict(live), rec)
         elif name == "GPS_RAW_INT":

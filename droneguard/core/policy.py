@@ -56,13 +56,17 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
                       simulation_start_utc_ms: int | None = None,
                       clock_reference: str | None = None,
                       mavlink_signing_required: bool | None = None,
-                      software: dict | None = None) -> dict:
+                      software: dict | None = None,
+                      home: dict | None = None) -> dict:
     """Custodian-signed binding of a run to its policy, collector key and clock declaration.
 
     mavlink_signing_required (P4): whether telemetry frames must carry a valid MAVLink signature to
     be eligible. It is part of this signed document so that the requirement cannot be changed by
     editing unsigned metadata. None leaves the field out (authorisations issued before P4 look
     like that); the decision engine then treats signing as required.
+
+    home (P5): the authorised Home of this run, from authorised_home(). R1 ("altitude above Home") and
+    R2 ("distance from Home") refer to this signed position, not to the Home the evidence reports.
 
     software: the build identity of the recording software (core.build.build_identity), signed here so
     that the flight stays attributable to a repository commit and tree. A self-declaration, not an
@@ -98,10 +102,42 @@ def run_authorisation(custodian, *, flight_id: str, policy: dict, collector_key_
                "issued_utc_ms": now_ms}
     if mavlink_signing_required is not None:
         payload["evidence_link"] = {"mavlink_signing": "required" if mavlink_signing_required else "not_required"}
+    if home is not None:
+        payload["home"] = check_home(home)
     if software is not None:
         payload["software"] = {k: software.get(k) for k in ("droneguard_version", "git_commit", "git_tree",
                                                             "git_dirty", "source")}
     return custodian.sign(payload)
+
+
+# P5. Tolerances for comparing the Home reported by a source with the authorised Home. They travel inside
+# the signed run authorisation, next to the Home they apply to. Values and their justification from
+# development data: docs/HOME_REFERENCE_TOLERANCES.md. Half of the rule margin on each axis
+# (geofence margin 2000 mm, altitude margin 1000 mm), so that a tolerated error can never cover the
+# distance between "inside the limit" and "beyond limit plus margin".
+HOME_TOLERANCE = {"horizontal_tolerance_mm": 1000, "vertical_tolerance_mm": 500}
+HOME_KEYS = ("lat_e7", "lon_e7", "alt_msl_mm", "horizontal_tolerance_mm", "vertical_tolerance_mm")
+
+
+def check_home(home) -> dict:
+    """The five integer fields of an authorised Home, or ValueError."""
+    if not isinstance(home, dict) or any(type(home.get(k)) is not int for k in HOME_KEYS):
+        raise ValueError("authorised Home needs integer " + ", ".join(HOME_KEYS))
+    if not (-900_000_000 <= home["lat_e7"] <= 900_000_000 and -1_800_000_000 <= home["lon_e7"] <= 1_800_000_000):
+        raise ValueError("authorised Home coordinates out of range")
+    if home["horizontal_tolerance_mm"] <= 0 or home["vertical_tolerance_mm"] <= 0:
+        raise ValueError("authorised Home tolerances must be positive")
+    return {k: home[k] for k in HOME_KEYS}
+
+
+def authorised_home(home_location: str, tolerance: dict | None = None) -> dict:
+    """Authorised Home from the configured launch point "lat,lon,alt_m[,heading]" (the value SITL gets as --home)."""
+    try:
+        lat, lon, alt = (float(x) for x in str(home_location).split(",")[:3])
+    except ValueError as error:
+        raise ValueError(f"home_location must be 'lat,lon,alt_m[,heading]': {home_location!r}") from error
+    return check_home({"lat_e7": int(round(lat * 1e7)), "lon_e7": int(round(lon * 1e7)),
+                       "alt_msl_mm": int(round(alt * 1000)), **(tolerance or HOME_TOLERANCE)})
 
 
 def signing_requirement(evidence_link) -> dict:
