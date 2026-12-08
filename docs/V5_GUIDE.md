@@ -77,7 +77,9 @@ tests, land, read the decisions, compare with the baseline, open the evaluation.
 6. Otherwise Inconclusive (INSUFFICIENT_EVIDENCE, COVERAGE_INSUFFICIENT, INTEGRITY_FAILED,
    WITHIN_MARGIN, TIME_PRECISION).
 Mission = Violation if any rule is, Compliant only if all are, else Inconclusive.
-Variants: B0 rule-only on the onboard log, B1 integrity-only, B2 cross-log-only, B3 full.
+Variants: B0 rule-only, B1 integrity-only, B2 cross-log-only, B3 full. All four read the same sources
+(telemetry and onboard log); only the integrity, cross-log and other-trust-gate switches differ
+(`docs/VARIANT_COMPARISON_B0_B3.md`).
 
 ## 7. Tests
 

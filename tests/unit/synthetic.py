@@ -85,10 +85,13 @@ def write_segment(flight_dir, rows, source="telemetry"):
     return f"{source}/seg_000001.jsonl"
 
 
+ONBOARD = "onboard/flight.BIN"
+
+
 def verification(segment_ids, *, home=HOME, tolerance=True, evidence_link="required", complete=True, clock=None,
-                 anchoring="on_time", results=None):
+                 anchoring="on_time", results=None, onboard=False):
     """The C4 document as C7 receives it. `home=None` and `evidence_link=None` model authorisations
-    issued before P5 / P4."""
+    issued before P5 / P4. `onboard=True` lists an anchored onboard log (see second_source)."""
     policy = {"bound_to_run": True, "clock": clock or {"mode": "real", "declared_offset_s": 0}}
     if evidence_link is not None:
         policy["evidence_link"] = {"mavlink_signing": evidence_link}
@@ -96,6 +99,9 @@ def verification(segment_ids, *, home=HOME, tolerance=True, evidence_link="requi
         policy["home"] = dict(home, **(P.HOME_TOLERANCE if tolerance and hasattr(P, "HOME_TOLERANCE") else {}))
     segments = [{"segment_id": sid, "source": sid.split("/")[0], "anchoring": anchoring,
                  "result": (results or {}).get(sid, "VERIFIED")} for sid in segment_ids]
+    if onboard:
+        segments.append({"segment_id": ONBOARD, "source": "onboard_bin", "anchoring": anchoring,
+                         "result": (results or {}).get(ONBOARD, "VERIFIED")})
     return {"policy": policy, "session": {"complete": complete, "session_id": "session-1"},
             "segments": segments, "findings": []}
 
