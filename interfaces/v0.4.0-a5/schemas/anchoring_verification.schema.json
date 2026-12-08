@@ -1,0 +1,650 @@
+{
+ "$id": "droneguard/0.4.0-a5/anchoring_verification.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "chain": {
+   "patternProperties": {
+    ".*": {
+     "properties": {
+      "anchor_link": {
+       "description": "P3.",
+       "enum": [
+        "VERIFIED",
+        "NONE_AFTER_RECONNECT",
+        "BAD_RECEIPT_LINK",
+        "UNKNOWN"
+       ]
+      },
+      "anchoring": {
+       "enum": [
+        "on_time",
+        "late",
+        "after_reconnect",
+        "unanchored"
+       ]
+      },
+      "chain": {
+       "enum": [
+        "VERIFIED",
+        "BROKEN_CHAIN",
+        "REPLAY_DETECTED",
+        "UNKNOWN"
+       ]
+      },
+      "checkpoint_digest": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "gap_ms": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "policy": {
+       "description": "P2.",
+       "enum": [
+        "VERIFIED",
+        "POLICY_MISMATCH",
+        "UNKNOWN"
+       ]
+      },
+      "receipt": {
+       "enum": [
+        "VERIFIED",
+        "MISSING_RECEIPT",
+        "INVALID_RECEIPT"
+       ]
+      },
+      "seq": {
+       "type": "integer"
+      },
+      "server_received_utc_ms": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      },
+      "signature": {
+       "enum": [
+        "VALID",
+        "INVALID_SIGNATURE",
+        "REVOKED_KEY",
+        "UNKNOWN_SIGNER",
+        "WRONG_ROLE",
+        "MISSING",
+        "UNKNOWN"
+       ]
+      }
+     },
+     "required": [
+      "anchor_link",
+      "anchoring",
+      "chain",
+      "policy",
+      "receipt",
+      "seq",
+      "signature"
+     ],
+     "type": "object"
+    }
+   },
+   "type": "object"
+  },
+  "findings": {
+   "items": {
+    "properties": {
+     "code": {
+      "enum": [
+       "AUTHORISATION_MISMATCH",
+       "BAD_RECEIPT_LINK",
+       "BROKEN_CHAIN",
+       "CHAIN_INCOMPLETE",
+       "COLLECTOR_NOT_TRUSTED",
+       "CONFLICTING_CHECKPOINT",
+       "END_MISMATCH",
+       "ERROR",
+       "FAILED_BEFORE_SUBMISSION",
+       "HASH_MISMATCH",
+       "INVALID_RECEIPT",
+       "INVALID_SESSION_END",
+       "INVALID_SIGNATURE",
+       "MISSING_EVIDENCE",
+       "MISSING_RECEIPT",
+       "PENDING",
+       "POLICY_MISMATCH",
+       "POLICY_NOT_TRUSTED",
+       "REPLAY_DETECTED",
+       "RUN_NOT_AUTHORISED",
+       "SEQUENCE_GAP",
+       "SESSION_CLOSED",
+       "SESSION_END_UNBOUND",
+       "UNEXPECTED_EVIDENCE",
+       "UNKNOWN",
+       "UNKNOWN_SESSION",
+       "UNKNOWN_SIGNER",
+       "VERIFIED"
+      ]
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "flight_id": {
+   "type": "string"
+  },
+  "policy": {
+   "properties": {
+    "bound_to_run": {
+     "type": "boolean"
+    },
+    "clock": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "properties": {
+        "declared_offset_s": {
+         "type": "integer"
+        },
+        "mode": {
+         "enum": [
+          "real",
+          "simulation"
+         ]
+        },
+        "reference": {
+         "enum": [
+          "gazebo"
+         ]
+        },
+        "simulation_start_utc_ms": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "declared_offset_s",
+        "mode"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "evidence_link": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "additionalProperties": false,
+       "description": "P4. Absent in authorisations issued before P4: signing is then required.",
+       "properties": {
+        "mavlink_signing": {
+         "enum": [
+          "required",
+          "not_required"
+         ]
+        }
+       },
+       "required": [
+        "mavlink_signing"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "home": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "additionalProperties": false,
+       "description": "P5. Authorised Home and the tolerances for comparing a source's reported Home with it.",
+       "properties": {
+        "alt_msl_mm": {
+         "type": "integer"
+        },
+        "horizontal_tolerance_mm": {
+         "type": "integer"
+        },
+        "lat_e7": {
+         "type": "integer"
+        },
+        "lon_e7": {
+         "type": "integer"
+        },
+        "vertical_tolerance_mm": {
+         "type": "integer"
+        }
+       },
+       "required": [
+        "alt_msl_mm",
+        "horizontal_tolerance_mm",
+        "lat_e7",
+        "lon_e7",
+        "vertical_tolerance_mm"
+       ],
+       "type": "object"
+      }
+     ]
+    },
+    "policy_hash": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "run_authorisation": {
+     "type": "string"
+    },
+    "signature": {
+     "type": "string"
+    },
+    "software": {
+     "anyOf": [
+      {
+       "type": "null"
+      },
+      {
+       "description": "Build identity of the recording software; compare git_tree, not git_commit.",
+       "properties": {
+        "droneguard_version": {
+         "type": "string"
+        },
+        "git_commit": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "git_dirty": {
+         "type": [
+          "boolean",
+          "null"
+         ]
+        },
+        "git_tree": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "source": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "droneguard_version",
+        "git_commit",
+        "git_dirty",
+        "git_tree",
+        "source"
+       ],
+       "type": "object"
+      }
+     ]
+    }
+   },
+   "required": [
+    "bound_to_run",
+    "clock",
+    "policy_hash",
+    "run_authorisation",
+    "signature"
+   ],
+   "type": "object"
+  },
+  "schema": {
+   "const": "droneguard.anchoring_verification/0.4.0-a5"
+  },
+  "segments": {
+   "items": {
+    "properties": {
+     "actual_size": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "anchoring": {
+      "enum": [
+       "on_time",
+       "late",
+       "after_reconnect",
+       "unanchored"
+      ]
+     },
+     "chain": {
+      "enum": [
+       "VERIFIED",
+       "BROKEN_CHAIN",
+       "REPLAY_DETECTED",
+       "UNKNOWN"
+      ]
+     },
+     "checkpoint_seq": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "end_utc_ms": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "expected_sha256": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "expected_size": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "explanation": {
+      "type": "string"
+     },
+     "first_committed": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "hash_comparison": {
+      "enum": [
+       "MATCH",
+       "MISMATCH",
+       "MISSING",
+       "ERROR"
+      ]
+     },
+     "receipt": {
+      "enum": [
+       "VERIFIED",
+       "MISSING_RECEIPT",
+       "INVALID_RECEIPT"
+      ]
+     },
+     "recomputed_sha256": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "result": {
+      "enum": [
+       "VERIFIED",
+       "HASH_MISMATCH",
+       "INVALID_SIGNATURE",
+       "UNKNOWN_SIGNER",
+       "MISSING_EVIDENCE",
+       "MISSING_RECEIPT",
+       "INVALID_RECEIPT",
+       "BROKEN_CHAIN",
+       "REPLAY_DETECTED",
+       "PENDING",
+       "UNKNOWN",
+       "ERROR",
+       "FAILED_BEFORE_SUBMISSION",
+       "POLICY_MISMATCH"
+      ]
+     },
+     "segment_id": {
+      "type": "string"
+     },
+     "segment_seq": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "server_received_utc_ms": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "signature": {
+      "enum": [
+       "VALID",
+       "INVALID_SIGNATURE",
+       "REVOKED_KEY",
+       "UNKNOWN_SIGNER",
+       "WRONG_ROLE",
+       "MISSING",
+       "UNKNOWN"
+      ]
+     },
+     "source": {
+      "type": "string"
+     },
+     "start_utc_ms": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    },
+    "required": [
+     "anchoring",
+     "result",
+     "segment_id",
+     "source"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "session": {
+   "properties": {
+    "checkpoints_anchored": {
+     "type": "integer"
+    },
+    "collector_enrolment": {
+     "enum": [
+      "VALID",
+      "INVALID_SIGNATURE",
+      "REVOKED_KEY",
+      "UNKNOWN_SIGNER",
+      "WRONG_ROLE",
+      "MISSING",
+      "UNKNOWN"
+     ]
+    },
+    "complete": {
+     "type": "boolean"
+    },
+    "end": {
+     "enum": [
+      "VERIFIED",
+      "MISSING",
+      "INVALID",
+      "UNBOUND"
+     ]
+    },
+    "end_checks": {
+     "description": "P1.",
+     "patternProperties": {
+      ".*": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      }
+     },
+     "type": "object"
+    },
+    "grant": {
+     "type": "string"
+    },
+    "incidents": {
+     "type": "integer"
+    },
+    "missing_checkpoints": {
+     "items": {
+      "type": "integer"
+     },
+     "type": "array"
+    },
+    "receipt_source": {
+     "enum": [
+      "server_export",
+      "preserved_local",
+      "none"
+     ]
+    },
+    "server_export": {
+     "enum": [
+      "available",
+      "unavailable",
+      "not consulted"
+     ]
+    },
+    "server_rejections": {
+     "items": {
+      "properties": {
+       "code": {
+        "enum": [
+         "COLLECTOR_NOT_TRUSTED",
+         "RUN_NOT_AUTHORISED",
+         "AUTHORISATION_MISMATCH",
+         "INVALID_SIGNATURE",
+         "REPLAY_DETECTED",
+         "CONFLICTING_CHECKPOINT",
+         "SESSION_CLOSED",
+         "POLICY_MISMATCH",
+         "SEQUENCE_GAP",
+         "BROKEN_CHAIN",
+         "BAD_RECEIPT_LINK",
+         "END_MISMATCH",
+         "UNKNOWN_SESSION"
+        ]
+       },
+       "detail": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "received_ms": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "code"
+      ],
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "session_id": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "terminal_checkpoint": {
+     "properties": {
+      "digest": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "final": {
+       "type": "boolean"
+      },
+      "seq": {
+       "type": [
+        "integer",
+        "null"
+       ]
+      }
+     },
+     "required": [
+      "digest",
+      "final",
+      "seq"
+     ],
+     "type": "object"
+    }
+   },
+   "required": [
+    "complete",
+    "end",
+    "end_checks",
+    "grant",
+    "missing_checkpoints",
+    "receipt_source",
+    "server_export",
+    "session_id",
+    "terminal_checkpoint"
+   ],
+   "type": "object"
+  },
+  "summary": {
+   "properties": {
+    "basis": {
+     "enum": [
+      "live checkpoint server export",
+      "signed receipts preserved with the evidence (checkpoint server not consulted)",
+      "no receipts available"
+     ]
+    },
+    "evidence_integrity": {
+     "enum": [
+      "VERIFIED",
+      "FAILED",
+      "INCOMPLETE"
+     ]
+    },
+    "not_verified": {
+     "type": "integer"
+    },
+    "segments": {
+     "type": "integer"
+    },
+    "verified": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "basis",
+    "evidence_integrity",
+    "not_verified",
+    "segments",
+    "verified"
+   ],
+   "type": "object"
+  },
+  "verified_utc_ms": {
+   "type": "integer"
+  }
+ },
+ "required": [
+  "chain",
+  "findings",
+  "flight_id",
+  "policy",
+  "schema",
+  "segments",
+  "session",
+  "summary",
+  "verified_utc_ms"
+ ],
+ "title": "anchoring_verification",
+ "type": "object"
+}

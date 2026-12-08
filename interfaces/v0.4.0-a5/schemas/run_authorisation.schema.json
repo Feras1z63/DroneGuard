@@ -1,0 +1,173 @@
+{
+ "$id": "droneguard/0.4.0-a5/run_authorisation.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "properties": {
+  "payload": {
+   "properties": {
+    "clock": {
+     "properties": {
+      "declared_offset_s": {
+       "type": "integer"
+      },
+      "mode": {
+       "enum": [
+        "real",
+        "simulation"
+       ]
+      },
+      "reference": {
+       "enum": [
+        "gazebo"
+       ]
+      },
+      "simulation_start_utc_ms": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "declared_offset_s",
+      "mode"
+     ],
+     "type": "object"
+    },
+    "collector_key_id": {
+     "type": "string"
+    },
+    "evidence_link": {
+     "additionalProperties": false,
+     "description": "P4. Absent in authorisations issued before P4: signing is then required.",
+     "properties": {
+      "mavlink_signing": {
+       "enum": [
+        "required",
+        "not_required"
+       ]
+      }
+     },
+     "required": [
+      "mavlink_signing"
+     ],
+     "type": "object"
+    },
+    "flight_id": {
+     "type": "string"
+    },
+    "home": {
+     "additionalProperties": false,
+     "description": "P5. Authorised Home and the tolerances for comparing a source's reported Home with it.",
+     "properties": {
+      "alt_msl_mm": {
+       "type": "integer"
+      },
+      "horizontal_tolerance_mm": {
+       "type": "integer"
+      },
+      "lat_e7": {
+       "type": "integer"
+      },
+      "lon_e7": {
+       "type": "integer"
+      },
+      "vertical_tolerance_mm": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "alt_msl_mm",
+      "horizontal_tolerance_mm",
+      "lat_e7",
+      "lon_e7",
+      "vertical_tolerance_mm"
+     ],
+     "type": "object"
+    },
+    "issued_utc_ms": {
+     "type": "integer"
+    },
+    "mission_id": {
+     "type": "string"
+    },
+    "policy_hash": {
+     "type": "string"
+    },
+    "software": {
+     "description": "Build identity of the recording software; compare git_tree, not git_commit.",
+     "properties": {
+      "droneguard_version": {
+       "type": "string"
+      },
+      "git_commit": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "git_dirty": {
+       "type": [
+        "boolean",
+        "null"
+       ]
+      },
+      "git_tree": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "source": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "droneguard_version",
+      "git_commit",
+      "git_dirty",
+      "git_tree",
+      "source"
+     ],
+     "type": "object"
+    },
+    "type": {
+     "const": "run_authorisation"
+    }
+   },
+   "required": [
+    "clock",
+    "collector_key_id",
+    "flight_id",
+    "issued_utc_ms",
+    "mission_id",
+    "policy_hash",
+    "type"
+   ],
+   "type": "object"
+  },
+  "signature": {
+   "properties": {
+    "alg": {
+     "enum": [
+      "Ed25519"
+     ]
+    },
+    "key_id": {
+     "type": "string"
+    },
+    "value": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "alg",
+    "key_id",
+    "value"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "payload",
+  "signature"
+ ],
+ "title": "run_authorisation",
+ "type": "object"
+}
