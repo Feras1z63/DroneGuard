@@ -67,6 +67,8 @@ def split_frames(data: bytes):
 
 
 class VideoRecorder(threading.Thread):
+    source = "video"
+
     def __init__(self, *, cfg, flight_dir: Path, journal, monitor, bus, env: dict | None = None,
                  start_bridge: bool = True):
         super().__init__(daemon=True, name="c1-video")
