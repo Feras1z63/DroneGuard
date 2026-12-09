@@ -58,16 +58,18 @@ Integration is listed separately because it is not authorship of the integrated 
 - FZ committed MJ's patch (`8c45cc1`) and imported MQ's scorer candidate (`337032a`).
 - FZ published the branch and ran the clean-clone reproduction.
 
-## Contributions that are not in this branch
+## Team contribution integration status
 
-All **pending**; the members were contacted on 9 December.
-
-| Member | Reported work | State |
+| Member | Contribution | State |
 |---|---|---|
-| SA | Security fixes DG-AUD-01 to 04, `.gitignore` coverage, tests | Reported as local commits. Not published, not reviewed, not merged. |
-| SM | Baseline reconciliation | Integrated at e43cf07; joint validation pending. |
-| AH | Standalone C7 work | Reported as a fork. Not integrated. |
-| MQ | C10 capture gate | Candidate delivered; integration pending. |
+| FZ | Core V5 and integration | Integrated |
+| MJ | Recorder and scorer adapters | Integrated at 8c45cc1, 083be0c and 1da62bf |
+| SM | C8/C9 reconciliation | Integrated at e43cf07 |
+| MQ, MJ, SM | Shared C10 evaluation and capture gate | Integrated at 8469993 |
+| SA | Security fixes and regression tests | Integrated at 9a113e5 |
+| AH | Standalone C7 work | Integration pending |
+
+Full joint validation and independent acceptance remain pending.
 
 ## AI use
 
@@ -84,7 +86,7 @@ All **pending**; the members were contacted on 9 December.
 - MQ reviewed the standalone Rev7 scorer at commit 337032a.
 - All 17 scorer tests passed.
 - The seven synthetic cases matched the expected output.
-- Production integration remains pending.
+- This was historical standalone validation; shared C10 integration subsequently completed at 8469993.
 
 MQ validation evidence:
 https://drive.google.com/file/d/1vAGFRQhbDLcKDRwzNWEt9_0oh72v0YH5/view
@@ -116,3 +118,18 @@ Validation on 1da62bf:
 
 Evidence: A5_FZ_112 through A5_FZ_116.
 Final joint validation remains pending.
+
+## Shared C10 and security integration
+
+- Shared C10 contribution by MQ, MJ and SM:
+  integrated by FZ at 8469993; 61 targeted tests passed.
+- SA security contribution from 28d2372:
+  integrated by FZ at 9a113e5; 53 targeted tests passed.
+- Security test import path resolved without modifying tests.
+- Independent intake manifest signing limitation documented
+  at bd362c8.
+- Integration and documentation were AI-assisted.
+- Evidence: A5_FZ_118 through A5_FZ_123.
+
+Historical UID2 exposure, C7 integration, live security tests
+and final joint regression remain pending.

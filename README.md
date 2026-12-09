@@ -316,10 +316,17 @@ Install test dependencies and ensure Node.js is available.
 
     .venv/bin/python -m pip install -r requirements-v5-sm-test.txt
     .venv/bin/python -m pip check
-    .venv/bin/python -m pytest tests/unit -q
-    .venv/bin/python -m pytest tools/rev7_scorer -q
+    PYTHONPATH="$PWD/tests/unit:$PWD" .venv/bin/python -m pytest tests/unit -q
+    .venv/bin/python -m pytest tools/rev7_scorer tests/test_mq_legacy_unknown.py -q
     node --test tests/unit/test_c8_ui.cjs
 
-Reference candidate: 1da62bf.
-Expected: 317 V5 tests, 44 Rev7/C9 tests, 10 UI checks.
+Historical validation on 1da62bf:
+317 V5 tests, 44 Rev7/C9 tests and 10 UI checks passed.
+
+Subsequent targeted validation:
+- 8469993: 61 shared C10/scorer tests passed.
+- 9a113e5: 53 SA security tests passed.
+
+These are development results from different commits.
+Final combined regression remains pending.
 Validated with Python 3.12.3 and Node.js 18.19.1.
