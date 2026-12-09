@@ -74,3 +74,13 @@ All **pending** a recorded team decision. Described in full in the team's freeze
 
 Supporting evidence:
 A5_FZ_107_Gitleaks_Text_Scope.txt
+
+## Independent intake manifest signing
+
+The A3 file manifest records file names, sizes and
+SHA-256 digests, but does not independently sign
+or verify the intake manifest.
+
+Signed checkpoints and server receipts are separate
+implemented mechanisms and must not be confused
+with independent intake manifest signing.
