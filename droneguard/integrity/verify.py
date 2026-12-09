@@ -19,7 +19,7 @@ server accepted at submission time, this module recomputes:
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from ..core import keys as K
 from ..core.canonical import digest, file_sha256
@@ -32,7 +32,7 @@ END_STATES = ("VERIFIED", "MISSING", "INVALID", "UNBOUND")
 # Finding codes of this module; a server rejection code or a segment result can also appear as a finding.
 FINDING_CODES = ("POLICY_NOT_TRUSTED", "POLICY_MISMATCH", "CHAIN_INCOMPLETE", "MISSING_RECEIPT", "INVALID_RECEIPT",
                  "BROKEN_CHAIN", "BAD_RECEIPT_LINK", "REPLAY_DETECTED", "INVALID_SESSION_END", "SESSION_END_UNBOUND",
-                 "UNEXPECTED_EVIDENCE")
+                 "UNEXPECTED_EVIDENCE", "ERROR")
 
 
 def _payload(env) -> dict:
@@ -87,6 +87,33 @@ def _load(path: Path):
         return json.loads(path.read_text())
     except (OSError, ValueError):
         return None
+
+
+def _raw_root(flight_dir: Path) -> Path:
+    """The raw directory must not redirect to another location."""
+    root = flight_dir.resolve() / "raw"
+    if root.is_symlink() or root.resolve() != root:
+        raise ValueError("unsafe raw evidence directory")
+    return root
+
+
+def _evidence_path(flight_dir: Path, segment_id: str) -> Path:
+    """Accept only relative evidence paths with no symbolic links."""
+    if (not isinstance(segment_id, str) or not segment_id
+            or "\\" in segment_id or "\x00" in segment_id
+            or PureWindowsPath(segment_id).drive
+            or any(part in ("", ".", "..") for part in segment_id.split("/"))):
+        raise ValueError("unsafe evidence segment path")
+    root = _raw_root(flight_dir)
+    path = root
+    for part in segment_id.split("/"):
+        path = path / part
+        if path.is_symlink():
+            raise ValueError("symbolic links are not allowed in evidence paths")
+    resolved = path.resolve()
+    if not resolved.is_relative_to(root) or resolved != path:
+        raise ValueError("evidence path leaves the raw directory or redirects")
+    return resolved
 
 
 def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, now_ms: int,
@@ -150,7 +177,7 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
     prev_cp = digest(grant["payload"]) if g_ok else None
     prev_rc = prev_cp
     prev_nonce = grant["payload"].get("nonce") if g_ok else None
-    chain_ok, seqs = True, sorted(set(local) | set(anchored))
+    chain_ok, seqs = bool(g_ok), sorted(set(local) | set(anchored))
     seen_segments: set[str] = set()
     last_final = False
     terminal = {"seq": None, "digest": None, "final": False}      # newest checkpoint the server anchored
@@ -190,15 +217,17 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                 if not link_ok:
                     finding("BROKEN_CHAIN", seq=seq, detail="previous checkpoint or receipt digest does not match")
                 # anchor link, recomputed here rather than taken from the server's acceptance
-                link = payload.get("anchor_link") or {}
+                link = payload.get("anchor_link")
                 if not chain_ok:                       # an earlier receipt is unusable: nothing to compare with
                     a_ok = True
-                elif link.get("type") == "receipt":    # built on the previous receipt: digest and nonce must be its own
-                    a_ok = (prev_rc is not None and link.get("digest") == prev_rc
+                elif isinstance(link, dict) and link.get("type") == "receipt":    # built on the previous receipt: digest and nonce must be its own
+                    a_ok = (prev_rc is not None and isinstance(prev_nonce, str) and bool(prev_nonce)
+                            and link.get("digest") == prev_rc
                             and link.get("nonce") == prev_nonce and rp["anchoring_status"] in ("on_time", "late"))
                     cp["anchor_link"] = "VERIFIED" if a_ok else "BAD_RECEIPT_LINK"
                 else:                                  # built during an outage: only valid if labelled as such
-                    a_ok = rp["anchoring_status"] == "after_reconnect"
+                    a_ok = (isinstance(link, dict) and link.get("type") == "none"
+                            and rp["anchoring_status"] == "after_reconnect")
                     cp["anchor_link"] = "NONE_AFTER_RECONNECT" if a_ok else "BAD_RECEIPT_LINK"
                 if not a_ok:
                     cp["chain"] = "BROKEN_CHAIN"
@@ -224,12 +253,13 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
             if cp["policy"] != "VERIFIED":
                 finding("POLICY_MISMATCH", seq=seq,
                         detail="checkpoint policy hash differs from the custodian-signed run authorisation")
+        if cp["chain"] != "VERIFIED" or cp["signature"] != "VALID" or cp["receipt"] != "VERIFIED":
+            chain_ok = False
         last_final = bool(payload.get("final"))
         out["chain"][str(seq)] = cp
 
         for entry in payload.get("segments", []):
             seen_segments.add(entry["segment_id"])
-            path = d / "raw" / entry["segment_id"]
             seg = {"segment_id": entry["segment_id"], "source": entry["source_id"], "checkpoint_seq": seq,
                    "segment_seq": entry.get("seq"), "expected_sha256": entry["sha256"], "expected_size": entry["size"],
                    "start_utc_ms": entry.get("start_utc_ms"), "end_utc_ms": entry.get("end_utc_ms"),
@@ -237,12 +267,13 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                    "receipt": cp["receipt"], "anchoring": cp["anchoring"], "chain": cp["chain"],
                    "server_received_utc_ms": cp["server_received_utc_ms"]}
             try:
+                path = _evidence_path(d, entry["segment_id"])
                 if path.is_file():
                     seg["recomputed_sha256"], seg["actual_size"] = file_sha256(path)
                     seg["hash_comparison"] = "MATCH" if seg["recomputed_sha256"] == entry["sha256"] else "MISMATCH"
                 else:
                     seg["recomputed_sha256"], seg["hash_comparison"] = None, "MISSING"
-            except OSError as error:
+            except (OSError, ValueError, RuntimeError) as error:
                 seg["recomputed_sha256"], seg["hash_comparison"], seg["error"] = None, "ERROR", str(error)
             if seg["hash_comparison"] == "ERROR":
                 result = "ERROR"
@@ -289,16 +320,24 @@ def verify_flight(flight_dir, trust: K.TrustStore, server_export: dict | None, n
                                   and end_state == "VERIFIED")
     if seqs and not out["session"]["complete"]:
         finding("CHAIN_INCOMPLETE", detail="no final checkpoint / session end receipt: tail coverage is Unknown")
-    for path in sorted((d / "raw").rglob("*")):
-        rel = str(path.relative_to(d / "raw"))
-        if path.is_file() and rel not in seen_segments:
-            finding("UNEXPECTED_EVIDENCE", segment_id=rel, detail="file is not listed in any checkpoint")
+    try:
+        raw = _raw_root(d)
+        for path in sorted(raw.rglob("*")):
+            rel = path.relative_to(raw).as_posix()
+            if path.is_symlink():
+                finding("ERROR", segment_id=rel, detail="symbolic link in evidence inventory")
+            elif path.is_file() and rel not in seen_segments:
+                finding("UNEXPECTED_EVIDENCE", segment_id=rel, detail="file is not listed in any checkpoint")
+    except (OSError, ValueError, RuntimeError) as error:
+        finding("ERROR", detail=str(error))
     results = [s["result"] for s in out["segments"]]
     out["summary"] = {"basis": BASIS[receipt_source],
                       "segments": len(results), "verified": results.count("VERIFIED"),
                       "not_verified": len(results) - results.count("VERIFIED"),
                       "evidence_integrity": "VERIFIED" if results and all(r == "VERIFIED" for r in results)
-                      and bound and out["session"]["complete"] else "FAILED" if any(
+                      and bound and out["session"]["complete"]
+                      and not any(f["code"] == "ERROR" for f in findings)
+                      else "FAILED" if any(
                           r in ("HASH_MISMATCH", "MISSING_EVIDENCE", "INVALID_SIGNATURE", "BROKEN_CHAIN",
                                 "REPLAY_DETECTED", "FAILED_BEFORE_SUBMISSION", "INVALID_RECEIPT",
                                 "POLICY_MISMATCH") for r in results)
