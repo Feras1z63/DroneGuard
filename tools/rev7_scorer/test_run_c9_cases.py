@@ -162,3 +162,36 @@ def test_missing_support_rejected(setup_cases):
         )
 
     assert not (r / "score.json").exists()
+
+
+def test_pinned_schedule_required_when_capturing(setup_cases):
+    r = setup_cases
+    with pytest.raises(ValueError, match="Frozen schedule hash mismatch"):
+        capture(r / "schedule.json", r / "bindings.json", r / "capture.json", schedule_sha="0" * 64)
+    assert not (r / "capture.json").exists()
+
+
+def test_rejects_wrong_schedule_before_opening_labels(setup_cases):
+    r = setup_cases
+    schedule = r / "schedule.json"
+    captured = r / "capture.json"
+    capture(schedule, r / "bindings.json", captured, schedule_sha=sha(schedule))
+    with pytest.raises(ValueError, match="approved schedule hash"):
+        score(schedule, captured, r / "absent-labels.json", r / "score.json", sha(captured),
+              schedule_sha="0" * 64, labels_sha="0" * 64)
+    assert not (r / "score.json").exists()
+
+
+def test_rejects_changed_sealed_labels(setup_cases):
+    r = setup_cases
+    schedule = r / "schedule.json"
+    captured = r / "capture.json"
+    labels = r / "labels.json"
+    capture(schedule, r / "bindings.json", captured, schedule_sha=sha(schedule))
+    save(labels, [])
+    earlier_hash = sha(labels)
+    labels.write_bytes(labels.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="Sealed labels hash mismatch"):
+        score(schedule, captured, labels, r / "score.json", sha(captured),
+              schedule_sha=sha(schedule), labels_sha=earlier_hash)
+    assert not (r / "score.json").exists()

@@ -35,8 +35,11 @@ def save(path, data):
         json.dump(data, f, indent=2)
 
 
-def capture(schedule_path, bindings_path, output_path):
-    schedule, schedule_digest = load_hashed(schedule_path)
+def capture(schedule_path, bindings_path, output_path, *, schedule_sha=None):
+    schedule, schedule_digest = load_hashed(
+        schedule_path, expected_digest=schedule_sha,
+        mismatch="Frozen schedule hash mismatch" if schedule_sha is not None else None,
+    )
     bindings, bindings_digest = load_hashed(bindings_path)
 
     expected = set()
@@ -125,19 +128,23 @@ def capture(schedule_path, bindings_path, output_path):
     print(f"PASS: Captured {len(outputs)} outputs from {len(bindings)} cases")
 
 
-def score(schedule_path, capture_path, labels_path, output_path, capture_sha):
+def score(schedule_path, capture_path, labels_path, output_path, capture_sha, *, schedule_sha=None, labels_sha=None):
     captured, _ = load_hashed(
         capture_path, expected_digest=capture_sha, mismatch="Captured output hash mismatch"
     )
+    if schedule_sha is not None and schedule_sha.lower() != captured["schedule_sha256"]:
+        raise ValueError("Captured output does not match the approved schedule hash")
     schedule, _ = load_hashed(
-        schedule_path, expected_digest=captured["schedule_sha256"],
+        schedule_path, expected_digest=schedule_sha or captured["schedule_sha256"],
         mismatch="Schedule changed after capture",
     )
 
+    labels, _ = load_hashed(labels_path, expected_digest=labels_sha,
+                            mismatch="Sealed labels hash mismatch" if labels_sha is not None else None)
     joined = join_schedule(
         schedule,
         captured["outputs"],
-        load(labels_path),
+        labels,
     )
 
     save(output_path, score_rules(joined))
@@ -151,17 +158,21 @@ if __name__ == "__main__":
     c = sub.add_parser("capture")
     for field in ("schedule", "bindings", "output"):
         c.add_argument(field)
+    c.add_argument("--schedule-sha256", required=True)
 
     s = sub.add_parser("score")
     for field in ("schedule", "capture", "labels", "output", "capture_sha"):
         s.add_argument(field)
+    s.add_argument("--schedule-sha256", required=True)
+    s.add_argument("--labels-sha256", required=True)
 
     args = parser.parse_args()
 
     if args.command == "capture":
-        capture(args.schedule, args.bindings, args.output)
+        capture(args.schedule, args.bindings, args.output, schedule_sha=args.schedule_sha256)
     else:
         score(
             args.schedule, args.capture, args.labels,
-            args.output, args.capture_sha
+            args.output, args.capture_sha, schedule_sha=args.schedule_sha256,
+            labels_sha=args.labels_sha256,
         )

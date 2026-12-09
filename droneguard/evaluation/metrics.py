@@ -1,6 +1,6 @@
 """C10 - evaluation metrics. Denominators are fixed here, before any run:
 
-  N    all scored (case, rule) instances of a variant
+  N    all supplied (case, rule) instances of a variant; not a frozen schedule
   N_B  instances whose reference truth is "rule breached";  N_0 = instances with no breach
   False Compliance Rate    (M3) = truth breached and outcome Compliant        / N_B
   Violation Detection Rate      = truth breached and outcome Violation        / N_B
@@ -24,21 +24,21 @@ def score(instances: list[dict]) -> dict:
     """instances: {case, parent, kind, variant, rule, truth_breached (bool), outcome}."""
     out = {}
     for variant in sorted({i["variant"] for i in instances}):
-        rows = [i for i in instances if i["variant"] == variant and i["truth_breached"] is not None]
-        nb = [i for i in rows if i["truth_breached"]]
-        n0 = [i for i in rows if not i["truth_breached"]]
+        rows = [i for i in instances if i["variant"] == variant]
+        nb = [i for i in rows if i["truth_breached"] is True]
+        n0 = [i for i in rows if i["truth_breached"] is False]
         count = lambda rs, o: sum(1 for i in rs if i["outcome"] == o)
         matrix = {("breached" if t else "not_breached"): {o: count([i for i in rows if i["truth_breached"] == t], o)
                                                          for o in OUTCOMES} for t in (True, False)}
         per_rule = {}
         for rule in ("altitude", "geofence", "operating_time"):
             rr = [i for i in rows if i["rule"] == rule]
-            rb = [i for i in rr if i["truth_breached"]]
+            rb = [i for i in rr if i["truth_breached"] is True]
             per_rule[rule] = {"instances": len(rr), "false_compliance": rate(count(rb, "Compliant"), len(rb)),
                               "violation_detection": rate(count(rb, "Violation"), len(rb)),
                               "inconclusive": rate(count(rr, "Inconclusive"), len(rr))}
         out[variant] = {
-            "instances": len(rows), "cases": len({i["case"] for i in rows}),
+            "instances": len(rows), "truth_unknown": len(rows) - len(nb) - len(n0), "cases": len({i["case"] for i in rows}),
             "independent_parent_flights": len({i["parent"] for i in rows}),
             "false_compliance_rate": rate(count(nb, "Compliant"), len(nb)),
             "violation_detection_rate": rate(count(nb, "Violation"), len(nb)),
