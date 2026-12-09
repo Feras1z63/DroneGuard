@@ -23,7 +23,7 @@ must be filled in by the team before the Semester 1 hand-in.
 - [ ] `export DG_HOME=~/dg-restart/DroneGuard-V5-Data` (a folder that does not exist yet).
 - [ ] `bash scripts/setup_v5_env.sh`
 - [ ] `.venv/bin/python -m pytest tests/unit -q` prints `301 passed`.
-- [ ] `(cd tools/rev7_scorer && python3 -m unittest)` prints `Ran 17 tests` and `OK`.
+- [ ] `(cd tools/rev7_scorer && python3 -m unittest)` prints `Ran 24 tests` and `OK`.
 
 Keys are test keys and are created by the setup step. No key is in the repository, and no key from
 Semester 1 is needed. Flights recorded with other keys cannot be verified in a new data home.

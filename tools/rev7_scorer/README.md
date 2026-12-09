@@ -1,5 +1,6 @@
 # A5-02-MQ | Rev7 scorer candidate (AI-assisted development)
 
+> **Update:** MJ offline adapter integrated at 083be0c. Expected 24 tests; final regression pending. Historical notes below describe the earlier candidate.
 > **Repository note (FZ, 9 December 2026).** The text below this note is MQ's original README and is
 > kept unchanged. Read it with these corrections:
 >

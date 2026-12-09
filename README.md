@@ -240,12 +240,12 @@ The Rev7 scorer candidate is separate from the V5 suite and needs only the Pytho
 
 ```bash
 cd tools/rev7_scorer
-python3 -m unittest -v                                               # 17 tests
+python3 -m unittest -v                                               # 24 tests expected
 python3 rev7_metrics.py fixture.csv --out /tmp/fixture_output.json
 cmp /tmp/fixture_output.json fixture_output.json && echo MATCH
 ```
 
-Nothing in V5 calls this scorer yet: `tools/rev7_scorer/README.md`.
+Offline V5 adapter integrated; final validation pending. See: `tools/rev7_scorer/README.md`.
 
 ## 10. Repository map
 
@@ -264,7 +264,7 @@ Nothing in V5 calls this scorer yet: `tools/rev7_scorer/README.md`.
 | Security Lab | `droneguard/lab/` |
 | Video evidence | `droneguard/video/` |
 | Interface contracts and schemas | `interfaces/v0.3/`, `interfaces/v0.4.0-a5/` |
-| Rev7 scorer candidate (standalone, not integrated) | `tools/rev7_scorer/` |
+| Rev7 scorer and offline V5 adapter | `tools/rev7_scorer/` |
 
 | Record | File |
 |---|---|

@@ -46,8 +46,7 @@ All **pending** a recorded team decision. Described in full in the team's freeze
 
 ## Evaluation and evidence
 
-- The Rev7 scorer in `tools/rev7_scorer/` is standalone. No code turns a flight report into scorer
-  rows. **Pending.**
+- Offline V5 adapter integrated at `083be0c`. Final validation pending.
 - Independent ground-truth and evidence-sufficiency labels: **pending**.
 - A real-clock flight inside the permitted window 18:00–21:00: **pending**. Outside the window the
   time rule was observed to give Violation.
@@ -71,7 +70,7 @@ All **pending** a recorded team decision. Described in full in the team's freeze
 - Binary files remain outside the text scan.
 - Independent security approval remains pending.
 - MQ confirmed 17/17 standalone scorer tests passed.
-- Production scorer integration remains pending.
+- Offline adapter integrated; final validation pending.
 
 Supporting evidence:
 A5_FZ_107_Gitleaks_Text_Scope.txt

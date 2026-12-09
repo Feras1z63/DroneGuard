@@ -91,3 +91,10 @@ https://drive.google.com/file/d/1vAGFRQhbDLcKDRwzNWEt9_0oh72v0YH5/view
 
 The documentation update was drafted with AI assistance,
 then applied and reviewed locally by FZ.
+
+## MJ adapter integration
+
+- A5-03-MJ contribution, AI-assisted, integrated by FZ at `083be0c`.
+- Package hashes: 7/7 MATCH. MJ reported 24/24 PASS.
+- Final integrated validation pending.
+- Evidence: A5_FZ_110_MJ_Scorer_Integration.txt.
