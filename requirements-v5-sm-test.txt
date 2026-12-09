@@ -1,0 +1,3 @@
+-r requirements-v5.txt
+jsonschema==4.26.0
+tzdata==2026.6

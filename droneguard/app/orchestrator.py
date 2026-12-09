@@ -21,7 +21,7 @@ from pathlib import Path
 
 from .. import __version__
 from ..core.build import build_identity
-from ..collection.recorder import Recorder
+from ..collection.recorder import Recorder, GAP_MS
 from ..config import Materials, now_ms, provision
 from ..core import policy as P
 from ..core.canonical import file_sha256
@@ -61,6 +61,7 @@ class Orchestrator:
         self.last_completed: dict | None = None    # what the ended session was; never shown as current (D6)
         self._armed_once = False
         self._last_ui = 0.0
+        self._last_position_rx = None
         self._busy = threading.Lock()
         self.bus.subscribe(self._on_event)
 
@@ -93,6 +94,7 @@ class Orchestrator:
                 threading.Thread(target=self._finalize, daemon=True, name="finalize").start()
 
     def _on_sample(self, live: dict, rec: dict):
+        self._last_position_rx = (rec["rx_utc_ms"], rec["rx_mono_ms"])
         if self.monitor:
             self.monitor.update(live, rec)
         if self.clock_monitor:
@@ -134,6 +136,7 @@ class Orchestrator:
                backend=None):
         try:
             self._teardown()
+            self._last_position_rx = None
             self.security_alerts, self.lab_records, self.report, self._armed_once = [], [], None, False
             fid = time.strftime("F-%Y%m%d-%H%M%S")
             sid = uuid.uuid4().hex
@@ -519,6 +522,26 @@ class Orchestrator:
         r, v = self.recorder, self.vehicle
         view = {"state": self.state, "detail": self.detail, "flight": self.flight,
                 "now_utc_ms": now_ms(), "server_ok": self.cp.server_ok if self.cp else None}
+        sample = self._last_position_rx
+        active = r is not None and r.is_alive() and self.state not in (
+            "IDLE", "COMPLETED", "FAILED", "VERIFYING", "FINALIZING_EVIDENCE")
+        age = int(time.monotonic() * 1000) - sample[1] if sample else None
+
+        if sample is None:
+            freshness = "NOT AVAILABLE"
+        elif not active:
+            freshness = "LAST KNOWN"
+        elif age > GAP_MS:
+            freshness = "STALE"
+        else:
+            freshness = "LIVE"
+
+        view["position_freshness"] = {
+            "status": freshness,
+            "last_received_utc_ms": sample[0] if sample else None,
+            "age_ms": age,
+            "threshold_ms": GAP_MS
+        }
         view["video"] = self.video.view() if self.video else None
         if r:
             seg = r.segments[-1] if r.segments else None

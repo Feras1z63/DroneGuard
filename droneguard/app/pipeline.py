@@ -59,7 +59,8 @@ def analyse(flight_dir, trust, export: dict | None, *, flight_id: str | None = N
     bins = sorted((d / "raw" / "onboard").glob("*.BIN"))
     a3 = a3_single_log(bins[0] if bins else None)
     c9 = C9.collect(d, a3, run_id=flight_id or d.name, mission_id=(policy or {}).get("mission_id", "unknown"),
-                    bin_path=bins[0] if bins else None)
+                    bin_path=bins[0] if bins else None,
+                     provenance={"kind": "experiment_result"})
     baselines = {"single_log_a3": a3, "c9": c9,
                  "mission_planner": {k: v for k, v in c9["mission_planner"].items() if k != "result"},
                  "gryphon": {k: v for k, v in c9["gryphon"].items() if k != "result"}}

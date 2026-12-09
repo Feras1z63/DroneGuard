@@ -51,6 +51,14 @@ function show(page) {
 function live(v) {
   const st = $("#state"); st.textContent = v.state; st.className = "pill " + v.state; st.title = v.detail || "";
   const f = v.flight, L = v.live || {};
+  const freshness = v.position_freshness || {};
+  const fs = freshness.status || "NOT REPORTED";
+  const fc = fs === "LIVE" ? "live" : fs === "STALE" ? "late" : "pending";
+  $("#position-freshness").innerHTML =
+    "Position freshness: " + badge(fs, fc) +
+    " | Last received (Riyadh): " + stamp(freshness.last_received_utc_ms) +
+    (freshness.age_ms != null ? " | Age: " + (freshness.age_ms / 1000).toFixed(1) + " s" : "") +
+    (fs === "STALE" || fs === "LAST KNOWN" ? " | Values are last known, not current." : "");
   $("#h-flight").textContent = f ? f.flight_id + (f.lab_mode ? "  [SECURITY LAB]" : "") : "-";
   $("#h-clock-label").textContent = f ? f.clock.label : "Vehicle clock";
   $("#h-clock").textContent = clock(L.vehicle_utc_ms);
@@ -72,11 +80,11 @@ function live(v) {
     ["Mode", L.mode || "-", ""], ["Armed", L.armed ? "YES" : "no", ""],
     ["GPS fix / sats", (L.gps_fix ?? "-") + " / " + (L.sats ?? "-"), ""], ["Records", v.records ?? "-", ""],
   ].map((t) => `<div class="tile${t[2]}"><label>${t[0]}</label><b>${esc(t[1])}</b></div>`).join("");
-  if (L.home && L.lat != null) {
+  if (fs === "LIVE" && L.home && L.lat != null && L.rel_alt_mm != null) {
     const n = ((L.lat - L.home[0]) / 1e7) * 111194.93, e = ((L.lon - L.home[1]) / 1e7) * 111194.93 * Math.cos((L.home[0] / 1e7) * Math.PI / 180);
     const last = track[track.length - 1];
     if (!last || Math.hypot(last[0] - n, last[1] - e) > 0.5) track.push([n, e]);
-    alts.push([v.now_utc_ms, L.rel_alt_mm / 1000]); if (alts.length > 3000) alts.shift();
+    if (!alts.length || alts[alts.length - 1][0] !== freshness.last_received_utc_ms) alts.push([freshness.last_received_utc_ms, L.rel_alt_mm / 1000]); if (alts.length > 3000) alts.shift();
     drawMap(n, e); drawAlt();
   }
 
@@ -124,6 +132,23 @@ function drawAlt() {
 
 // ---------------------------------------------------------------- alerts
 function beep() { try { const a = new AudioContext(), o = a.createOscillator(); o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.25); } catch (e) {} }
+function alertCategory(a) {
+  switch (a.alert) {
+    case "MISSING_RECEIPT":
+    case "RECORDING_INTERRUPTED":
+    case "EVIDENCE_SEGMENT_MISSING":
+    case "CLOCK_REFERENCE_UNAVAILABLE":
+      return "Evidence availability";
+    case "INVALID_RECEIPT":
+    case "BROKEN_CHAIN":
+      return "Evidence integrity";
+    case "TIMESTAMP_INCONSISTENCY":
+      return "Timing consistency";
+    default:
+      return "Security finding";
+  }
+}
+
 function renderAlerts() {
   if (!S) return;
   const rules = [...S.rule_alerts].reverse(), sec = [...S.security_alerts].reverse();
@@ -131,26 +156,49 @@ function renderAlerts() {
   $("#alerts").innerHTML = (rules.map((a) => `<div class="alert ${a.status !== "active" ? "resolved" : ""}"><b>${esc(a.text)}</b>
     <div class="kv"><span>Violation ID</span><span>${esc(a.violation_id)} (${a.rule_id}) - ${badge(a.status, a.status === "active" ? "Violation" : "pending")}</span>
     <span>Measured / allowed</span><span>${val(a, a.peak)}${unit(a)} / ${val(a, a.threshold)}${unit(a)} - exceeded by ${val(a, a.exceeded_by)}${unit(a)}</span>
-    <span>Detected</span><span>${stamp(a.detected_utc_ms)} (${a.detection_latency_ms} ms after the first sample beyond the limit)</span>
+    <span>Recorded vehicle time</span><span>${stamp(a.vehicle_utc_ms)}</span>
+    <span>Detected (collector time)</span><span>${stamp(a.detected_utc_ms)} (${a.detection_latency_ms} ms after the first sample beyond the limit)</span>
     <span>Duration</span><span>${(a.duration_ms / 1000).toFixed(1)} s</span>
     <span>Evidence source</span><span>${esc(a.evidence_source)}</span><span>Evidence trust</span><span>${esc(a.evidence_trust)}</span>
     <span>Nature</span><span>provisional live observation; the final decision is made after landing</span></div></div>`).join("")
     + sec.map((a) => `<div class="alert sec ${a.status === "resolved" ? "resolved" : ""}"><b>${esc(a.alert.replace(/_/g, " "))}</b>
-    <div class="kv"><span>Alert ID</span><span>${esc(a.alert_id)} - ${esc(a.status)}</span>
+    <div class="kv"><span>Category</span><span>${esc(alertCategory(a))}</span>
+    <span>Alert ID</span><span>${esc(a.alert_id)} - ${esc(a.status)}</span>
     <span>What</span><span>${esc(a.detail || "")}</span>
     <span>Affected evidence</span><span>${esc(a.segment_id || a.source || (a.seq ? "checkpoint " + a.seq : "-"))}</span>
     <span>Detected</span><span>${stamp(a.detected_utc_ms || a.t_utc_ms)}${a.last_verified_intact_utc_ms ? " (last verified intact " + clock(a.last_verified_intact_utc_ms) + ")" : ""}</span>
     <span>Detected by</span><span>${esc(a.mechanism || "-")}</span>
     <span>Relative to checkpoint</span><span>${esc((a.phase || "-").replace(/_/g, " "))}</span>
-    <span>Still eligible</span><span>${a.eligible === false ? "no - excluded from eligible evidence" : "not affected"}</span>
+    <span>Still eligible</span><span>${a.eligible === false ? "Excluded from eligible evidence" : a.eligible === true ? "Eligible" : "Not reported"}</span>
     <span>Effect on decisions</span><span>${esc(a.effect || "security finding only; never a rule violation by itself")}</span></div></div>`).join("")) || '<div class="muted">No alerts.</div>';
-  const active = [...rules.filter((a) => a.status === "active").map((a) => ["rule", a.violation_id, a.text]), ...sec.filter((a) => a.status !== "resolved").slice(0, 3).map((a) => ["sec", a.alert_id, "SECURITY ALERT - " + a.alert.replace(/_/g, " ") + (a.segment_id ? " (" + a.segment_id + ")" : "")])];
+  const active = [...rules.filter((a) => a.status === "active").map((a) => ["rule", a.violation_id, a.text]), ...sec.filter((a) => a.status !== "resolved").slice(0, 3).map((a) => ["sec", a.alert_id, alertCategory(a).toUpperCase() + " - " + a.alert.replace(/_/g, " ") + (a.segment_id ? " (" + a.segment_id + ")" : "")])];
   const liveNow = !["IDLE", "COMPLETED", "FAILED"].includes(S.state);
-  $("#banner").innerHTML = !liveNow ? "" : active.map((a) => `<div class="alarm ${a[0]}">${esc(a[2])}<small>${a[0] === "rule" ? "provisional live observation" : "integrity finding - not a mission-rule decision"}</small></div>`).join("");
+  $("#banner").innerHTML = !liveNow ? "" : active.map((a) => `<div class="alarm ${a[0]}">${esc(a[2])}<small>${a[0] === "rule" ? "provisional live observation" : "security or availability finding - not a mission-rule decision"}</small></div>`).join("");
   active.forEach((a) => { if (!beeped.has(a[1])) { beeped.add(a[1]); if ($("#sound").checked) beep(); } });
 }
 
 // ---------------------------------------------------------------- evidence security
+function receiptCell(r, state) {
+  if (!r.receipt) {
+    const ended = ["COMPLETED", "FAILED", "IDLE"].includes(state);
+    return badge(ended ? "Receipt missing" : "Receipt pending",
+                 ended ? "MISSING_RECEIPT" : "pending") +
+      "<br><span class='muted'>No server receipt available; anchoring not established.</span>";
+  }
+
+  const status = r.receipt.anchoring_status;
+  let note = "";
+
+  if (status === "late")
+    note = "Late receipt; receipt time does not establish capture time.";
+  else if (status === "after_reconnect")
+    note = "Received after reconnect; assess timing separately.";
+
+  return badge(status || "Not reported", status || "pending") +
+    "<br>Server received: " + stamp(r.receipt.server_received_utc_ms) +
+    (note ? "<br><span class='muted'>" + esc(note) + "</span>" : "");
+}
+
 function renderEvidence() {
   if (!S) return;
   const o = S.open_segment, f = S.flight;
@@ -173,12 +221,12 @@ function renderEvidence() {
       <td>${r.segments.map((s) => `${esc(s.segment_id)}<br>${short(s.sha256)} ${s.status === "ok" ? "" : badge("FAILED before submission", "FAILED")}`).join("<br>")}</td>
       <td>${short(r.checkpoint_digest)}</td><td>Ed25519 ${short(r.signature)}<br><span class="muted">${esc(r.signing_key_id)}</span></td>
       <td>${esc(r.transmission)}${r.attempts > 1 ? " (" + r.attempts + " attempts)" : ""}</td>
-      <td>${r.receipt ? badge(r.receipt.anchoring_status) + "<br>" + stamp(r.receipt.server_received_utc_ms) : badge("no receipt", "pending")}</td>
+      <td>${receiptCell(r, S.state)}</td>
       <td><details><summary>inspect</summary><div class="kv2"><span>Checkpoint SHA-256</span><span class="mono">${esc(r.checkpoint_digest)}</span>
         <span>Previous checkpoint</span><span class="mono">${esc(r.prev_checkpoint_digest)}</span>
         <span>Linked to previous receipt</span><span>${r.anchor_link === "receipt" ? "yes (digest + server nonce)" : "no - built without a receipt"}</span>
         <span>Signature (base64)</span><span class="mono">${esc(r.signature)}</span>
-        ${r.segments.map((s) => `<span>${esc(s.segment_id)}</span><span class="mono">${esc(s.sha256)}<br>${s.size} bytes, ${s.records ?? "-"} records, first committed ${esc(s.first_committed)}</span>`).join("")}
+        ${r.segments.map((s) => `<span>${esc(s.segment_id)}</span><span class="mono">${esc(s.sha256)}<br>${s.size} bytes, ${s.records ?? "-"} records<br>Recorded interval: ${stamp(s.start_utc_ms)} to ${stamp(s.end_utc_ms)}<br>First committed ${esc(s.first_committed)}</span>`).join("")}
         ${r.receipt ? `<span>Receipt digest</span><span class="mono">${esc(r.receipt.receipt_digest)}</span><span>Server key</span><span class="mono">${esc(r.receipt.server_key_id)}</span><span>Receipt signature</span><span class="mono">${esc(r.receipt.signature)}</span>` : ""}</div></details></td></tr>`).join("") + "</table>" : '<div class="muted">No checkpoint yet.</div>';
 }
 
@@ -189,7 +237,22 @@ function c9cell(b, name, rule) {
   const rows = c.result.rule_outputs.filter((r) => r.rule_id === rule && r.output_kind !== "not_applicable");
   return (rows.map((r) => `<span class="muted">${esc(r.output_kind)}:</span> ${esc(r.original_output.slice(0, 60))}`).join("<br>") || "") + (rows.length ? "<br>" : "") + badge("N/A", "na") + ' <span class="muted">no formal decision</span>';
 }
-function ruleCell(x) { return x ? badge(x.outcome || x) : badge("N/A", "na"); }
+function singleLogCell(b, rule) {
+  const c = b.c9 && b.c9.single_log_check;
+  if (!c) return badge("Not reported", "pending");
+  if (c.execution_status === "failed" || c.status === "failed")
+    return badge("Execution failed", "FAILED") + "<br>" + esc(c.execution_reason || c.detail || "");
+  if (c.status !== "ingested")
+    return badge("Unavailable", "pending") + "<br>" + esc(c.execution_reason || c.detail || "");
+  const rows = c.result.rule_outputs.filter(r => r.rule_id === rule);
+  const decision = rows.find(r => r.output_kind === "decision");
+  if (decision) return badge(decision.original_output);
+  if (rows.some(r => r.output_kind === "not_applicable"))
+    return badge("N/A", "na");
+  return badge("Not reported", "pending");
+}
+
+function ruleCell(x) { return x ? badge(x.outcome || x) : badge("Not reported", "pending"); }
 function renderReport(rep) {
   const v = rep.verification, d = rep.decisions.B3, ev = rep.evaluation && rep.evaluation.reference, fl = rep.flight || {};
   const names = { altitude: "R1 Altitude", geofence: "R2 Geofence", operating_time: "R3 Operating time" };
@@ -207,7 +270,7 @@ function renderReport(rep) {
     + (t.sensor_cross_check ? `<tr><td>${esc(src)}</td><td>sensor cross-check (GPS / BARO / EKF origin)</td><td>${badge(t.sensor_cross_check.state)}</td><td>${esc(t.sensor_cross_check.detail || "consistent")}</td></tr>` : "")).join("");
   const cs = (d.trust_state || {}).cross_source || {};
   const b = rep.baselines, cmp = ["altitude", "geofence", "operating_time"].map((k) => `<tr><td>${names[k]}</td>
-    <td>${b.single_log_a3.status === "executed" ? badge(k === "operating_time" ? "N/A" : b.single_log_a3[k], k === "operating_time" ? "na" : null) : badge("N/A", "na")}</td>
+    <td>${singleLogCell(b, k)}</td>
     ${["B0", "B1", "B2", "B3"].map((x) => `<td>${ruleCell(rep.decisions[x].rules[k])}</td>`).join("")}
     <td>${c9cell(b, "mission_planner", k)}</td><td>${c9cell(b, "gryphon", k)}</td><td>${ev && ev.rule_breached ? (ev.rule_breached[k] == null ? "-" : ev.rule_breached[k] ? "rule breached" : "not breached") : "-"}</td></tr>`).join("");
   $("#report").innerHTML = `<div class="card"><h3>Flight ${esc(rep.flight_id)} <small>${esc(rep.mode === "live" ? "report written when the flight was finalized" : rep.mode)}${rep.evidence_dir !== rep.flight_id ? " - case " + esc(rep.evidence_dir) : ""}</small></h3>

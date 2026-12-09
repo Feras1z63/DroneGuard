@@ -27,15 +27,18 @@ This module reads no simulator truth and imports nothing from droneguard.evaluat
 """
 from __future__ import annotations
 
+import hashlib
 import csv
 import io
 import json
 import time
 from pathlib import Path
+from uuid import uuid4
 
 from ..core.canonical import file_sha256
+from ..integrity.checkpoint import atomic_write
 
-SCHEMA, SCHEMA_VERSION, ADAPTER_VERSION = "droneguard.baseline_result", "0.1.0-draft", "0.5.0a1"
+SCHEMA, SCHEMA_VERSION, ADAPTER_VERSION = "droneguard.baseline_result", "0.3.0-draft", "0.5.0a1"
 RULES = ("altitude", "geofence", "operating_time")
 NATIVE = {"Compliant": "compliant", "Violation": "violation", "Insufficient data": "insufficient_data"}
 CSV_HEADER = ["file", "home_lat", "home_lon", "max_altitude_m", "altitude_result", "geofence_result", "result_source"]
@@ -65,11 +68,15 @@ def _na(rule: str) -> dict:
 
 
 def _doc(name, version, configuration, run_id, mission_id, inputs, rows, provenance) -> dict:
+    if not provenance or provenance.get("kind") not in ("synthetic_example", "experiment_result"):
+        raise AdapterError("Explicit valid data provenance is required")
+    if not run_id or not mission_id:
+        raise AdapterError("Required mission or run identifier unavailable")
     doc = {"schema": SCHEMA, "schema_version": SCHEMA_VERSION, "data_provenance": provenance,
-           "result_id": f"BSL-{run_id}-{name}", "mission_id": mission_id, "run_id": run_id,
+           "result_id": "BSL-" + hashlib.sha256(f"{run_id}:{name}".encode()).hexdigest()[:32], "mission_id": mission_id, "run_id": run_id,
            "baseline": {"name": name, "version": version, "configuration": configuration},
            "inputs": inputs, "produced_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "adapter_version": ADAPTER_VERSION, "rule_outputs": rows}
+           "adapter_version": ADAPTER_VERSION, "execution_status": "completed", "rule_outputs": rows}
     check(doc)
     return doc
 
@@ -124,7 +131,7 @@ def single_log(csv_text: str, artifact: Path, *, run_id: str, mission_id: str, b
     out.append(_na("operating_time"))
     return _doc("single_log_check", "a3-submission", "A3 unchanged: 120 m altitude / 150 m geofence", run_id,
                 mission_id, _inputs(run_id, bin_path, input_sha256), out,
-                provenance or {"kind": "baseline_run", "generated_by": "scripts/single_log_check.py (unchanged A3 code)"})
+                provenance)
 
 
 def gryphon(analysis: Path, *, run_id: str, mission_id: str, bin_path: Path | None = None,
@@ -147,8 +154,7 @@ def gryphon(analysis: Path, *, run_id: str, mission_id: str, bin_path: Path | No
     out += [_na(rule) for rule in RULES]
     return _doc("gryphon", version, "A3 compatibility-patched configuration", run_id, mission_id,
                 _inputs(run_id, bin_path, input_sha256), out,
-                provenance or {"kind": "baseline_run", "generated_by": "GRYPHON timeline ingested unchanged",
-                               "timeline_records": len(lines)})
+                dict(provenance, note=(provenance.get("note", "") + f" Timeline records: {len(lines)}").strip()) if provenance else None)
 
 
 def mission_planner(transcription: Path, *, run_id: str, mission_id: str, bin_path: Path | None = None,
@@ -170,28 +176,120 @@ def mission_planner(transcription: Path, *, run_id: str, mission_id: str, bin_pa
     out += [_na(rule) for rule in RULES]
     return _doc("mission_planner", version, "A3 offline DataFlash log review", run_id, mission_id,
                 _inputs(run_id, bin_path, input_sha256), out,
-                provenance or {"kind": "baseline_run", "generated_by": "manual transcription of a Mission Planner review",
-                               "transcription_kind": raw.get("kind"), "screenshot": raw.get("screenshot")})
+                dict(provenance, note=(provenance.get("note", "") + " " + json.dumps({"transcription_kind": raw.get("kind"), "screenshot": raw.get("screenshot")})).strip()) if provenance else None)
 
 
-def collect(flight_dir, a3_result: dict, *, run_id: str, mission_id: str, bin_path) -> dict:
+
+def _contract_id(value, prefix):
+    import re
+    if not value or value == "unknown":
+        return None
+    value = str(value)
+    candidate = value if value.startswith(prefix) else prefix + value
+    if re.fullmatch(re.escape(prefix) + r"[A-Za-z0-9-]{3,40}", candidate):
+        return candidate
+    return prefix + hashlib.sha256(value.encode()).hexdigest()[:32]
+
+
+def collect(flight_dir, a3_result: dict, *, run_id: str, mission_id: str, bin_path, provenance: dict) -> dict:
     """All three baselines for one flight. Writes <flight>/baselines/<name>.json for those that exist."""
+    native_ids = {"run_id": run_id, "mission_id": mission_id}
+    provenance = dict(provenance)
+    provenance["note"] = (
+        provenance.get("note", "") +
+        " Native identifiers: " + json.dumps(native_ids)
+    ).strip()
+    run_id = _contract_id(run_id, "RUN-")
+    mission_id = _contract_id(mission_id, "MSN-")
     d = Path(flight_dir) / "baselines"
     d.mkdir(parents=True, exist_ok=True)
     out = {}
+
+    def execution_record(name, status, reason):
+        reason = str(reason) or status
+        entry = {
+            "status": "failed" if status == "failed" else "not_executed",
+            "execution_status": status,
+            "execution_reason": reason,
+            "detail": reason,
+        }
+
+        metadata = {
+            "single_log_check": (
+                "a3-submission",
+                "A3 unchanged: 120 m altitude / 150 m geofence"
+            ),
+            "mission_planner": (
+                "1.3.83", "A3 offline DataFlash log review"
+            ),
+            "gryphon": (
+                "d42bbfd7cf96ab4c079471851e563ec4ff963529",
+                "A3 compatibility-patched configuration"
+            ),
+        }
+
+        try:
+            if not run_id or not mission_id:
+                raise AdapterError("Required identifiers unavailable")
+
+            inputs = _inputs(run_id, bin_path)
+            version, configuration = metadata[name]
+
+            record = {
+                "schema": SCHEMA,
+                "schema_version": SCHEMA_VERSION,
+                "data_provenance": dict(
+                    provenance,
+                    note=provenance.get("note", "") +
+                    " Available intended input; execution not completed."
+                ),
+                "result_id": "BSL-" + hashlib.sha256(
+                    f"{run_id}:{name}".encode()
+                ).hexdigest()[:32],
+                "mission_id": mission_id,
+                "run_id": run_id,
+                "baseline": {
+                    "name": name,
+                    "version": version,
+                    "configuration": configuration,
+                },
+                "inputs": inputs,
+                "produced_at_utc": time.strftime(
+                    "%Y-%m-%dT%H:%M:%SZ", time.gmtime()
+                ),
+                "adapter_version": ADAPTER_VERSION,
+                "execution_status": status,
+                "execution_reason": reason,
+                "rule_outputs": [],
+            }
+
+            # The current report points to its own record; earlier records remain evidence.
+            target = d / "executions" / f"{uuid4().hex}.json"
+            atomic_write(target, record)
+            entry["execution_record"] = record
+            entry["execution_record_path"] = target.relative_to(d).as_posix()
+            entry["export_status"] = "exported"
+
+        except (AdapterError, OSError) as error:
+            entry["export_status"] = "blocked"
+            entry["export_reason"] = str(error)
+
+        return entry
 
     def run(name, fn, missing):
         try:
             doc = fn()
             if doc is None:
-                out[name] = {"status": "not_executed", "detail": missing}
+                out[name] = execution_record(name, "unavailable", missing)
                 return
             (d / f"{name}.json").write_text(json.dumps(doc, indent=1))
-            out[name] = {"status": "ingested", "result": doc}
-        except AdapterError as error:
-            out[name] = {"status": "failed", "detail": str(error)}
+            out[name] = {"status": "ingested", "execution_status": "completed", "result": doc}
+        except (AdapterError, OSError) as error:
+            out[name] = execution_record(name, "failed", str(error))
 
     def single():
+        if a3_result.get("status") == "execution_failed":
+            raise AdapterError(a3_result.get("detail") or "Single-log execution failed")
         if a3_result.get("status") != "executed":
             return None
         row = [Path(bin_path).name, "", "", repr(a3_result["max_altitude_m"]) if a3_result.get("max_altitude_m") is not None else "",
@@ -202,17 +300,17 @@ def collect(flight_dir, a3_result: dict, *, run_id: str, mission_id: str, bin_pa
         writer.writerow(row)
         raw = d / "single_log_check.csv"
         raw.write_text(text.getvalue())
-        return single_log(text.getvalue(), raw, run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir))
+        return single_log(text.getvalue(), raw, run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir), provenance=provenance)
 
     def gry():
         files = sorted((d / "gryphon").glob("*.analysis"))
-        return gryphon(files[0], run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir)) if files else None
+        return gryphon(files[0], run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir), provenance=provenance) if files else None
 
     def mp():
         f = d / "mission_planner" / "transcription.json"
-        return mission_planner(f, run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir)) if f.is_file() else None
+        return mission_planner(f, run_id=run_id, mission_id=mission_id, bin_path=bin_path, root=Path(flight_dir), provenance=provenance) if f.is_file() else None
 
-    run("single_log_check", single, "the A3 checker did not run (no onboard log)")
+    run("single_log_check", single, a3_result.get("detail") or "No single-log output available")
     run("gryphon", gry, "no GRYPHON output for this flight: run GRYPHON on the onboard log and place its "
                         ".BIN.analysis file in baselines/gryphon/")
     run("mission_planner", mp, "no Mission Planner transcription for this flight: review the log in Mission Planner and "
