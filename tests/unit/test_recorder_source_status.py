@@ -61,3 +61,9 @@ class RecorderSourceStatusTests(unittest.TestCase):
     def test_camera_with_recorded_frame_reports_present(self):
         sources = self.finalize_segment(clock=True, video=True, frame=True)
         self.assertEqual(sources["video"], "present")
+
+    def test_video_frame_without_clock(self):
+        sources = self.finalize_segment(clock=False, video=True, frame=True)
+        self.assertEqual(sources["video"], "present")
+        self.assertEqual(sources["clock"], "unavailable")
+
