@@ -9,7 +9,7 @@ from droneguard.video.recorder import VideoRecorder
 
 
 class RecorderSourceStatusTests(unittest.TestCase):
-    def finalize_segment(self, *, clock=False, video=False, frame=False):
+    def finalize_segment(self, *, clock=False, video=False, frame=False , two_intervals=False):
         with TemporaryDirectory() as directory:
             root = Path(directory)
             cfg = SimpleNamespace(
@@ -40,8 +40,13 @@ class RecorderSourceStatusTests(unittest.TestCase):
             recorder._open_segment()
             if frame:
                 camera._write({"w": 8, "h": 8, "pf": 3, "step": 24}, bytes([64, 128, 192]) * 64)
+            if two_intervals:
+                recorder._finalize_current(final=False)
+                recorder._open_segment()
             recorder.stop_and_finalize("test complete")
-            self.assertEqual(len(captured), 1)
+            if two_intervals:
+                return captured
+            self.assertEqual(len(captured), 1)            
             self.assertTrue(captured[0]["final"])
             return captured[0]["sources"]
 
@@ -61,3 +66,16 @@ class RecorderSourceStatusTests(unittest.TestCase):
     def test_camera_with_recorded_frame_reports_present(self):
         sources = self.finalize_segment(clock=True, video=True, frame=True)
         self.assertEqual(sources["video"], "present")
+
+    def test_video_frame_without_clock(self):
+        sources = self.finalize_segment(clock=False, video=True, frame=True)
+        self.assertEqual(sources["video"], "present")
+        self.assertEqual(sources["clock"], "unavailable")
+
+    def test_video_status_between_intervals(self):
+        checkpoints = self.finalize_segment(video=True, frame=True, two_intervals=True)
+        self.assertEqual(len(checkpoints), 2)
+        self.assertEqual(checkpoints[0]["sources"]["video"], "present")
+        self.assertEqual(checkpoints[1]["sources"]["video"], "no frames in this interval")
+        self.assertFalse(checkpoints[0]["final"])
+        self.assertTrue(checkpoints[1]["final"])
