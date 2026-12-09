@@ -1,4 +1,4 @@
-"""Join saved V5 decisions to independent A5 evaluator tables after output capture."""
+"""Capture verified V5 decisions, then score against independent A5 labels."""
 
 import argparse
 import csv
@@ -19,10 +19,21 @@ OUTCOMES = {
     "Execution failure": "E",
 }
 KEYS = ("case_id", "parent_id", "rule_id")
+CASE_MAP_FIELDS = ("case_id", "parent_id", "v5_flight_id", "evidence_dir",
+                   "report_path", "report_sha256")
+CAPTURE_SCHEMA = "droneguard.rev7.v5_capture/1"
 
 
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
+
+
+def read_verified(path, expected_digest, description):
+    data = path.read_bytes()
+    digest = sha256(data)
+    if digest != expected_digest.lower():
+        raise ValueError(f"{description} SHA-256 missing or mismatched")
+    return data
 
 
 def read_table(data, required, aliases=None):
@@ -74,8 +85,10 @@ def read_reports(mapping, root):
         if parent is None or (row["report_path"] and row["v5_flight_id"] != parent["v5_flight_id"]):
             raise ValueError(f"V5 parent flight ID mismatch for {case_id}")
         if not row["report_path"]:
+            if row["report_sha256"]:
+                raise ValueError(f"Report SHA-256 supplied without a report for {case_id}")
             continue
-        data = (root / row["report_path"]).read_bytes()
+        data = read_verified(root / row["report_path"], row["report_sha256"], f"V5 report for {case_id}")
         report = json.loads(data)
         identity = (row["v5_flight_id"], row["evidence_dir"])
         if not all(identity) or identity != (report.get("flight_id"), report.get("evidence_dir")):
@@ -90,47 +103,89 @@ def read_reports(mapping, root):
     return reports, hashes
 
 
-def score_outputs(ground_truth, sufficiency, case_map, root):
-    truth_keys = index_by(ground_truth, ("case_id", "rule_id"))
-    support_keys = index_by(sufficiency, ("case_id", "rule_id"))
-    mapping = index_by(case_map, ("case_id",))
-    expected_cases = {(case_id,) for case_id, _ in support_keys}
-    if not expected_cases or set(mapping) != expected_cases:
-        raise ValueError("Case map must cover exactly the cases in the sufficiency ledger")
-    if set(support_keys) != {(case_id, rule) for (case_id,) in expected_cases for rule in RULES}:
+def read_schedule(path, expected_digest):
+    rows = read_table(read_verified(path, expected_digest, "Frozen schedule"), KEYS)
+    scheduled = index_by(rows, ("case_id", "rule_id"))
+    parents = {}
+    for row in rows:
+        case, parent = row["case_id"], row["parent_id"]
+        if not parent or parents.setdefault(case, parent) != parent:
+            raise ValueError(f"Missing or inconsistent scheduled parent for {case}")
+    if not parents or set(scheduled) != {(case, rule) for case in parents for rule in RULES}:
         raise ValueError("Each scheduled case must contain all three rule IDs")
+    for case, parent in parents.items():
+        if parents.get(f"A5-{parent}") != parent:
+            raise ValueError(f"Missing primary case in frozen schedule for {case}")
+    return [
+        {**row, "rule": row["rule_id"], "truth_case_id": f"A5-{row['parent_id']}", "supported": True}
+        for row in rows
+    ], parents
 
-    schedule, labels = [], []
-    for (case_id, rule), support in support_keys.items():
-        truth_id = support["truth_case_id"]
-        ref = truth_keys.get((truth_id, rule))
-        parent = support["parent_id"]
-        if (
-            not parent or ref is None or ref["parent_id"] != parent
-            or mapping[(case_id,)]["parent_id"] != parent
-            or truth_id != f"A5-{parent}"
-        ):
-            raise ValueError(f"Ground Truth parent or rule mismatch for {case_id}/{rule}")
-        identity = {"case_id": case_id, "parent_id": parent, "rule_id": rule,
-                    "rule": rule, "truth_case_id": truth_id}
-        schedule.append({**identity, "supported": True})
-        labels.append({**identity, "truth_breach": reference_label(ref["truth_breach"]),
-                       "support_c": support_label(support["support_c"]),
-                       "support_v": support_label(support["support_v"])})
 
-    reports, hashes = read_reports(mapping, root)
+def capture(schedule_path, schedule_sha, case_map_path, out_path):
+    schedule, parents = read_schedule(schedule_path, schedule_sha)
+    case_map = case_map_path.read_bytes()
+    mapping = index_by(read_table(case_map, CASE_MAP_FIELDS), ("case_id",))
+    if {(case,): parent for case, parent in parents.items()} != {
+        key: row["parent_id"] for key, row in mapping.items()
+    }:
+        raise ValueError("Case map must match the frozen cases and parents")
+
+    reports, hashes = read_reports(mapping, case_map_path.parent)
     variants = {}
     for variant in VARIANTS:
-        outputs, reasons = [], {}
-        for case_id, rule in support_keys:
+        outputs = []
+        for row in schedule:
+            case_id, rule = row["case_id"], row["rule_id"]
             decision = reports.get(case_id, {}).get(variant, {}).get("rules", {}).get(rule)
             if decision is None:
                 continue
             outcome = decision["outcome"]
             if outcome not in OUTCOMES:
                 raise ValueError(f"Unexpected outcome {outcome!r} for {case_id}/{variant}/{rule}")
-            outputs.append({"case_id": case_id, "rule": rule, "outcome": OUTCOMES[outcome]})
-            reasons[case_id, rule] = decision.get("reason_code")
+            outputs.append({"case_id": case_id, "rule": rule, "outcome": OUTCOMES[outcome],
+                            "reason_code": decision.get("reason_code")})
+        variants[variant] = outputs
+
+    return save(out_path, {"schema": CAPTURE_SCHEMA, "schedule_sha256": schedule_sha.lower(),
+                           "case_map_sha256": sha256(case_map), "report_sha256": hashes,
+                           "outputs": variants})
+
+
+def score(schedule_path, schedule_sha, capture_path, capture_sha, truth_path, support_path, out_path):
+    schedule, _ = read_schedule(schedule_path, schedule_sha)
+    captured = json.loads(read_verified(capture_path, capture_sha, "Captured output"))
+    if captured["schema"] != CAPTURE_SCHEMA or captured["schedule_sha256"] != schedule_sha.lower():
+        raise ValueError("Captured output does not match the frozen schedule")
+    if set(captured["outputs"]) != set(VARIANTS):
+        raise ValueError("Captured output must cover B0–B3")
+
+    truth_bytes = truth_path.read_bytes()
+    support_bytes = support_path.read_bytes()
+    truth_keys = index_by(read_table(truth_bytes, (*KEYS, "truth_breach"), {"Ground truth": "truth_breach"}),
+                          ("case_id", "rule_id"))
+    support_keys = index_by(read_table(support_bytes, (*KEYS, "truth_case_id", "support_c", "support_v")),
+                            ("case_id", "rule_id"))
+    if set(support_keys) != {(row["case_id"], row["rule_id"]) for row in schedule}:
+        raise ValueError("Evidence sufficiency must match the frozen case and rule keys")
+    if set(truth_keys) != {(row["truth_case_id"], row["rule_id"]) for row in schedule}:
+        raise ValueError("Ground Truth must match the frozen primary case and rule keys")
+
+    labels = []
+    for row in schedule:
+        case_id, parent, rule, truth_id = (row[name] for name in (*KEYS, "truth_case_id"))
+        support = support_keys[case_id, rule]
+        ref = truth_keys[truth_id, rule]
+        if support["truth_case_id"] != truth_id or support["parent_id"] != parent or ref["parent_id"] != parent:
+            raise ValueError(f"Ground Truth parent or rule mismatch for {case_id}/{rule}")
+        labels.append({**row, "truth_breach": reference_label(ref["truth_breach"]),
+                       "support_c": support_label(support["support_c"]),
+                       "support_v": support_label(support["support_v"])})
+
+    hashes = captured["report_sha256"]
+    variants = {}
+    for variant, outputs in captured["outputs"].items():
+        reasons = {(row["case_id"], row["rule"]): row["reason_code"] for row in outputs}
         joined = join_schedule(schedule, outputs, labels)
         variants[variant] = {
             "metrics": score_rules(joined),
@@ -143,31 +198,45 @@ def score_outputs(ground_truth, sufficiency, case_map, root):
                 for row in joined
             ],
         }
-    return {"variants": variants, "report_sha256": hashes}
+    result = {
+        "variants": variants,
+        "report_sha256": hashes,
+        "evaluator_input_sha256": {"schedule": schedule_sha.lower(), "capture": capture_sha.lower(),
+                                   "case_map": captured["case_map_sha256"], "ground_truth": sha256(truth_bytes),
+                                   "sufficiency": sha256(support_bytes)},
+    }
+    save(out_path, result)
+    return result
+
+
+def save(path, value):
+    data = (json.dumps(value, indent=2) + "\n").encode("utf-8")
+    with path.open("xb") as stream:
+        stream.write(data)
+    return sha256(data)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--ground-truth", type=Path, required=True)
-    parser.add_argument("--sufficiency", type=Path, required=True)
-    parser.add_argument("--case-map", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    commands = parser.add_subparsers(dest="command", required=True)
+    capture_args = commands.add_parser("capture")
+    score_args = commands.add_parser("score")
+    for command in (capture_args, score_args):
+        command.add_argument("--schedule", type=Path, required=True)
+        command.add_argument("--schedule-sha256", required=True)
+        command.add_argument("--out", type=Path, required=True)
+    capture_args.add_argument("--case-map", type=Path, required=True)
+    score_args.add_argument("--capture", type=Path, required=True)
+    score_args.add_argument("--capture-sha256", required=True)
+    score_args.add_argument("--ground-truth", type=Path, required=True)
+    score_args.add_argument("--sufficiency", type=Path, required=True)
     args = parser.parse_args()
     try:
-        ground = args.ground_truth.read_bytes()
-        support = args.sufficiency.read_bytes()
-        mapping = args.case_map.read_bytes()
-        result = score_outputs(
-            read_table(ground, (*KEYS, "truth_breach"), {"Ground truth": "truth_breach"}),
-            read_table(support, (*KEYS, "truth_case_id", "support_c", "support_v")),
-            read_table(mapping, ("case_id", "parent_id", "v5_flight_id", "evidence_dir", "report_path")),
-            args.case_map.parent,
-        )
-        result["evaluator_input_sha256"] = {"ground_truth": sha256(ground), "sufficiency": sha256(support),
-                                             "case_map": sha256(mapping)}
-        with args.out.open("x", encoding="utf-8", newline="\n") as stream:
-            json.dump(result, stream, indent=2)
-            stream.write("\n")
+        if args.command == "capture":
+            print(capture(args.schedule, args.schedule_sha256, args.case_map, args.out))
+        else:
+            score(args.schedule, args.schedule_sha256, args.capture, args.capture_sha256,
+                  args.ground_truth, args.sufficiency, args.out)
     except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
         parser.error(str(error))
 
