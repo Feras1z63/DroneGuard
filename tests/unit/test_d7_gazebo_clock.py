@@ -113,3 +113,20 @@ def test_every_earlier_clock_requirement_still_blocks_r3(tmp_path, kw, state):
     t, rule, _ = r3(tmp_path, **kw)
     assert t["collection_time"]["state"] == state
     assert rule["outcome"] == "Inconclusive" and rule["sources_used"] == []
+
+
+# AH 14cc259: operating-time verification precedence.
+# Adapted to the integrated V5 B3 decision engine.
+
+@pytest.mark.parametrize("kw, expected", [
+    ({"vehicle_error_ms": 20000}, "Inconclusive"),
+    ({"clock_stop": 0}, "Inconclusive"),
+    ({}, "Violation"),
+])
+def test_ah_operating_time_verification_precedence(tmp_path, kw, expected):
+    t, rule, _ = r3(tmp_path, start_local=(21, 30), **kw)
+    assert rule["outcome"] == expected
+    if expected == "Violation":
+        assert t["collection_time"]["state"] == "Satisfied"
+    else:
+        assert rule["sources_used"] == []
