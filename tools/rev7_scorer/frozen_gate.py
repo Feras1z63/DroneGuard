@@ -25,7 +25,7 @@ def schedule_rows(data):
         if row['parent_id']!=CASES[c] or row['truth_case_id']!='A5-'+CASES[c] or row['supported']!='true': raise ValueError('Invalid scheduled identity/applicability')
     return rows
 
-def capture(schedule_bytes,map_bytes,root):
+def capture(schedule_bytes,map_bytes,root,*,require_rev7_core=False):
     schedule_rows(schedule_bytes)
     mapping=index_by(csv_rows(map_bytes),('case_id',)); root=Path(root).resolve()
     if set(mapping)!={(c,) for c in CASES}: raise ValueError('Case map not exact')
@@ -48,7 +48,26 @@ def capture(schedule_bytes,map_bytes,root):
             else:
                 obj=json.loads(b); identity=(m['v5_flight_id'],m['evidence_dir'])
                 if not all(identity) or identity!=(obj.get('flight_id'),obj.get('evidence_dir')) or identity in seen: raise ValueError('Report identity mismatch/reuse')
-                if obj.get('schema')!='droneguard.flight_report/0.4.0-a5': raise ValueError('Unexpected schema')
+                if require_rev7_core:
+                    if (obj.get('schema') != 'droneguard.rev7.core_report/1'
+                            or obj.get('evaluation_profile') != 'rev7_core_local_v1'
+                            or obj.get('remote_receipt_eligibility') is not False):
+                        raise ValueError('Expected Rev7 core report with receipt eligibility disabled')
+                    verification = obj.get('verification', {})
+                    if (verification.get('profile') != 'rev7_core_local_v1'
+                            or verification.get('remote_receipt_eligibility') is not False
+                            or verification.get('session', {}).get('complete') is not False):
+                        raise ValueError('Rev7 core verification profile mismatch')
+                    if set(obj.get('decisions', {})) != set(VARIANTS):
+                        raise ValueError('Rev7 core report must contain all four variants')
+                    for v, decision in obj['decisions'].items():
+                        if (decision.get('schema') != 'droneguard.rev7.core_decision/1'
+                                or decision.get('evaluation_profile') != 'rev7_core_local_v1'
+                                or decision.get('remote_receipt_eligibility') is not False
+                                or decision.get('variant') != v or set(decision.get('rules', {})) != set(RULES)):
+                            raise ValueError('Rev7 core decision profile or rule mismatch')
+                elif obj.get('schema')!='droneguard.flight_report/0.4.0-a5':
+                    raise ValueError('Unexpected schema; use --require-rev7-core for core reports')
                 seen.add(identity); decisions=obj['decisions']
                 for v in VARIANTS:
                     rules=decisions.get(v,{}).get('rules',{})
@@ -58,12 +77,14 @@ def capture(schedule_bytes,map_bytes,root):
                         rec['outputs'][v+'/'+r]=dict(outcome=OUTCOMES[d['outcome']],reason_code=d.get('reason_code'))
                 rec.update(status='captured',sha256=sha(b))
         reports[c]=rec
-    return {'scope':'development capture only','schedule_sha256':sha(schedule_bytes),'case_map_sha256':sha(map_bytes),'reports':reports}
+    manifest = {'scope':'development capture only','schedule_sha256':sha(schedule_bytes),'case_map_sha256':sha(map_bytes),'reports':reports}
+    if require_rev7_core: manifest['evaluation_profile'] = 'rev7_core_local_v1'
+    return manifest
 
-def verify_capture(schedule_bytes,map_bytes,root,manifest_bytes):
+def verify_capture(schedule_bytes,map_bytes,root,manifest_bytes,*,require_rev7_core=False):
     manifest=json.loads(manifest_bytes)
     # Recompute from exact report bytes; detect replacement, disappearance, or late appearance.
-    if capture(schedule_bytes,map_bytes,root)!=manifest: raise ValueError('Capture manifest/report mismatch')
+    if capture(schedule_bytes,map_bytes,root,require_rev7_core=require_rev7_core)!=manifest: raise ValueError('Capture manifest/report mismatch')
     return manifest
 
 def score(schedule_bytes,manifest,gt_bytes,es_bytes):
@@ -87,14 +108,14 @@ def score(schedule_bytes,manifest,gt_bytes,es_bytes):
     return result
 
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('stage',choices=['capture','score']); p.add_argument('--schedule',required=True); p.add_argument('--schedule-sha',required=True); p.add_argument('--case-map',required=True); p.add_argument('--root',required=True); p.add_argument('--out',required=True); p.add_argument('--manifest'); p.add_argument('--manifest-sha'); p.add_argument('--ground-truth'); p.add_argument('--gt-sha'); p.add_argument('--sufficiency'); p.add_argument('--es-sha'); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('stage',choices=['capture','score']); p.add_argument('--schedule',required=True); p.add_argument('--schedule-sha',required=True); p.add_argument('--case-map',required=True); p.add_argument('--root',required=True); p.add_argument('--out',required=True); p.add_argument('--manifest'); p.add_argument('--manifest-sha'); p.add_argument('--ground-truth'); p.add_argument('--gt-sha'); p.add_argument('--sufficiency'); p.add_argument('--es-sha'); p.add_argument('--require-rev7-core', action='store_true'); a=p.parse_args()
     s=checked(a.schedule,a.schedule_sha); m=Path(a.case_map).read_bytes()
-    if a.stage=='capture': result=capture(s,m,a.root)
+    if a.stage=='capture': result=capture(s,m,a.root,require_rev7_core=a.require_rev7_core)
     else:
         if not all([a.manifest,a.manifest_sha,a.ground_truth,a.gt_sha,a.sufficiency,a.es_sha]): p.error('Score requires sealed manifest and both evaluator files/hashes')
-        manifest=verify_capture(s,m,a.root,checked(a.manifest,a.manifest_sha))
+        manifest=verify_capture(s,m,a.root,checked(a.manifest,a.manifest_sha),require_rev7_core=a.require_rev7_core)
         # No evaluator file access before successful capture verification.
         gt=checked(a.ground_truth,a.gt_sha); es=checked(a.sufficiency,a.es_sha)
-        result={'scope':'development only','manifest_sha256':a.manifest_sha,'gt_sha256':a.gt_sha,'es_sha256':a.es_sha,'variants':score(s,manifest,gt,es)}
+        result={'scope':'development only','evaluation_profile':manifest.get('evaluation_profile', 'legacy_operational'),'manifest_sha256':a.manifest_sha,'gt_sha256':a.gt_sha,'es_sha256':a.es_sha,'variants':score(s,manifest,gt,es)}
     with open(a.out,'x',encoding='utf-8') as f: json.dump(result,f,indent=2); f.write('\n')
 if __name__=='__main__': main()

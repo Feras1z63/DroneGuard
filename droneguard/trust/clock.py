@@ -12,12 +12,13 @@ from ..sim.clock_reference import (
 
 
 def assess_clock(flight_dir, clock, segments, tolerance_ms,
-                 expected_session_id=None):
+                 expected_session_id=None, *, local_only=False, expected_flight_id=None):
 
     def result(state, reason, **extra):
         return dict(state=state, reason=reason, **extra)
 
     root = Path(flight_dir) / "raw"
+    result_field, accepted = ("local_result", "LOCAL_VERIFIED") if local_only else ("result", "VERIFIED")
 
     if clock.get("reference") != "gazebo":
         return result("Unknown", "Gazebo reference not authorised")
@@ -34,21 +35,21 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms,
     }
 
     if not entries:
-        return result("Unknown", "No anchored clock evidence")
+        return result("Unknown", "No locally committed clock evidence" if local_only else "No anchored clock evidence")
 
     continuity = ClockContinuity()
     refs = []
 
     for sid, entry in sorted(entries.items()):
 
-        if entry["result"] != "VERIFIED":
+        if entry.get(result_field) != accepted:
             return result(
                 "Failed",
                 "Clock segment integrity failed",
                 segment=sid
             )
 
-        if entry["anchoring"] != "on_time":
+        if not local_only and entry["anchoring"] != "on_time":
             return result(
                 "Unknown",
                 "Clock segment not anchored on time",
@@ -63,7 +64,7 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms,
 
                 if expected_session_id is not None:
                     if (
-                        r.get("flight_id") != Path(flight_dir).name
+                        r.get("flight_id") != (expected_flight_id or Path(flight_dir).name)
                         or r.get("session_id") != expected_session_id
                     ):
                         return result(
@@ -98,10 +99,10 @@ def assess_clock(flight_dir, clock, segments, tolerance_ms,
         if entry["source"] != "telemetry":
             continue
 
-        if entry["result"] != "VERIFIED":
+        if entry.get(result_field) != accepted:
             continue
 
-        if entry["anchoring"] != "on_time":
+        if not local_only and entry["anchoring"] != "on_time":
             continue
 
         try:

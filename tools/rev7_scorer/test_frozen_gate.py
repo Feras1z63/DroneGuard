@@ -55,3 +55,51 @@ class GateTests(unittest.TestCase):
         self.write().unlink()
         with self.assertRaisesRegex(ValueError, 'Pinned V5 report missing'):
             self.cap()
+
+    def write_core(self, i=0):
+        p = self.write(i)
+        obj = json.loads(p.read_text())
+        obj.update(schema='droneguard.rev7.core_report/1', evaluation_profile='rev7_core_local_v1',
+                   remote_receipt_eligibility=False,
+                   verification={'profile': 'rev7_core_local_v1', 'remote_receipt_eligibility': False,
+                                 'session': {'complete': False}})
+        obj['decisions'] = {v: {'schema': 'droneguard.rev7.core_decision/1', 'variant': v, 'evaluation_profile': 'rev7_core_local_v1',
+                               'remote_receipt_eligibility': False,
+                               'rules': {r: {'outcome': 'Inconclusive'} for r in RULES}} for v in VARIANTS}
+        p.write_text(json.dumps(obj))
+        self.m[i]['report_sha256'] = sha(p.read_bytes())
+        return p
+
+    def core_cap(self):
+        return capture(table(self.s), table(self.m), self.root, require_rev7_core=True)
+
+    def test_core_mode_rejects_operational_report(self):
+        self.write()
+        with self.assertRaisesRegex(ValueError, 'Expected Rev7 core report'):
+            self.core_cap()
+
+    def test_core_reports_need_explicit_mode(self):
+        self.write_core()
+        with self.assertRaisesRegex(ValueError, 'Unexpected schema'):
+            self.cap()
+        manifest = self.core_cap()
+        self.assertEqual(manifest['evaluation_profile'], 'rev7_core_local_v1')
+        self.assertEqual(len(manifest['reports'][self.m[0]['case_id']]['outputs']), 12)
+        verified = verify_capture(table(self.s), table(self.m), self.root, json.dumps(manifest).encode(),
+                                  require_rev7_core=True)
+        self.assertEqual(verified, manifest)
+        with self.assertRaises(ValueError):
+            verify_capture(table(self.s), table(self.m), self.root, json.dumps(manifest).encode())
+
+    def test_core_mode_rejects_missing_variant_or_receipt_required(self):
+        p = self.write_core()
+        original = json.loads(p.read_text())
+        for change in ('missing', 'remote', 'fake_closure'):
+            obj = json.loads(json.dumps(original))
+            if change == 'missing': obj['decisions'].pop('B3')
+            if change == 'remote': obj['decisions']['B3']['remote_receipt_eligibility'] = True
+            if change == 'fake_closure': obj['verification']['session']['complete'] = True
+            p.write_text(json.dumps(obj))
+            self.m[0]['report_sha256'] = sha(p.read_bytes())
+            with self.assertRaises(ValueError):
+                self.core_cap()

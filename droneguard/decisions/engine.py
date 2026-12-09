@@ -32,6 +32,7 @@ from pathlib import Path
 from ..core.policy import policy_hash, signing_requirement, window_check
 from ..trust import sources as S
 from ..trust.clock import assess_clock, assess_armed_coverage
+from ..integrity.rev7_local import PROFILE, LOCAL_OK
 
 VARIANTS = {
     "B0": {"integrity": False, "crosslog": False, "other": False, "sources": ("telemetry", "onboard_bin"),
@@ -153,17 +154,28 @@ def _breach(samples: list[dict], key: str, limit: int, margin: int, n: int) -> d
 
 # ---------------------------------------------------------------- main entry
 def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "B3",
-           bin_path: str | Path | None = None) -> dict:
+           bin_path: str | Path | None = None, *, evaluation_profile: str = "operational") -> dict:
     """Trust states and per-rule decisions for one flight and one variant."""
     cfg, th, rules = VARIANTS[variant], policy["thresholds"], policy["rules"]
     d = Path(flight_dir)
     ver = verification or {"policy": {"bound_to_run": False}, "segments": [], "findings": []}
+    local_core = evaluation_profile == PROFILE
+    if evaluation_profile not in ("operational", PROFILE) or local_core != (ver.get("profile") == PROFILE):
+        raise ValueError("Verification/evaluation profile mismatch")
+    result_field, accepted = ("local_result", LOCAL_OK) if local_core else ("result", "VERIFIED")
+    def segment_ok(segment):
+        return segment.get(result_field) == accepted
     doc = {"schema": "droneguard.decision/0.4.0-a5", "flight_id": d.name, "variant": variant,
            "variant_label": cfg["label"], "policy_hash": policy_hash(policy), "rules": {}, "trust_state": {},
            "alerts": sorted({f["code"] for f in ver.get("findings", [])})}
+    if local_core:
+        doc["schema"] = "droneguard.rev7.core_decision/1"
+        doc["flight_id"] = ver.get("flight_id", d.name)
+        doc["evaluation_profile"] = PROFILE
+        doc["remote_receipt_eligibility"] = False
     clock = (ver.get("policy") or {}).get("clock") or {"mode": "unknown", "declared_offset_s": 0}
     doc["clock"] = clock
-    if not ver["policy"].get("bound_to_run"):
+    if not ver["policy"].get("bound_to_run") or (local_core and ver["policy"].get("policy_hash") != policy_hash(policy)):
         for rule in ("altitude", "geofence", "operating_time"):
             doc["rules"][rule] = {"outcome": "Inconclusive", "reason_code": "POLICY_NOT_TRUSTED",
                                   "reason": "The signed mission policy or its binding to this run could not be verified."}
@@ -171,10 +183,10 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         return doc
 
     # ---- load sources through the integrity gate -------------------------
-    seg_results = {s["segment_id"]: s for s in ver["segments"]}
+    seg_results = {s["segment_id"]: s for s in ver["segments"] if not local_core or isinstance(s.get("segment_id"), str)}
     tel_segs = {k: v for k, v in seg_results.items() if v["source"] == "telemetry"}
     bin_seg = next((v for v in seg_results.values() if v["source"] == "onboard_bin"), None)
-    verified = {k for k, v in tel_segs.items() if v["result"] == "VERIFIED"}
+    verified = {k for k, v in tel_segs.items() if segment_ok(v)}
     # P4: whether frames need a valid MAVLink signature comes from the custodian-signed run authorisation
     # as verified by C4. The unsigned metadata/recording_session.json is not consulted.
     signing = signing_requirement(ver["policy"].get("evidence_link"))
@@ -185,6 +197,21 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
     if bin_path is None:
         found = sorted((d / "raw" / "onboard").glob("*.BIN"))
         bin_path = found[0] if found else None
+    if local_core:
+        # Bind the exact file decoded to its own signed commitment, not another BIN's.
+        if bin_path is not None:
+            path = Path(bin_path).resolve()
+            root = d.resolve() / "raw" / "onboard"
+            if path.parent != root:
+                raise ValueError("BIN must be inside this evidence bundle")
+            bin_seg = seg_results.get(f"onboard/{path.name}")
+            if bin_seg and bin_seg.get("source") != "onboard_bin":
+                bin_seg = None
+        else:
+            bin_seg = None
+        # Still expose the source for B0/B2, but never parse a rejected BIN in B1/B3.
+        if cfg["integrity"] and (bin_seg is None or not segment_ok(bin_seg)):
+            bin_path = None
     srcs["onboard_bin"] = S.load_bin(bin_path, th)
 
     # P5: "above Home" and "from Home" refer to the Home in the signed run authorisation. Distances are
@@ -215,34 +242,36 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
             clock,
             ver["segments"],
             th["c5_clock_offset_tolerance_ms"],
-            expected_session_id=ver.get("session", {}).get("session_id")
+            expected_session_id=ver.get("session", {}).get("session_id"),
+            **({"local_only": True, "expected_flight_id": ver.get("flight_id")} if local_core else {})
         )
 
         if (
-            not ver.get("session", {}).get("complete")
+            not ver.get("session", {}).get("local_final" if local_core else "complete")
             or not ver.get("session", {}).get("session_id")
         ):
             trust["clock"] = _state(
                 UNK,
-                "Session chain is incomplete"
+                "Local checkpoint tail is unconfirmed" if local_core else "Session chain is incomplete"
             )
     for name, src in srcs.items():
         t = trust[name] = {"present": src["present"], "notes": src["notes"], "counts": src["counts"]}
         t["home_reference"] = S.home_reference(src, auth_home)
         if name == "telemetry":
             t["signature_requirement"] = signing
-            failed = {k: v["result"] for k, v in tel_segs.items() if v["result"] != "VERIFIED"}
+            failed = {k: v.get(result_field, "UNKNOWN") for k, v in tel_segs.items() if not segment_ok(v)}
             if not tel_segs:
-                t["integrity"] = _state(UNK, "no anchored checkpoint covers the telemetry segments")
+                t["integrity"] = _state(UNK, "no local signed checkpoint covers telemetry" if local_core else "no anchored checkpoint covers the telemetry segments")
             elif failed:
                 t["integrity"] = _state(FAIL, f"{len(failed)} of {len(tel_segs)} segments are not verified; "
                                         "those segments are excluded", scope=failed)
             else:
-                t["integrity"] = _state(SAT, f"all {len(tel_segs)} segments match their anchored digests")
+                t["integrity"] = _state(SAT, f"all {len(tel_segs)} segments match their locally signed digests" if local_core else f"all {len(tel_segs)} segments match their anchored digests")
             # scoped (A4 Table C2): only the segments that hold the arm and disarm events matter for timing
             events = {src[k]["seg"] for k in ("arm", "disarm") if src[k] and src[k].get("seg")}
-            late = {k: v["anchoring"] for k, v in tel_segs.items() if v["anchoring"] != "on_time" and k in events}
-            t["late_segments"] = {k: v["anchoring"] for k, v in tel_segs.items() if v["anchoring"] != "on_time"}
+            late = {} if local_core else {k: v["anchoring"] for k, v in tel_segs.items() if v["anchoring"] != "on_time" and k in events}
+            if not local_core:
+                t["late_segments"] = {k: v["anchoring"] for k, v in tel_segs.items() if v["anchoring"] != "on_time"}
             off, rxv = src["clock_offset_ms"], src["aux"].get("rx_minus_vehicle_ms", [])
             declared = clock.get("declared_offset_s", 0) * 1000
             if gazebo_clock:
@@ -257,10 +286,10 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                         "No eligible vehicle clock mapping"
                     )
 
-                elif late or not tel_segs:
+                elif not tel_segs or (not local_core and late):
                     t["collection_time"] = _state(
                         UNK,
-                        "Armed interval evidence not anchored on time"
+                        "Armed interval evidence missing" if local_core else "Armed interval evidence not anchored on time"
                     )
 
                 else:
@@ -282,9 +311,11 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                     if clock_coverage["state"] == SAT:
                         t["collection_time"] = _state(
                             SAT,
-                            "vehicle clock agrees with the authorised Gazebo clock, matched timing "
-                            "evidence covers the armed interval, and the segments holding the arm "
-                            "and disarm events are bounded by on-time chained receipts",
+                            ("vehicle clock agrees with the authorised Gazebo clock over the armed interval; "
+                             "local simulation-time mapping only, not independent wall-clock capture time" if local_core else
+                             "vehicle clock agrees with the authorised Gazebo clock, matched timing "
+                             "evidence covers the armed interval, and the segments holding the arm "
+                             "and disarm events are bounded by on-time chained receipts"),
                             coverage=clock_coverage
                         )
                     else:
@@ -304,6 +335,9 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                         max(rxv) - min(rxv) > th["c5_clock_offset_tolerance_ms"]:
                     t["collection_time"] = _state(FAIL, "vehicle clock is inconsistent with the collector clock and "
                                                   f"the declared offset (observed {observed} ms, declared {declared} ms)")
+                elif local_core:
+                    t["collection_time"] = _state(UNK, "clock agreement alone does not establish independent capture time; "
+                                                  "no approved receipt-independent real-time reference")
                 elif late or not tel_segs:
                     t["collection_time"] = _state(UNK, "checkpoint(s) anchored late, after reconnection or not at all: "
                                                   "the receipt only bounds existence from receipt time", scope=late)
@@ -312,22 +346,25 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
                                                   "offset; the segments holding the arm and disarm events are "
                                                   "bounded by on-time chained receipts")
         else:
-            if not src["present"]:
-                t["integrity"] = _state(UNK, "onboard log not present")
+            if local_core and bin_seg is not None and not segment_ok(bin_seg):
+                t["integrity"] = _state(FAIL, f"onboard log is {bin_seg.get(result_field, 'UNKNOWN')}")
+            elif not src["present"]:
+                t["integrity"] = _state(UNK, "onboard log not present or excluded" if local_core else "onboard log not present")
             elif bin_seg is None:
-                t["integrity"] = _state(UNK, "onboard log is not listed in any anchored checkpoint")
-            elif bin_seg["result"] == "VERIFIED":
+                t["integrity"] = _state(UNK, "onboard log is not listed in a local signed checkpoint" if local_core else
+                                        "onboard log is not listed in any anchored checkpoint")
+            elif segment_ok(bin_seg):
                 t["integrity"] = _state(SAT, "matches the digest committed after disarm (first commitment is "
                                         "post-flight: changes before that commitment are not covered)")
             else:
-                t["integrity"] = _state(FAIL, f"onboard log is {bin_seg['result']}")
+                t["integrity"] = _state(FAIL, f"onboard log is {bin_seg.get(result_field, 'UNKNOWN')}")
             tel = srcs.get("telemetry")
             if src["clock_offset_ms"] is None:
                 t["collection_time"] = _state(UNK, "no GPS time in the onboard log")
             elif tel and tel["clock_offset_ms"] is not None and \
                     abs(tel["clock_offset_ms"] - src["clock_offset_ms"]) <= th["c5_clock_offset_tolerance_ms"] and \
                     trust.get("telemetry", {}).get("collection_time", {}).get("state") == SAT:
-                t["collection_time"] = _state(SAT, "log clock mapping agrees with the anchored telemetry mapping")
+                t["collection_time"] = _state(SAT, "log clock mapping agrees with local authorised simulation-time mapping" if local_core else "log clock mapping agrees with the anchored telemetry mapping")
             else:
                 t["collection_time"] = _state(UNK, "controller clock in a post-flight log is not independently bounded")
             t["sensor_cross_check"] = intra_bin_altitude(src, th)
@@ -359,7 +396,7 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         if cfg["integrity"] and name == "onboard_bin" and t["integrity"]["state"] != SAT:
             return None, f"integrity {t['integrity']['state']}: {t['integrity']['reason']}"
         if cfg["integrity"] and name == "telemetry" and not tel_segs:
-            return None, "integrity Unknown: telemetry is unanchored"
+            return None, "integrity Unknown: no local commitment" if local_core else "integrity Unknown: telemetry is unanchored"
         if cfg["crosslog"] and name == "onboard_bin" and rule == "altitude" and \
                 t.get("sensor_cross_check", {}).get("state") == FAIL:
             return None, "sensor inconsistency inside the log: " + t["sensor_cross_check"]["detail"]
@@ -421,7 +458,11 @@ def decide(flight_dir, policy: dict, verification: dict | None, variant: str = "
         else:
             within = all(p is None or p <= limit for p in peaks.values())
             covered = [n for n in used if cov[n]["state"] == SAT] if cfg["other"] else used
-            if within and covered:
+            local_tail_unknown = local_core and cfg["other"] and not ver.get("session", {}).get("local_final")
+            if within and covered and local_tail_unknown:
+                r.update(outcome="Inconclusive", reason_code="COVERAGE_INSUFFICIENT",
+                         reason="Local signed checkpoint tail is unconfirmed; complete coverage cannot be established.")
+            elif within and covered:
                 r.update(outcome="Compliant", reason_code="REQUIREMENTS_SATISFIED",
                          reason=f"Eligible evidence ({', '.join(covered)}) covers the whole armed period and the "
                                 f"maximum is {max(p for p in peaks.values() if p is not None) / 1000:.1f} {unit}, inside the limit.")
