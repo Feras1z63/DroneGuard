@@ -77,3 +77,17 @@ A5_FZ_108_Third_Party_License_Check.txt
 
 External program licences, transitive dependencies, Esri terms,
 and the project licence remain pending verification or approval.
+
+## Additional test dependencies - 9 December 2026
+
+| Component | Version | Purpose |
+|---|---|---|
+| jsonschema | 4.26.0 | C9 schema validation |
+| referencing | 0.37.0 | Schema reference resolution |
+| tzdata | 2026.6 | Timezone data |
+| Node.js | 18.19.1 | UI tests |
+
+Licence verification remains pending.
+Python requirements: requirements-v5-sm-test.txt.
+Environment evidence: A5_FZ_116_Integrated_Environment.txt.
+These dependencies are not bundled in the repository.

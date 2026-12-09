@@ -71,7 +71,7 @@ starting. Private keys stay in the two home folders, outside the repository. Nev
 .venv/bin/python -m pytest tests/unit -q
 ```
 
-Expected: `301 passed` (one deprecation warning from the test client is normal). No simulator is
+Expected: `317 passed` (one deprecation warning from the test client is normal). No simulator is
 needed, and the tests use temporary folders and temporary keys only.
 
 ## 4. Start
@@ -141,7 +141,7 @@ git checkout <V5 branch or release tag>
 git rev-parse HEAD HEAD^{tree}                      # record both in the reproduction log
 export DG_HOME=~/dg-repro/DroneGuard-V5-Data        # DG_SERVER_HOME defaults to the folder next to it
 bash scripts/setup_v5_env.sh                        # section 2
-.venv/bin/python -m pytest tests/unit -q            # section 3: 301 passed
+.venv/bin/python -m pytest tests/unit -q            # section 3: 317 passed
 .venv/bin/python tests/integration/run_experiments.py clean:normal    # section 5
 ```
 
@@ -224,7 +224,7 @@ evidence, and says which. Flights recorded before the session-end binding was ad
 ## 9. Tests
 
 ```bash
-.venv/bin/python -m pytest tests/unit -q                                   # 301 tests, no simulator
+.venv/bin/python -m pytest tests/unit -q                                   # 317 tests, no simulator
 .venv/bin/python tests/integration/run_scenarios.py normal altitude_violation --interval 60
 .venv/bin/python tests/integration/run_experiments.py E-DEL E-TIME E-COV E-QUAL E-CONS E-CONS-HIDE clean:normal
 .venv/bin/python tests/integration/mavlink_signing_live.py --out signing.json
@@ -240,12 +240,12 @@ The Rev7 scorer candidate is separate from the V5 suite and needs only the Pytho
 
 ```bash
 cd tools/rev7_scorer
-python3 -m unittest -v                                               # 24 tests expected
+python3 -m unittest -v                                               # 32 unittest tests expected
 python3 rev7_metrics.py fixture.csv --out /tmp/fixture_output.json
 cmp /tmp/fixture_output.json fixture_output.json && echo MATCH
 ```
 
-Offline V5 adapter integrated; final validation pending. See: `tools/rev7_scorer/README.md`.
+Offline V5 adapter integrated and development-tested: 44/44 Rev7/C9 tests passed on candidate 1da62bf. Final joint validation remains pending. See: `tools/rev7_scorer/README.md`.
 
 ## 10. Repository map
 
@@ -308,3 +308,18 @@ Optional GRYPHON baseline: `bash setup/install.sh gryphon`, then
 
 The interface schemas of A3 are in `interfaces/v0.3/`. Historical research material:
 https://github.com/Feras1z63/DroneGuard/tree/937a23110919da124ce3867dd062c660a2ecde5f
+
+
+## Additional development validation
+
+Install test dependencies and ensure Node.js is available.
+
+    .venv/bin/python -m pip install -r requirements-v5-sm-test.txt
+    .venv/bin/python -m pip check
+    .venv/bin/python -m pytest tests/unit -q
+    .venv/bin/python -m pytest tools/rev7_scorer -q
+    node --test tests/unit/test_c8_ui.cjs
+
+Reference candidate: 1da62bf.
+Expected: 317 V5 tests, 44 Rev7/C9 tests, 10 UI checks.
+Validated with Python 3.12.3 and Node.js 18.19.1.

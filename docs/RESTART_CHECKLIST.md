@@ -22,8 +22,8 @@ must be filled in by the team before the Semester 1 hand-in.
 
 - [ ] `export DG_HOME=~/dg-restart/DroneGuard-V5-Data` (a folder that does not exist yet).
 - [ ] `bash scripts/setup_v5_env.sh`
-- [ ] `.venv/bin/python -m pytest tests/unit -q` prints `301 passed`.
-- [ ] `(cd tools/rev7_scorer && python3 -m unittest)` prints `Ran 24 tests` and `OK`.
+- [ ] `.venv/bin/python -m pytest tests/unit -q` prints `317 passed` on candidate 1da62bf.
+- [ ] `(cd tools/rev7_scorer && python3 -m unittest)` prints `Ran 32 tests` and `OK`.
 
 Keys are test keys and are created by the setup step. No key is in the repository, and no key from
 Semester 1 is needed. Flights recorded with other keys cannot be verified in a new data home.
@@ -52,7 +52,7 @@ Semester 1 is needed. Flights recorded with other keys cannot be verified in a n
 | Semester 1 flight evidence and data homes | [location: pending] | Retention and deletion rule: [pending] |
 | Sealed ground-truth and evidence-sufficiency labels | [custodian: pending] | |
 | Freeze decision record with approvals | [location: pending] | |
-| Work of SA, SM and AH for A5 that was not merged | [branches: pending] | |
+| Remaining unmerged A5 contributions from SA, AH and MQ | [branches: pending] | |
 
 ## 7. Open at the end of Semester 1
 
@@ -61,3 +61,18 @@ Semester 1 is needed. Flights recorded with other keys cannot be verified in a n
 - [ ] Semester 2 backlog and risk register: [location: pending].
 - [ ] Contacts: [names and addresses: pending].
 - [ ] Permissions and expiry dates (repository access, shared drive, benchmark PC booking): [pending].
+
+
+## Additional development validation
+
+Install test dependencies and ensure Node.js is available.
+
+    .venv/bin/python -m pip install -r requirements-v5-sm-test.txt
+    .venv/bin/python -m pip check
+    .venv/bin/python -m pytest tests/unit -q
+    .venv/bin/python -m pytest tools/rev7_scorer -q
+    node --test tests/unit/test_c8_ui.cjs
+
+Reference candidate: 1da62bf.
+Expected: 317 V5 tests, 44 Rev7/C9 tests, 10 UI checks.
+Validated with Python 3.12.3 and Node.js 18.19.1.

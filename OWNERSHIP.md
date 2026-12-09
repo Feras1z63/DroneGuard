@@ -65,9 +65,9 @@ All **pending**; the members were contacted on 9 December.
 | Member | Reported work | State |
 |---|---|---|
 | SA | Security fixes DG-AUD-01 to 04, `.gitignore` coverage, tests | Reported as local commits. Not published, not reviewed, not merged. |
-| SM | Interface and baseline adapter changes | Reported as a local commit. Not published, not reviewed, not merged. |
+| SM | Baseline reconciliation | Integrated at e43cf07; joint validation pending. |
 | AH | Standalone C7 work | Reported as a fork. Not integrated. |
-| MQ | Personal changes to the scorer | Not yet made. |
+| MQ | C10 capture gate | Candidate delivered; integration pending. |
 
 ## AI use
 
@@ -98,3 +98,21 @@ then applied and reviewed locally by FZ.
 - Package hashes: 7/7 MATCH. MJ reported 24/24 PASS.
 - Final integrated validation pending.
 - Evidence: A5_FZ_110_MJ_Scorer_Integration.txt.
+
+## Integrated candidate - 9 December 2026
+
+- SM C8/C9 integrated by FZ at e43cf07.
+- MJ initial adapter integrated at 083be0c.
+- MJ follow-up integrated at 1da62bf.
+- Component authorship is distinct from integration authorship.
+- Integration and documentation were AI-assisted.
+
+Validation on 1da62bf:
+- V5: 317/317 PASS.
+- Rev7/C9: 44/44 PASS.
+- C8 UI: 10/10 checks passed.
+- Python 3.12.3; Node.js 18.19.1.
+- No broken requirements.
+
+Evidence: A5_FZ_112 through A5_FZ_116.
+Final joint validation remains pending.

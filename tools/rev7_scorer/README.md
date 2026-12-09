@@ -1,6 +1,6 @@
 # A5-02-MQ | Rev7 scorer candidate (AI-assisted development)
 
-> **Update:** MJ offline adapter integrated at 083be0c. Expected 24 tests; final regression pending. Historical notes below describe the earlier candidate.
+> **Update (9 Dec 2026):** MJ adapter follow-up and SM C9 integrated through 1da62bf. Development validation: 32/32 unittest tests and 44/44 pytest tests (including those 32). Historical notes below describe the earlier candidate. Final joint validation remains pending.
 > **Repository note (FZ, 9 December 2026).** The text below this note is MQ's original README and is
 > kept unchanged. Read it with these corrections:
 >
